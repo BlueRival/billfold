@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.33 - 2026-12-24
+
+- Internal: Bump the actions group across 1 directory with 2 updates
+
 ## 0.0.32 - 2026-12-24
 
 - Internal: only a pull request from the public needs an approval.
