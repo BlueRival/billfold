@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, onTestFinished } from 'vitest';
-import { scratchIn } from '../../bin/release/scratch.mts';
+import { scratchIn } from './scratch.mts';
 import { parseDocument } from 'yaml';
 import { Project } from '../../lint/site-schema.mts';
 import { readSite, siteProblems } from '../../lint/site.mts';

@@ -13,12 +13,12 @@ requirements:
   Node.js: 22.18 or newer
 pages: [quickbooks, xero]
 badges:
-  - text: 'CI'
-    picture: https://github.com/BlueRival/billfold/actions/workflows/ci.yml/badge.svg?branch=main
-    href: https://github.com/BlueRival/billfold/actions/workflows/ci.yml
-  - text: 'Security'
-    picture: https://github.com/BlueRival/billfold/actions/workflows/security.yml/badge.svg?branch=main
-    href: https://github.com/BlueRival/billfold/actions/workflows/security.yml
+  - text: 'Release'
+    picture: https://github.com/BlueRival/billfold/actions/workflows/release.yml/badge.svg
+    href: https://github.com/BlueRival/billfold/actions/workflows/release.yml
+  - text: 'Quality Gate Status'
+    picture: https://sonarqube.us/api/project_badges/measure?project=BlueRival_billfold&metric=alert_status
+    href: https://sonarqube.us/summary/new_code?id=BlueRival_billfold
   - text: 'OpenSSF Scorecard'
     picture: https://api.scorecard.dev/projects/github.com/BlueRival/billfold/badge
     href: https://scorecard.dev/viewer/?uri=github.com/BlueRival/billfold

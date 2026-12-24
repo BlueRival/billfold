@@ -1,7 +1,7 @@
 {
   "lineCoverage": 100,
   "branchCoverage": 100,
-  "testCount": 1567,
+  "testCount": 1408,
   "testSeconds": 0.1,
   "lintWarnings": 0,
   "packageBytes": 5161,
