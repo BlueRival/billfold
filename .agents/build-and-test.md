@@ -177,8 +177,8 @@ This repository releases one package, `@billfold/server`, from its root, tagged 
 time:
 
 1. A pull request declares one `change_scope` (revision, minor or major) and lists its change log entries.
-2. It enters the release queue with the label `release` from an admin account, or, when it comes from the public, with the
-   approval of an owner or release manager on its head commit. The queue puts the branch on top of `main` and adds one
+2. It enters the release queue when someone who may approves its head commit: with the label `release` for internal work,
+   with the review of an owner for work from the public (`CONTRIBUTING.md` has the roles). The queue puts the branch on top of `main` and adds one
    commit last. That commit
    raises the version and writes the change log. The queue merges when every required check passes.
 3. The merge is tagged. The tag packs the package, signs its build provenance, publishes it with npm trusted
