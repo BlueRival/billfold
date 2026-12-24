@@ -47,7 +47,27 @@ New code comes with its tests, written first. A test that passes only some of th
      code. A `major` change comes with an upgrade note in its change log entry.
 3. End the description with `Closes #<issue number>`.
 4. Every required check passes.
-5. An owner or release manager reviews a pull request from the public and approves its newest commit. A push after that
-   needs a new approval. Work by the maintainers needs none: the label `release` sends it on when it is finished.
+5. It is approved on its newest commit, by someone who may. A push after that needs a new approval.
 
 Nobody sets a version or a tag by hand.
+
+Who may approve a pull request:
+
+| Role               | Who                                                                                  | May approve                                          |
+| ------------------ | ------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Owner or admin     | The organization's admins                                                            | Anything                                             |
+| Release manager    | Some people, and a personal AI agent directed by an owner or another release manager | Their own work and internal work, never the public's |
+| Internal developer | The organization's other engineers                                                   | Nothing                                              |
+| Public developer   | Everyone else                                                                        | Nothing                                              |
+
+- Everyone may open a pull request here, and review one.
+- Owners and release managers approve their own finished work, and internal work, with the label `release`. They ask
+  nobody first.
+- A pull request from Dependabot counts as internal work. Whoever approves it first checks that only versions change and
+  that each pinned commit is the one of its release.
+- A pull request from the public waits for an owner. A release manager or an AI agent reviews it and comments, and never
+  approves, labels or merges it.
+- Nobody, in any role, merges into `main` past a required test that failed, was skipped or did not run. Only an owner
+  approves skipping a test, or an exception to one, case by case.
+- The release tests that a merge to `main` starts are never disabled or bypassed, not even by an owner. The one exception
+  is a stuck release, or a circular dependency that cannot be solved with the test on. An owner approves that one case.
