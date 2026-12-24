@@ -147,63 +147,46 @@ that is better, in the same commit.
 
 ## 8. CI
 
-GitHub Actions workflow (`.github/workflows/ci.yml`), on pull request and on push to main. Tests run on the oldest
-supported Node.js version and on every supported line (section 1). Lint, type checks and metrics run on the version in `.nvmrc`.
-Third-party actions are pinned to a commit SHA. No secrets in CI; live tests do not run there.
+The checks, the release queue and the release are in the workflow that BlueRival's open-source projects share,
+https://github.com/BlueRival/.github-oss. `.github/workflows/release.yml` calls it at an exact commit, and
+`.github/workflows/approval.yml` wakes the queue when a pull request is approved. `.github/pipeline.json` holds what is
+particular to this repository; `scripts/settings-rules.mts` in the shared repository describes every setting. A fault or
+a gap in the shared workflow is an issue there, never a copy of it here.
 
-- Every test job also runs `npm run test:pack` (section 6).
-- The Test time job measures the run, from the first job created to the last job done, and compares it with
-  `limitMinutes` in `.github/test-time.json` (`bin/test-time.mts`, rules in `bin/test-time-rules.mts`). Over the limit
-  is a warning, never a failure, because waiting for runners depends on GitHub. When the run is a whole minute or more
-  under the limit, a notice says the limit can come down; the limit is lowered in the change that made the run faster.
-  The limit never goes above 10 minutes.
-- `.github/workflows/rerun.yml` runs the failed jobs of a CI run again when every failed job failed because GitHub
-  found no runner for it, up to 3 attempts (`bin/rerun.mts`, rules in `bin/rerun-rules.mts`). Any other failure waits
-  for a person.
+On every pull request:
 
-Security workflow (`.github/workflows/security.yml`), on pull request, on push to main and weekly:
+- The checks of the code (`check` in `.github/pipeline.json`) run on the version in `.nvmrc`.
+- The tests, the check of the built package and the pack test (section 6) run on the oldest supported Node.js version
+  and on every supported line (section 1).
+- CodeQL, the dependency review and `npm audit` run. Coverage goes to Codecov.
+- A run longer than `testTimeMinutes`, or a release longer than `releaseTimeMinutes`, gives a warning, never a failure.
+  The test time never goes above 10 minutes.
 
-- `npm audit` of the lock file, failing at moderate severity or above.
-- CodeQL with the security-and-quality queries, for TypeScript and JavaScript and for the workflows.
-- Dependency review on pull requests, failing at moderate severity or above.
-- Coverage to Codecov (signed in with the workflow's OIDC token), once the repository variable `CODECOV_ENABLED` is set.
-
-SonarQube Cloud analyzes every push to main and every pull request by itself, without a workflow. It reads
-`.sonarcloud.properties`.
+Third-party actions are pinned to a commit SHA. The key of the release bot is the only secret; live tests do not run
+in CI. SonarQube Cloud analyzes every push to main and every pull request by itself (`.sonarcloud.properties`).
 
 The Scorecard workflow (`.github/workflows/scorecard.yml`) scores the repository on push to main, weekly, and when
 branch protection changes, publishes the score, and uploads the results to code scanning.
 
 ## 9. Release
 
-Each package has its own semantic version. Versions 0.0.x are test releases: the owner has approved publishing them as
-needed to test packaging and deployment. Version 0.1.0 is the first real release, not before M12, and is the owner's
-decision.
+Versions 0.0.x are test releases: the owner has approved publishing them as needed to test packaging and deployment.
+Version 0.1.0 is the first real release, not before M12, and is the owner's decision.
 
-Packages and tags (`bin/release/packages.mts`):
-
-- A connector that has not moved to its own repository yet (section 11) is made from `connectors/<id>/`. Its tests,
-  `test/connectors/<id>/` and `test/live/<id>/`, belong to it too. Core is made from everything else.
-- Core is tagged `v<version>`, a connector `<id>-v<version>`. The tag rule set lets only the release bot create, move
-  or delete either form.
-- Each package has its own `CHANGELOG.md` at its root.
-
-The release path, one pull request at a time (ported from BlueRival/asc):
+This repository releases one package, `@billfold/server`, from its root, tagged `v<version>`. One pull request at a
+time:
 
 1. A pull request declares one `change_scope` (revision, minor or major) and lists its change log entries.
-2. When an admin approves it, the release queue (`.github/workflows/release-queue.yml`) puts the branch on top of
-   `main` and adds one commit last (`bin/release/set-version.mts`). That commit raises each package the branch changes
-   from its own version on `main` and its own tags, and writes `package.json`, `package-lock.json` and the package's
-   change log. A new connector keeps the version it has. The queue merges when the required checks pass.
-3. On `main`, `.github/workflows/main.yml` tags each package whose version the merge raised (`bin/release/tags.mts`).
-4. Each tag starts `.github/workflows/release.yml`. It publishes only a tag on the merge commit of a pull request into
-   `main` (or `main_v<major>`), checks that the version below is on npm, runs every check of CI, packs the package,
-   signs its build provenance, publishes it with npm trusted publishing, and creates the GitHub release. A release of
-   core then asks the website to deploy.
+2. When an admin approves it, the release queue puts the branch on top of `main` and adds one commit last. That commit
+   raises the version and writes the change log. The queue merges when every required check passes.
+3. The merge is tagged. The tag packs the package, signs its build provenance, publishes it with npm trusted
+   publishing, creates the GitHub release, and asks the website to deploy.
 
-A connector's peer range on `@billfold/server` is part of the code change that needs it; the release path does not rewrite it. The same
-holds for the range in `pointer/package.json`. The package `billfold` is released only when a file in `pointer/` changes,
-with the tag `billfold-v<version>`.
+To check a published package:
+`gh attestation verify <file> --repo BlueRival/billfold --signer-repo BlueRival/.github-oss`.
+
+The package `billfold`, in `pointer/`, only points to core. Its range `0.0.x` takes in every test release of core, so it
+needs no release of its own until the minor version of core changes. The shared workflow cannot release it yet.
 
 ## 10. Documentation
 

@@ -31,7 +31,7 @@ npm run metrics
 - A commit runs the formatter, the linter and the type check first (a pre-commit hook).
 
 GitHub runs the same checks on every pull request, on every Node.js line the package supports
-(`.github/workflows/ci.yml`).
+(`.github/pipeline.json`).
 
 New code comes with its tests, written first. A test that passes only some of the time is a bug.
 

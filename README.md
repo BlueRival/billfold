@@ -2,8 +2,8 @@
 
 <img src="https://bluerival.com/oss/billfold/_assets/_mascot/icon_center_300.png" alt="The Billfold emperor penguin" width="180" align="right">
 
-[![CI](https://github.com/BlueRival/billfold/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BlueRival/billfold/actions/workflows/ci.yml)
-[![Security](https://github.com/BlueRival/billfold/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/BlueRival/billfold/actions/workflows/security.yml)
+[![Release](https://github.com/BlueRival/billfold/actions/workflows/release.yml/badge.svg)](https://github.com/BlueRival/billfold/actions/workflows/release.yml)
+[![Quality Gate Status](https://sonarqube.us/api/project_badges/measure?project=BlueRival_billfold&metric=alert_status)](https://sonarqube.us/summary/new_code?id=BlueRival_billfold)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/BlueRival/billfold/badge)](https://scorecard.dev/viewer/?uri=github.com/BlueRival/billfold)
 [![Socket Badge](https://badge.socket.dev/npm/package/@billfold/server)](https://badge.socket.dev/npm/package/@billfold/server)
 
