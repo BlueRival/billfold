@@ -144,12 +144,25 @@ const DEALS = {
 } as const;
 type Deal = keyof typeof DEALS;
 
+const isTaxed = (rate: Fields): boolean => Number(rate['ratePercent']) > 0;
+
+/**
+ * The tax rate for something that is sold or bought. One that charges something comes first,
+ * because a sample with a rate of zero writes no tax.
+ */
+function rateFor(kit: Kit, deal: Deal): Fields | undefined {
+  const applies = ({ appliesTo }: Fields) =>
+    Array.isArray(appliesTo) ? appliesTo.includes(deal) : true;
+  return (
+    kit.find('tax_rate', one => applies(one) && isTaxed(one)) ??
+    kit.find('tax_rate', applies)
+  );
+}
+
 /** The tax rate and the account for something that is sold or bought. */
 function booksFor(kit: Kit, deal: Deal) {
   const { account } = DEALS[deal];
-  const rate = kit.find('tax_rate', ({ appliesTo }) =>
-    Array.isArray(appliesTo) ? appliesTo.includes(deal) : true,
-  );
+  const rate = rateFor(kit, deal);
   return {
     accountId: kit.find('account', one => one['type'] === account)?.['id'],
     taxRateId: rate?.['id'],
