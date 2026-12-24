@@ -1,3 +1,7 @@
+## 0.0.29 - 2026-12-24
+
+- The connector test suite writes documents with a tax rate above 0 percent where the company has one.
+
 ## 0.0.28 - 2026-12-24
 
 - Internal: the release code that the shared workflow replaces is removed.
