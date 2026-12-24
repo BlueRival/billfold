@@ -47,4 +47,7 @@ New code comes with its tests, written first. A test that passes only some of th
      code. A `major` change comes with an upgrade note in its change log entry.
 3. End the description with `Closes #<issue number>`.
 4. Every required check passes.
-5. An admin of the repository reviews and approves it. Nobody sets a version or a tag by hand.
+5. An owner or release manager reviews a pull request from the public and approves its newest commit. A push after that
+   needs a new approval. Work by the maintainers needs none: the label `release` sends it on when it is finished.
+
+Nobody sets a version or a tag by hand.

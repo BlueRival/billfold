@@ -149,8 +149,8 @@ that is better, in the same commit.
 
 The checks, the release queue and the release are in the workflow that BlueRival's open-source projects share,
 https://github.com/BlueRival/.github-oss. `.github/workflows/release.yml` calls it at an exact commit, and
-`.github/workflows/approval.yml` wakes the queue when a pull request is approved. `.github/pipeline.json` holds what is
-particular to this repository; `scripts/settings-rules.mts` in the shared repository describes every setting. A fault or
+`.github/workflows/approval.yml` wakes the queue when a pull request is approved or gets the label `release`.
+`.github/pipeline.json` holds what is particular to this repository; `scripts/settings-rules.mts` in the shared repository describes every setting. A fault or
 a gap in the shared workflow is an issue there, never a copy of it here.
 
 On every pull request:
@@ -177,7 +177,9 @@ This repository releases one package, `@billfold/server`, from its root, tagged 
 time:
 
 1. A pull request declares one `change_scope` (revision, minor or major) and lists its change log entries.
-2. When an admin approves it, the release queue puts the branch on top of `main` and adds one commit last. That commit
+2. It enters the release queue with the label `release` from an admin account, or, when it comes from the public, with the
+   approval of an owner or release manager on its head commit. The queue puts the branch on top of `main` and adds one
+   commit last. That commit
    raises the version and writes the change log. The queue merges when every required check passes.
 3. The merge is tagged. The tag packs the package, signs its build provenance, publishes it with npm trusted
    publishing, creates the GitHub release, and asks the website to deploy.
