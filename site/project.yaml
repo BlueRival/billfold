@@ -12,6 +12,16 @@ license: MIT
 requirements:
   Node.js: 22.18 or newer
 pages: [quickbooks, xero]
+needs_package: true
+packages:
+  - package: '@billfold/quickbooks'
+    use: This package connects billfold to QuickBooks Online.
+    page: quickbooks
+    repository: https://github.com/BlueRival/billfold-quickbooks-connector
+  - package: '@billfold/xero'
+    use: This package connects billfold to Xero.
+    page: xero
+    repository: https://github.com/BlueRival/billfold-xero-connector
 badges:
   - text: 'Release'
     picture: https://github.com/BlueRival/billfold/actions/workflows/release.yml/badge.svg
