@@ -1,6 +1,6 @@
 {
   "name": "@billfold/server",
-  "version": "0.0.33",
+  "version": "0.0.34",
   "description": "One TypeScript interface for many online accounting systems. Test release: no connectors yet.",
   "keywords": [
     "accounting",
@@ -72,7 +72,7 @@
     "fast-check": "5.0.1",
     "husky": "9.1.7",
     "marked": "18.4.2",
-    "oxlint": "1.98.0",
+    "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
     "prettier": "3.10.3",
     "typescript": "7.1.2",
