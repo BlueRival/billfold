@@ -307,6 +307,10 @@ function seed(books: FakeBooks): FakeSystem['ids'] {
     sales: { unitPrice: '10', accountId: income },
     quantityOnHand: '5',
   });
+  const appliesTo = ['sales', 'purchases'];
+  const taxed = add('tax_rate', { ...tax, appliesTo });
+  // The newest rate charges nothing, so a sample that takes it writes no tax.
+  add('tax_rate', { name: 'Exempt', code: 'E', ratePercent: '0', appliesTo });
   return {
     bank: account('Checking', 'bank'),
     income,
@@ -315,7 +319,7 @@ function seed(books: FakeBooks): FakeSystem['ids'] {
     payable: account('Payable', 'accounts_payable'),
     stock: account('Stock', 'inventory'),
     archived: archived.id,
-    tax: add('tax_rate', { ...tax, appliesTo: ['sales', 'purchases'] }).id,
+    tax: taxed.id,
     department,
     sales: add('tracking_option', { categoryId: department, name: 'East' }).id,
   };
