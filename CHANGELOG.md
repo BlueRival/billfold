@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.26 - 2026-12-24
+
+- Internal: releases are made by the shared workflow of BlueRival's open-source projects.
+
 ## 0.0.25 - 2026-12-24
 
 - The client suite no longer writes a line for an item without an account, where another item has one.
