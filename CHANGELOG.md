@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.32 - 2026-12-24
+
+- Internal: only a pull request from the public needs an approval.
+
 ## 0.0.31 - 2026-12-24
 
 - Internal: a design for optional auth, transport and storage packages.
