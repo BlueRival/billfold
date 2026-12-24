@@ -1,3 +1,7 @@
+## 0.0.31 - 2026-12-24
+
+- Internal: a design for optional auth, transport and storage packages.
+
 ## 0.0.30 - 2026-12-24
 
 - Internal: `CODEOWNERS` names the maintainers team.
