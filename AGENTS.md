@@ -160,8 +160,11 @@ connector for that. Work follows `.agents/roadmap.md` milestone by milestone, in
   `Closes #<number>`.
 - A pull request fills in the four sections of `.github/PULL_REQUEST_TEMPLATE.md`: what changes, what was checked,
   the change log entries a user would notice (`Internal:` when there are none), and one `change_scope:` line
-  (`revision`, `minor` or `major`). An admin of the repository approves it before it merges. `CONTRIBUTING.md` holds
-  the same process for people.
+  (`revision`, `minor` or `major`). `CONTRIBUTING.md` holds the same process for people.
+- Work by the maintainers, or by an agent working for one of them, needs no approval: whoever did it adds the label
+  `release` when it is finished, and adds it again after another push. The same holds for a Dependabot pull request, after
+  a check that only versions change and that each pinned commit is the one of its release. A pull request from the public
+  needs the approval of an owner or release manager on its head commit; an agent may review it, never approve it.
 - Publishing to npm (apart from 0.0.x test releases, which are approved) and pushing tags are the owner's decisions.
 
 ## Commands
