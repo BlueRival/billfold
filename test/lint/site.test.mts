@@ -99,6 +99,15 @@ const withGuide = (guide: {
     'pages/guide/page.md': guide.text ?? '## Start\n\nRead this.\n',
   });
 
+const PACKAGE = "{ package: '@example/one', use: It adds one., page: guide }";
+
+/** The folder with a further page, and with the lines about further packages. */
+const withPackages = (lines: string): ReadonlyMap<string, string> =>
+  new Map([
+    ...withGuide({}),
+    ['project.yaml', `${PROJECT}\npages: [guide]\npackage: example\n${lines}`],
+  ]);
+
 describe('site/, checked against the specification of the website', () => {
   it('finds no problem in the folder of this project', () => {
     const { files, problems } = readSite(SITE);
@@ -121,6 +130,9 @@ describe('site/, checked against the specification of the website', () => {
   it('finds no problem in a folder that keeps every rule', () => {
     expect(siteProblems(VALID)).toEqual([]);
     expect(siteProblems(withGuide({}))).toEqual([]);
+    expect(
+      siteProblems(withPackages(`needs_package: true\npackages: [${PACKAGE}]`)),
+    ).toEqual([]);
     expect(siteProblems(withPoints('a'.repeat(260)))).toEqual([]);
     expect(
       siteProblems(
@@ -186,6 +198,40 @@ describe('site/, checked against the specification of the website', () => {
       'needs its overview page',
     ],
     // Section 3: project.yaml.
+    [
+      'a package listed twice',
+      withPackages(`packages: [${PACKAGE}, ${PACKAGE}]`),
+      'a package is listed twice',
+    ],
+    [
+      'two packages with one page',
+      withPackages(
+        `packages: [${PACKAGE}, ${PACKAGE.replace('/one', '/two')}]`,
+      ),
+      'two packages have the same page',
+    ],
+    [
+      'the main package among the further ones',
+      withPackages(`packages: [${PACKAGE.replace('@example/one', 'example')}]`),
+      'packages lists the main package',
+    ],
+    [
+      'a package whose page is not in pages',
+      withPackages(`packages: [${PACKAGE.replace('guide', 'other')}]`),
+      'packages names the page other',
+    ],
+    [
+      'a package with a version',
+      withPackages(
+        `packages: [${PACKAGE.replace(' }', ', version: 1.0.0 }')}]`,
+      ),
+      'version',
+    ],
+    [
+      'needs_package without packages',
+      withPackages('needs_package: true'),
+      'needs_package is used only with packages',
+    ],
     ['an empty list of badges', withProject('badges: []'), 'badges'],
     [
       'a badge without its text',

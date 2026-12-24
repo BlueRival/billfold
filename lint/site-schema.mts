@@ -36,8 +36,8 @@ const asset = line.refine(
   'a path inside public/ without .. and without / at its start, or an address that starts with https://',
 );
 const loads = {
-  scripts: z.array(asset).optional(),
-  styles: z.array(asset).optional(),
+  scripts: z.array(asset).readonly().optional(),
+  styles: z.array(asset).readonly().optional(),
 };
 const https = z.url({ protocol: /^https$/u });
 const link = line.refine(
@@ -53,7 +53,8 @@ const projectFields = {
   categories: z
     .array(z.enum(CATEGORIES))
     .min(1)
-    .refine(noneTwice, 'a category is listed twice'),
+    .refine(noneTwice, 'a category is listed twice')
+    .readonly(),
   mascot: z.string().regex(/^[a-z][a-z0-9-]*$/u),
   tag_line: line,
   summary: line,
@@ -61,21 +62,54 @@ const projectFields = {
   repository: https,
   license: line,
   first_released: z.int().optional(),
-  requirements: z.record(line, line).optional(),
-  pages: z.array(line).refine(noneTwice, 'a page is listed twice').optional(),
+  requirements: z.record(line, line).readonly().optional(),
+  pages: z
+    .array(line)
+    .refine(noneTwice, 'a page is listed twice')
+    .readonly()
+    .default([]),
   badges: z
-    .array(z.strictObject({ text: line, picture: https, href: link }))
+    .array(
+      z.strictObject({ text: line, picture: https, href: link }).readonly(),
+    )
     .min(1)
+    .readonly()
     .optional(),
   ...loads,
 };
+
+/** A further npm package of the project, with the page that is about it. */
+const furtherPackage = z
+  .strictObject({
+    package: line,
+    use: line,
+    page: line,
+    repository: https.optional(),
+    requirements: z.record(line, line).readonly().optional(),
+  })
+  .readonly();
+export type FurtherPackage = z.infer<typeof furtherPackage>;
 
 export const Project = z.discriminatedUnion('type', [
   z.strictObject({
     ...projectFields,
     type: z.literal('npm-package'),
     package: line.optional(),
-    install_with: z.array(line).min(1).optional(),
+    install_with: z.array(line).min(1).readonly().optional(),
+    needs_package: z.boolean().optional(),
+    packages: z
+      .array(furtherPackage)
+      .min(1)
+      .refine(
+        all => noneTwice(all.map(item => item.package)),
+        'a package is listed twice',
+      )
+      .refine(
+        all => noneTwice(all.map(item => item.page)),
+        'two packages have the same page',
+      )
+      .readonly()
+      .default([]),
   }),
   z.strictObject({
     ...projectFields,

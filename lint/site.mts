@@ -15,7 +15,12 @@ import { Lexer } from 'marked';
 import type { Token } from 'marked';
 import { parseDocument } from 'yaml';
 import { z } from 'zod';
-import { Content, Overview, Project } from './site-schema.mts';
+import {
+  Content,
+  type FurtherPackage,
+  Overview,
+  Project,
+} from './site-schema.mts';
 import {
   inlineProblems,
   isAddress,
@@ -136,6 +141,47 @@ function pageListProblems(
   ];
 }
 
+/** The further packages: none is the main one, and each has a page that pages lists. */
+function packageProblems(
+  packages: readonly FurtherPackage[],
+  main: string,
+  pages: readonly string[],
+): readonly string[] {
+  return [
+    ...packages.flatMap(({ use, requirements }) =>
+      [use, ...Object.values(requirements ?? {})].flatMap(text =>
+        inlineProblems(text, PROJECT),
+      ),
+    ),
+    ...packages
+      .filter(item => item.package === main)
+      .map(() => `${PROJECT}: packages lists the main package, ${main}.`),
+    ...packages
+      .filter(({ page }) => !pages.includes(page))
+      .map(
+        ({ page }) =>
+          `${PROJECT}: packages names the page ${page}, which pages does not list.`,
+      ),
+  ];
+}
+
+/** What only a project of the type npm-package can get wrong. */
+function npmProblems(
+  project: Readonly<z.infer<typeof Project>>,
+): readonly string[] {
+  if (project.type !== 'npm-package') {
+    return [];
+  }
+  const { name, package: main = name, packages, pages } = project;
+  const needless = project.needs_package !== undefined && packages.length === 0;
+  return [
+    ...packageProblems(packages, main, pages),
+    ...(needless
+      ? [`${PROJECT}: needs_package is used only with packages.`]
+      : []),
+  ];
+}
+
 function projectProblems(files: Files): readonly string[] {
   const { value, problems } = readYaml(
     Project,
@@ -152,7 +198,8 @@ function projectProblems(files: Files): readonly string[] {
       value.summary,
       ...Object.values(value.requirements ?? {}),
     ].flatMap(text => inlineProblems(text, PROJECT)),
-    ...pageListProblems(value.pages ?? [], furtherPages(files)),
+    ...pageListProblems(value.pages, furtherPages(files)),
+    ...npmProblems(value),
   ];
   if (value.early_access !== undefined && value.released) {
     found.push(`${PROJECT}: early_access is used only with released: false.`);
