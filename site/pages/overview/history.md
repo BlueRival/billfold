@@ -1,3 +1,7 @@
+## 0.0.30 - 2026-12-24
+
+- Internal: `CODEOWNERS` names the maintainers team.
+
 ## 0.0.29 - 2026-12-24
 
 - The connector test suite writes documents with a tax rate above 0 percent where the company has one.
