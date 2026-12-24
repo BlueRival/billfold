@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.36 - 2026-12-24
+
+- Internal: the website folder lists the connector packages.
+
 ## 0.0.35 - 2026-12-24
 
 - Internal: the documents say who may approve a pull request.
