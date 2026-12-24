@@ -1,3 +1,7 @@
+## 0.0.35 - 2026-12-24
+
+- Internal: the documents say who may approve a pull request.
+
 ## 0.0.34 - 2026-12-24
 
 - Internal: Bump oxlint from 1.98.0 to 1.99.0 in the npm group across 1 directory
