@@ -26,9 +26,12 @@ badges:
   - text: 'Release'
     picture: https://github.com/BlueRival/billfold/actions/workflows/release.yml/badge.svg
     href: https://github.com/BlueRival/billfold/actions/workflows/release.yml
+  - text: 'codecov'
+    picture: https://codecov.io/gh/BlueRival/billfold/branch/main/graph/badge.svg
+    href: https://codecov.io/gh/BlueRival/billfold
   - text: 'Quality Gate Status'
-    picture: https://sonarqube.us/api/project_badges/measure?project=BlueRival_billfold&metric=alert_status
-    href: https://sonarqube.us/summary/new_code?id=BlueRival_billfold
+    picture: https://sonarqube.us/api/project_badges/measure?project=BlueRival_billfold2&metric=alert_status
+    href: https://sonarqube.us/summary/new_code?id=BlueRival_billfold2
   - text: 'OpenSSF Scorecard'
     picture: https://api.scorecard.dev/projects/github.com/BlueRival/billfold/badge
     href: https://scorecard.dev/viewer/?uri=github.com/BlueRival/billfold
