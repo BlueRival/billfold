@@ -121,6 +121,9 @@ connector for that. Work follows `.agents/roadmap.md` milestone by milestone, in
   measured by `npm run metrics`.
 - A change may hold or improve every metric. A change that makes one worse is reported (metric, before, after,
   why) and needs the owner's explicit approval before merge.
+- Two metrics are only recorded, and need no approval: the packed size, which has a limit from version 1.0.0 on, and the test
+  run time, which depends on the machine. The time of a whole CI run has its own limit (`testTimeMinutes` in
+  `.github/pipeline.json`).
 
 ### Dependencies
 

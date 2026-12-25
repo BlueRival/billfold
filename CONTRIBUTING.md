@@ -27,7 +27,7 @@ npm run metrics
 - `npm test` runs every unit and contract test, with coverage. It needs no network and no accounts.
 - `npm run typecheck:package` builds the package and checks it as a user sees it, with `import` and with `require`.
 - `npm run metrics` measures coverage, test count, test time, lint warnings and package size, and fails when one is
-  worse than the bar in `metrics.json`.
+  worse than the bar in `metrics.json`. Test time and package size are only recorded: they do not fail before version 1.0.0.
 - A commit runs the formatter, the linter and the type check first (a pre-commit hook).
 
 GitHub runs the same checks on every pull request, on every Node.js line the package supports

@@ -2,9 +2,9 @@
   "lineCoverage": 100,
   "branchCoverage": 100,
   "testCount": 1441,
-  "testSeconds": 0.1,
+  "testSeconds": 4.8,
   "lintWarnings": 0,
-  "packageBytes": 5161,
+  "packageBytes": 600259,
   "openVulnerabilities": 0,
   "scorecard": 8.2
 }
