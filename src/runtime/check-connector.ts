@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import type { ConnectorAuth } from '../contract/auth';
 import { ConnectorManifest } from '../contract/connector';
-import type { Adapter, Connector } from '../contract/connector';
+import type {
+  Adapter,
+  ConfiguredConnector,
+  Connector,
+} from '../contract/connector';
 import { listFields } from '../model/fields';
 import { ObjectType } from '../model/operations';
 import type { ObjectCapabilities } from '../model/operations';
@@ -212,6 +216,19 @@ function checkAppSignIn(
   return has === appSignIn ? [] : [{ path: 'manifest.appSignIn', message }];
 }
 
+/** There is a reader of webhooks when a type of record has them, and only then. */
+function checkWebhooks({ adapters, webhooks }: ConfiguredConnector): Faults {
+  const isListed = adapters.some(({ capabilities }) =>
+    Object.values(capabilities.objects).some(one => one.webhooks === true),
+  );
+  const message = isListed
+    ? 'A type of record has webhooks, and nothing reads them.'
+    : 'No type of record has webhooks.';
+  return isListed === (webhooks !== undefined)
+    ? []
+    : [{ path: 'webhooks', message }];
+}
+
 function checkConfigured(connector: Connector, options: Options): Faults {
   const configured = connector.configure(options);
   if (!configured.ok) {
@@ -222,6 +239,7 @@ function checkConfigured(connector: Connector, options: Options): Faults {
   const ids = adapters.map(({ id }) => id);
   return [
     ...checkAppSignIn(connector.manifest, auth),
+    ...checkWebhooks(configured.value),
     ...within('adapters', [
       ...findRepeated(ids, 'id'),
       ...adapters.flatMap((one, index) =>

@@ -57,6 +57,7 @@ toMinorUnits('19.99', 'JPY').ok; // false: yen have no cents
 | `finishSignIn`                                 | Turns what the user came back with into credentials to save, and their companies. |
 | `signInAsApp`                                  | Signs the app in with its own keys, where the accounting system allows it.        |
 | `revokeSignIn`                                 | Ends a sign-in at the accounting system.                                          |
+| `readWebhook`                                  | Reads a webhook of the accounting system: what changed, and what to answer.       |
 | `connect`                                      | Opens a handle to the books of one company.                                       |
 | `createLimiter`                                | Makes a limiter that handles of one account or one app share.                     |
 | `toMinorUnits`, `fromMinorUnits`               | Turn a decimal amount into a whole number of minor units, and back.               |

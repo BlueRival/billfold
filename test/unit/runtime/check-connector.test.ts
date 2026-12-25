@@ -9,7 +9,7 @@ import type {
   ObjectType,
 } from '../../../src/model/operations';
 import type { ConfigField } from '../../../src/model/options';
-import { err } from '../../../src/model/result';
+import { err, ok } from '../../../src/model/result';
 import { checkConnector } from '../../../src/runtime/check-connector';
 import { fakeAdapter, fakeConnector } from './fake-connector';
 
@@ -136,6 +136,26 @@ describe('checkConnector', () => {
     expect(paths(fakeConnector({ manifest, auth }))).toEqual([]);
     expect(paths(fakeConnector({ auth }))).toEqual(['manifest.appSignIn']);
     expect(paths(fakeConnector({ manifest }))).toEqual(['manifest.appSignIn']);
+  });
+
+  it('finds webhooks that nothing reads, and a reader that has none', () => {
+    const table = {
+      fields: {},
+      createModes: [],
+      modifiedSince: 'none',
+      optimisticConcurrency: false,
+    } as const;
+    const { capabilities } = fakeAdapter();
+    const contact = { ...table, webhooks: true } as const;
+    const listed = fakeAdapter({
+      capabilities: { ...capabilities, objects: { contact } },
+      objects: { contact: LIST },
+    });
+    const webhooks = { read: () => ok({ changes: [] }) };
+    const sound = fakeConnector({ adapters: [listed], webhooks });
+    expect(paths(sound)).not.toContain('webhooks');
+    expect(pathsOf(listed)).toContain('webhooks');
+    expect(paths(fakeConnector({ webhooks }))).toEqual(['webhooks']);
   });
 
   it('finds two adapters with one id', () => {

@@ -334,8 +334,34 @@ type Result<T> = { readonly ok: true; readonly value: T } | { readonly ok: false
   Nothing in the log is part of the interface, and the docs say not to build on it.
 - `onRequest` is not awaited. When it fails, the failure is logged and the data call goes on.
 
-## 9. Webhooks (later milestone)
+## 9. Webhooks
 
-Each connector will offer `webhooks.verify(headers, rawBody, secret)` returning unified change events
-(`{ connectionHint, objectType, id, change: 'created' | 'updated' | 'deleted' }`). Hosts use them as a trigger to sync
-with `modifiedSince`, never as the data itself. Not in version 1.
+A webhook is a request that the accounting system sends to the host when a record changes.
+
+```ts
+const read = await billfold.readWebhook({
+  connector,
+  options,
+  secret,                         // what the system signs with; the host stores it like the options
+  headers: request.headers,
+  query: request.query,           // optional
+  body: rawBody,                  // the bytes as they arrived, never parsed and written again
+});
+// { reply: { status, body }, changes: [{ companyId, types: ['invoice', 'bill'] }] }
+```
+
+- The host answers the request with `reply`, always, and right away: the systems wait 3 to 10 seconds. The work that
+  `changes` asks for comes after the answer. When the result is an error, the host answers with status 500, and the
+  system sends the webhook again.
+- A webhook that the system did not send, because its signature is not right, gives `reply.status` 401 and no `changes`.
+- `changes` says which types of records changed in which company, and nothing else: no id, no time, no kind of change. A
+  webhook can be late, lost, sent twice or out of order, some systems say only that many records changed, and some do not
+  say whether it was an invoice or a bill. The host reads the types again with `modifiedSince` and `listDeleted`, which
+  is right in each of those cases. Where a type has no `modifiedSince`, it reads the whole list.
+- Webhooks can be missed, so a host also syncs on a schedule. `ObjectCapabilities.webhooks` says for which types the system
+  can send any.
+- One webhook can be about several companies, and about companies that the host no longer keeps.
+- `secret` is not one of the connector's options, because some systems have one for each address or each company.
+- Turning webhooks on at the system is up to the host for now: in the system's developer portal, or through its API. An
+  operation that does it is designed with the first connector whose system needs its API for it.
+- `readWebhook` sends nothing and keeps nothing. A system that asks for a proof of the address gets it in `reply.body`.

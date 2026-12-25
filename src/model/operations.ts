@@ -159,6 +159,11 @@ export const ObjectCapabilities = z
     modifiedSince: z.enum(['reliable', 'best_effort', 'none']),
     /** How many days back deleted records are listed, when there is a limit. */
     deletedWithinDays: z.int().positive().exactOptional(),
+    /**
+     * True when the accounting system can send a webhook when such a record changes. Left out when it
+     * cannot, or when it is not known.
+     */
+    webhooks: z.literal(true).exactOptional(),
     /** True when `expectedVersion` is checked. */
     optimisticConcurrency: z.boolean(),
   })

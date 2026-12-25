@@ -83,7 +83,8 @@ The order of connectors is the owner's: QuickBooks, Xero, Sage Intacct and Fresh
 
 ## M11. Webhooks
 
-- Do: design the unified change event in `unified-model.md` first (owner review), then `verify` per connector.
+- Core has `readWebhook` (`architecture.md` section 9). Each connector whose vendor sends webhooks gets its reader, as an
+  issue in its own repository.
 
 ## M12. Release 0.1.0
 

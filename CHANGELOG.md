@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.40 - 2026-12-25
+
+- `readWebhook` reads a webhook of the accounting system: what changed, and what to answer. `ObjectCapabilities.webhooks` says for which types of records a system sends them.
+
 ## 0.0.39 - 2026-12-25
 
 - The client suite of `@billfold/server/testkit` finds a connector that refuses a payment or a used credit when it is sent again with its key.

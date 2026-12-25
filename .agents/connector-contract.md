@@ -28,6 +28,7 @@ export interface ConfiguredConnector {
   readonly adapters: readonly [Adapter, ...Adapter[]];       // newest first
   // Looks at one company and says which adapter serves it and what that company cannot use of it.
   inspect(ctx: CallContext): Promise<Result<Inspection>>;
+  readonly webhooks?: WebhookReader;                         // absent: the vendor sends none (section 4.1)
 }
 
 export interface Inspection {
@@ -141,6 +142,30 @@ export interface ConnectorAuth {
   are stored in `credentials.attributes` or `tenant.attributes`. The connector defines and validates their shape with
   its own zod schema; core treats them as an opaque string map.
 - `AuthContext` gives the connector `http` (section 7) without a bearer token, the clock, and the logger.
+
+### 4.1 Webhooks
+
+```ts
+export interface WebhookReader {
+  // Pure; no I/O. permission_denied: the signature is not right.
+  read(request: WebhookRequest, secret: string): Result<{
+    changes: readonly { tenantId: TenantId; types: readonly ObjectType[] }[];
+    answer?: string;                          // what the vendor wants back in the body
+  }>;
+}
+export interface WebhookRequest {
+  readonly headers: Readonly<Record<string, string>>;        // names in small letters
+  readonly query: Readonly<Record<string, string>>;
+  readonly body: string;
+  isSigned(signature: string | undefined, secret: string): boolean;   // HMAC-SHA256 in base64, of the bytes as sent
+}
+```
+
+- The connector checks the signature first, before it reads the body. Core has the bytes and does the comparing, which takes as
+  long for each wrong signature. A vendor that signs in another way gets a function of its own beside `isSigned`.
+- `types` holds every type that the record can be. A record of a type the unified model lacks gets an empty list, and core
+  leaves it out. Core puts the changes of one company together.
+- The types that the vendor sends webhooks for have `webhooks: true` in the adapter's capabilities.
 
 ## 5. Object handlers
 
