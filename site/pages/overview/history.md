@@ -1,3 +1,7 @@
+## 0.0.46 - 2026-12-25
+
+- The README shows the test coverage and the quality gate.
+
 ## 0.0.45 - 2026-12-25
 
 - Internal: the first findings of SonarQube Cloud are settled.
