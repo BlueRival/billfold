@@ -1,6 +1,7 @@
 // The connector contract suite (.agents/connector-contract.md section 10.1).
 
 import type { ConfiguredConnector, Connector } from '../../contract/connector';
+import type { Tenant } from '../../model/credentials';
 import type { Options } from '../../model/options';
 import { checkConnector } from '../../runtime/check-connector';
 import type { Issue } from '../../runtime/enforce';
@@ -28,25 +29,27 @@ export interface ConnectorContractSetup {
   readonly options: Options;
   /** The folder that holds one folder per adapter, and `auth`. */
   readonly fixtures: Readonly<URL> | string;
+  /** What `exchange` keeps in the attributes of a company, when a call needs it. */
+  readonly tenantAttributes?: Tenant['attributes'];
 }
 
 interface Configured {
   readonly connector: Connector;
   readonly options: Options;
   readonly configured: ConfiguredConnector;
+  readonly tenantAttributes: Tenant['attributes'];
 }
 
 type CaseCheck = (subject: Subject, one: Case) => Promise<readonly Issue[]>;
 
 /** Each adapter, with the company that its fixtures give. */
 async function subjectsOf(
-  { connector, options, configured }: Configured,
+  subject: Configured,
   cases: readonly Case[],
 ): Promise<readonly Subject[]> {
   return await Promise.all(
-    configured.adapters.map(
-      async adapter =>
-        await withCompany({ connector, options, configured, adapter }, cases),
+    subject.configured.adapters.map(
+      async adapter => await withCompany({ ...subject, adapter }, cases),
     ),
   );
 }
@@ -117,7 +120,7 @@ async function eachAdapter(
 
 /** Check 5, on each adapter as it is, since a refresh is about the requests it sends. */
 async function checkRefreshes(
-  { connector, options, configured }: Configured,
+  subject: Configured,
   { cases, auth }: Fixtures,
 ): Promise<readonly Issue[]> {
   const { refresh } = auth;
@@ -130,13 +133,9 @@ async function checkRefreshes(
       ]
     : (
         await Promise.all(
-          configured.adapters.map(
+          subject.configured.adapters.map(
             async adapter =>
-              await checkRefresh(
-                { connector, options, configured, adapter },
-                cases,
-                refresh,
-              ),
+              await checkRefresh({ ...subject, adapter }, cases, refresh),
           ),
         )
       ).flat();
@@ -168,6 +167,7 @@ export async function runConnectorContract({
   module,
   options,
   fixtures,
+  tenantAttributes = {},
 }: ConnectorContractSetup): Promise<readonly Issue[]> {
   const { connector, issues } = connectorOf(module);
   if (connector === undefined) {
@@ -184,6 +184,11 @@ export async function runConnectorContract({
   if (!configured.ok) {
     return found;
   }
-  const subject = { connector, options, configured: configured.value };
+  const subject = {
+    connector,
+    options,
+    configured: configured.value,
+    tenantAttributes,
+  };
   return [...found, ...(await checkCases(subject, loaded))];
 }

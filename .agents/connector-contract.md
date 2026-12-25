@@ -376,7 +376,8 @@ const faults = await runConnectorContract({
 ```
 
 `module` is the package's namespace, so check 11 can see every export. `fixtures` is the folder that holds one folder per
-adapter. Every operation that an adapter's capabilities declare for an object needs a fixture with a success answer,
+adapter. `tenantAttributes` may give the attributes of the test company, for a connector whose calls need one that
+`exchange` keeps. Every operation that an adapter's capabilities declare for an object needs a fixture with a success answer,
 and a `list` also needs one whose page has a next cursor, for check 3, unless a list fixture of the object is marked
 `complete`. A page marked `complete` that has a next cursor is a fault. Each one missing is a fault at
 `fixtures/<adapter>/<object>`. The suite runs `checkConnector`, and then, for each adapter and each declared operation,

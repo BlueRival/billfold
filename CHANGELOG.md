@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.48 - 2026-12-25
+
+- The contract suite of the test kit can be given the attributes of its test company, for connectors that need one.
+
 ## 0.0.47 - 2026-12-25
 
 - The pages on the website say plainly what is built and what is not.
