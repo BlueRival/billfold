@@ -220,6 +220,14 @@ const PAYMENTS = {
   bill_payment: { pays: 'bill' },
 } as const;
 
+/** The type of document that a payment or a credit pays. */
+export const PAID: Readonly<Partial<Record<RecordType, RecordType>>> = {
+  credit_note: DOCUMENTS.credit_note.pays,
+  vendor_credit: DOCUMENTS.vendor_credit.pays,
+  payment: PAYMENTS.payment.pays,
+  bill_payment: PAYMENTS.bill_payment.pays,
+};
+
 /** A document that something can still be paid on. */
 const findOpen = (kit: Kit, type: RecordType): Fields | undefined =>
   kit.find(
