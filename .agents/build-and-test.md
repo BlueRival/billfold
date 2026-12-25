@@ -140,8 +140,9 @@ Coverage: the threshold in `vitest.config.mts` is 100 percent of lines, branches
 (target zero), unpacked package size (`npm pack --dry-run`; the compressed size differs between machines), open
 vulnerabilities (the total of every severity that `npm audit` finds in the installed dependencies), and the OpenSSF Scorecard
 score, read from its public API.
-`npm run metrics` measures and fails when any metric is worse than recorded, except the run time of the tests: that
-depends on the machine, so it is reported and does not fail. The run time of a whole CI run is ratcheted in CI
+`npm run metrics` measures and fails when any metric is worse than recorded, with two exceptions. The run time of the tests
+depends on the machine, so it is reported and does not fail. The package size does not fail before version 1.0.0, because a new
+project grows from nothing; from 1.0.0 on it has a limit. The run time of a whole CI run is ratcheted in CI
 instead (section 8). `npm run metrics -- --update` moves the bar of each metric
 that is better, in the same commit.
 
