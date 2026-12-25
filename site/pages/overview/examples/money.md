@@ -1,7 +1,6 @@
 ## Amounts without rounding
 
-Billfold keeps every amount as a whole number of the currency's smallest unit, so totals never drift by a cent. An
-amount the currency cannot hold is refused, not rounded.
+To keep totals exact, billfold uses whole numbers of each currency's smallest unit. So 19.99 USD is 1999 cents. The library rejects amounts that need rounding, like 19.99 JPY, since yen have no cents.
 
 ```javascript Example of billfold
 import { fromMinorUnits, toMinorUnits } from '@billfold/server';

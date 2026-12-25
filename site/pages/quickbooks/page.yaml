@@ -1,8 +1,8 @@
 schema: 2
 type: content
 label: QuickBooks Online
-title: QuickBooks Online connector for billfold - BlueRival
-description: The connector that links billfold to QuickBooks Online companies.
+title: QuickBooks Online Connector for billfold - BlueRival
+description: We're building a connector so your app can use billfold to read and write records in each customer's QuickBooks Online company.
 hero:
-  title: QuickBooks Online connector
-  lead: The package @billfold/quickbooks links billfold to QuickBooks Online companies.
+  title: QuickBooks Online Connector
+  lead: With @billfold/quickbooks, each customer will be able to connect their QuickBooks Online company to your app. You'll use the same billfold code for QuickBooks Online as for other accounting systems.

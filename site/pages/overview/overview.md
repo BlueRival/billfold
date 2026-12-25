@@ -1,33 +1,29 @@
-Billfold is in development. The core is built, and the first connectors, for QuickBooks Online and Xero, are being
-built. Test releases of the core are on [npm](https://www.npmjs.com/package/@billfold/server); the connectors are not on npm
-yet.
+We've built the core of billfold and published test releases on [npm](https://www.npmjs.com/package/@billfold/server). We're still building the first connectors for QuickBooks Online and Xero. Neither connector is on npm yet.
+
+Don't build on the test release yet. It can't connect to any accounting system, and anything in it can change before 1.0.0.
 
 ## Overview {#points}
 
 ### One interface for many systems
 
-Your app reads and writes accounts, contacts, invoices, bills, payments, journals and financial reports through one
-set of TypeScript types, whichever accounting system a customer uses.
+Your app will use one set of TypeScript types to read and write accounts, contacts, invoices, bills, payments, journals and financial reports across all supported accounting systems.
 
 ### Built for apps with many customers
 
-Each of your customers links their own company, in the system they already use. The code that works with the company
-is the same for every system.
+Each customer will link their own company through the accounting system they already use. You'll use the same code to work with each company's books.
 
-### Says what each system can do
+### What each accounting system supports
 
-Systems differ. Billfold lists what each one supports, in accounting terms, and anything else returns a typed "not
-supported" result, never a silent gap.
+For each type of record, billfold lists what the system supports. You can check, for example, whether you can list just the invoices that changed. If the system can't do what you ask, billfold returns a typed "not supported" result.
 
-### Keeps nothing
+### Where you keep sign-in credentials
 
-Billfold has no storage. Your app holds each customer's sign-in and passes it in, and Billfold tells your app when it
-changes, so your app can save it.
+Your app stores each customer's credentials and passes them to billfold. When the credentials change, billfold tells your app to save the new ones. The library has no storage of its own.
 
-### Returns outcomes as values
+### Typed results and exceptions
 
-Not found, rejected and rate limited come back as typed results. A throw means a bug.
+Your app gets a typed result when a record isn't found, a request is rejected or you hit a rate limit. If billfold throws an exception, there's a bug.
 
-### Handles the plumbing once
+### How billfold handles requests
 
-Retries, rate limits, token refresh and paging live in Billfold, the same for every system.
+For every accounting system, billfold retries requests, handles rate limits, refreshes tokens and fetches results a page at a time.

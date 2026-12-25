@@ -6,7 +6,7 @@ package: '@billfold/server'
 categories: [accounting, apis]
 mascot: emperor-penguin
 tag_line: billfold is a TypeScript library that unifies access to accounting system providers, such as QuickBooks Online and Xero.
-summary: One TypeScript interface for many accounting systems, such as QuickBooks Online and Xero.
+summary: Say one customer uses QuickBooks Online and another uses Xero. With billfold, you'll use one TypeScript interface to read invoices from both.
 repository: https://github.com/BlueRival/billfold
 license: MIT
 requirements:
