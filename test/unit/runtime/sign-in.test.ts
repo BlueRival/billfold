@@ -12,6 +12,7 @@ import { BillfoldUsageError } from '../../../src/model/usage-error';
 import {
   finishSignIn,
   revokeSignIn,
+  signInAsApp,
   startSignIn,
 } from '../../../src/runtime/sign-in';
 import type { FinishSignInArguments } from '../../../src/runtime/sign-in';
@@ -43,6 +44,7 @@ const GRANT: Grant = {
 
 // What plain JavaScript can pass, where the compiler stops TypeScript.
 const asParams = z.custom<FinishSignInArguments['callbackParams']>(() => true);
+const asAccess = z.custom<'read'>(() => true);
 const asGrant = z.custom<Grant>(() => true);
 const asConnector = z.custom<Connector>(() => true);
 
@@ -285,6 +287,49 @@ describe('a connector that fails during a sign-in', () => {
     const { signIn, sent } = setup(parts);
     expect(await signIn()).toMatchObject(result);
     expect(sent).toHaveLength(count);
+  });
+});
+
+describe('a sign-in of the app itself', () => {
+  it('gives the same as a sign-in in a browser', async () => {
+    const asked: string[] = [];
+    const { common } = setup({
+      auth: {
+        signInAsApp: async (_ctx, { access }) => {
+          asked.push(access);
+          return await Promise.resolve(ok(GRANT));
+        },
+      },
+    });
+    const finished = await signInAsApp({ ...common, access: 'read' });
+    expect(finished).toMatchObject({
+      value: { companies: [{ companyId: 't1' }, { companyId: 't2' }] },
+    });
+    const text = finished.ok ? finished.value.credentials : '';
+    expect(unpack(text, CredentialsPayload)).toMatchObject({
+      connectorId: 'fake',
+      access: 'read',
+      ...GRANT,
+    });
+    expect(asked).toEqual(['read']);
+  });
+
+  it('is unsupported where a user has to sign in', async () => {
+    const { common } = setup({});
+    expect(await signInAsApp({ ...common, access: 'read' })).toMatchObject({
+      error: { code: 'unsupported' },
+    });
+  });
+
+  it('refuses input that is not valid, and passes on the error of the connector', async () => {
+    const refused = err(createError('config_invalid'));
+    const app = async () => await Promise.resolve(refused);
+    const { common } = setup({ auth: { signInAsApp: app } });
+    const access = asAccess.parse('all');
+    expect(await signInAsApp({ ...common, access })).toMatchObject({
+      error: { code: 'validation_failed', issues: [{ path: 'access' }] },
+    });
+    expect(await signInAsApp({ ...common, access: 'read' })).toEqual(refused);
   });
 });
 

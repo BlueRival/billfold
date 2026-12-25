@@ -20,6 +20,11 @@ export interface ExchangeInput {
   readonly pkceVerifier?: string;
 }
 
+/** What an app asks for when it signs in with its own keys. They are in the options. */
+export interface AppSignInInput {
+  readonly access: Access;
+}
+
 /** What a sign-in gave. */
 export interface Grant {
   readonly credentials: Credentials;
@@ -34,6 +39,11 @@ export interface ConnectorAuth {
   signInUrl(input: SignInUrlInput): string;
   /** Turns the code of the callback into credentials, and finds the companies they reach. */
   exchange(ctx: AuthContext, input: ExchangeInput): Promise<Result<Grant>>;
+  /**
+   * Signs the app in with its own keys, and finds the companies they reach. Present when the
+   * manifest says `appSignIn`.
+   */
+  signInAsApp?(ctx: AuthContext, input: AppSignInInput): Promise<Result<Grant>>;
   /** `auth_required` says that only a new sign-in helps. */
   refresh(
     ctx: AuthContext,

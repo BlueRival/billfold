@@ -55,6 +55,7 @@ toMinorUnits('19.99', 'JPY').ok; // false: yen have no cents
 | ---------------------------------------------- | --------------------------------------------------------------------------------- |
 | `startSignIn`                                  | Gives the address to send a user to, to link their company.                       |
 | `finishSignIn`                                 | Turns what the user came back with into credentials to save, and their companies. |
+| `signInAsApp`                                  | Signs the app in with its own keys, where the accounting system allows it.        |
 | `revokeSignIn`                                 | Ends a sign-in at the accounting system.                                          |
 | `connect`                                      | Opens a handle to the books of one company.                                       |
 | `createLimiter`                                | Makes a limiter that handles of one account or one app share.                     |
