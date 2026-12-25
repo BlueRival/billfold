@@ -1,3 +1,7 @@
+## 0.0.38 - 2026-12-25
+
+- `signInAsApp` signs an app in with its own keys, with no user in a browser, for accounting systems that allow it. `connector.manifest.appSignIn` says which ones do.
+
 ## 0.0.37 - 2026-12-25
 
 - `create` takes a `key`, so a create whose answer was lost can be sent again without making a second record. `createKeySeconds` in `capabilities()` says for how long, and is absent where the connector does not support it.
