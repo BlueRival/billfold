@@ -9,7 +9,8 @@ import type { Token, Tokens } from 'marked';
 export type PublicFiles = ReadonlyMap<string, string>;
 
 const LANGUAGES: readonly string[] = ['javascript', 'shell', 'markup', 'basic'];
-const HEADING_MARKS = /\s*\{(?<marks>(?:\s*[#.][\w-]+)+)\s*\}\s*$/u;
+const HEADING_MARKS = /\{(?<marks>[^{}]*)\}$/u;
+const MARK = /^[#.][\w-]+$/u;
 const CLASSES: readonly string[] = ['.tint', '.step'];
 const SCRIPT = /<script[\s>/]/iu;
 const UNSAFE_SVG = /<script|foreignObject|\son\w+\s*=|javascript:/iu;
@@ -77,9 +78,12 @@ function headingParts(raw: string): {
   readonly text: string;
   readonly marks: readonly string[];
 } {
-  const found = HEADING_MARKS.exec(raw);
+  const heading = raw.trimEnd();
+  const found = HEADING_MARKS.exec(heading);
   const marks = found?.groups?.['marks']?.trim().split(/\s+/u) ?? [];
-  return { text: raw.slice(0, found?.index ?? raw.length), marks };
+  return found !== null && marks.every(mark => MARK.test(mark))
+    ? { text: heading.slice(0, found.index).trimEnd(), marks }
+    : { text: raw, marks: [] };
 }
 
 /** The ids of the second-level sections of a Markdown file. */
@@ -290,7 +294,7 @@ const TEXT_RULES: readonly (readonly [RegExp, string])[] = [
 
 /** What a reader sees of some HTML: no tags, and each character reference as one character. */
 function shown(html: string): string {
-  const outsideTags = html.split(/<[^>]+>/u).join('');
+  const outsideTags = html.split(/<[^<>]+>/u).join('');
   return outsideTags.replace(/&[#\w]+;/gu, '.');
 }
 
