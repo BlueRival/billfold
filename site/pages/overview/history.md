@@ -1,3 +1,7 @@
+## 0.0.44 - 2026-12-25
+
+- Internal: the recorded package size and test time are real.
+
 ## 0.0.43 - 2026-12-25
 
 - Internal: the website can import the project's pages again.
