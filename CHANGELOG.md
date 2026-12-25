@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.43 - 2026-12-25
+
+- Internal: the website can import the project's pages again.
+
 ## 0.0.42 - 2026-12-25
 
 - The website has an example of a limiter that several processes share.

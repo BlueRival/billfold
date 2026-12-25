@@ -347,14 +347,32 @@ function historyProblems(text: string): readonly string[] {
   return found;
 }
 
+/**
+ * An example as the website shows it: before the first release, the website adds a sentence to
+ * its paragraph (src/oss/pages.ts in BlueRival/website).
+ */
+function exampleShown(text: string, files: Files): string {
+  const { value } = readYaml(Project, files.get(PROJECT) ?? '', PROJECT);
+  const said = new Lexer().lex(text).find(token => token.type === 'paragraph');
+  if (value === undefined || value.released || said === undefined) {
+    return text;
+  }
+  const notYet = `You can run it after the first release of ${value.name}.`;
+  return text.replace(said.raw, () => `${said.raw.trimEnd()} ${notYet}\n\n`);
+}
+
 function markdownFileProblems(files: Files): readonly string[] {
   const own = publicOf(files, `${OVERVIEW}public/`);
   return [...files]
     .filter(([path]) => path === POINTS || EXAMPLE.test(path))
     .flatMap(([path, text]) => [
       ...markdownProblems(text, path, own),
-      ...pageTextProblems(text, path),
-      ...(path === POINTS ? [] : exampleProblems(text, path)),
+      ...(path === POINTS
+        ? pageTextProblems(text, path)
+        : [
+            ...pageTextProblems(exampleShown(text, files), path),
+            ...exampleProblems(text, path),
+          ]),
     ]);
 }
 
