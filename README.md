@@ -49,6 +49,15 @@ fromMinorUnits(1999, 'USD'); // { ok: true, value: '19.99' }
 toMinorUnits('19.99', 'JPY').ok; // false: yen have no cents
 ```
 
+## Keep a copy in sync
+
+To keep a copy of the records, list what changed since your last sync, and save each record by its id:
+
+- Note the time before a sync starts. Start the next one with `modifiedSince` 5 minutes before that time. An accounting
+  system's list can be behind for a moment after a write, and the overlap catches what it missed.
+- Deleted records come from `listDeleted`, where the accounting system has them.
+- `capabilities` says for each type of record whether `modifiedSince` works. Where it does not, list all of them.
+
 ## Exports
 
 | Export                                         | What it does                                                                      |

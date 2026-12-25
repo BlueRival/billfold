@@ -129,7 +129,9 @@ Default limits below are starting values in each adapter. The `limits` argument 
   exchange gain, is in the home currency, whatever currency its row names.
 - Create with a key: `requestid`. Its documentation does not say how long it counts. Sandbox, 2026-12-23 and 2026-12-24: the
   same `requestid` gave the first record back after 5 to 65 minutes and after 24 hours, with status 200. It did so with
-  another body too, with no sign that the new body was ignored. So `createKeySeconds` is 86,400: what was measured.
+  another body too, with no sign that the new body was ignored. So `createKeySeconds` is 86,400: what was measured. An empty
+  body tells whether a key was used: a used one gives the first record, also when it was deleted since, and an unused one gives
+  fault 2020 and makes nothing (sandbox, 2026-12-25).
 - Account writes (sandbox calls, 2026-12-20): every write sends a new `requestid`, so a retry returns the first answer
   and never writes twice; writes are `retrySafe`. Create sends Name and AccountType; `current_asset` is sent with the
   sub type `OtherCurrentAssets` and `inventory` with `Inventory`, so the account reads back as the type written.
@@ -372,7 +374,8 @@ Default limits below are starting values in each adapter. The `limits` argument 
     `accounting.reports.balancesheet`.
 - Create with a key: `Idempotency-Key`. Xero keeps a key for 6 minutes from the first call, after which it counts as new, so
   `createKeySeconds` is at most 360. The same key with another address, method or body gives 400. An internal error is kept
-  too, and given again for the same key.
+  too, and given again for the same key. An empty body tells whether a key was used: a used one gives 400 with the title
+  `BadRequest`, and an unused one gives 400 `NoDataProcessedException` and makes nothing (demo company, 2026-12-25).
 - Contact writes, decided 2026-12-20 (#98):
   - Create is `PUT Contacts`. Update is `POST Contacts/{id}`, after a read of the contact: a POST to an id that no
     contact has creates one (sandbox call: it answered 400 "Contact name cannot be empty"). Both answer the whole

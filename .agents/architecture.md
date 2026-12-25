@@ -260,6 +260,11 @@ from the testkit and never wait in real time.
 - `modifiedSince` contract: the result includes every record changed at or after that instant, and may include
   older ones. A connector widens the filter to the vendor's precision (for example a whole day) rather than miss
   records. Hosts upsert by id.
+- A host starts each sync with `modifiedSince` 5 minutes before the start of the last one, never with the newest `updatedAt`
+  it has. A vendor's list can be behind its own writes for a moment, and nothing in the answer says so. One live run against
+  Xero, on 2026-12-22, had lists that gave a record as it was before its update. How long they were behind was not recorded,
+  and the cause is not proven (#187), so the 5 minutes are a margin, not a measured limit. Core cannot do this: it keeps
+  nothing between calls, and reading each record again by its id would cost a call for every one.
 - Each object's capability says whether modified-since is `reliable`, `best_effort` (vendor documents cases that do
   not update the timestamp), or `none`.
 - `listDeleted({ since })` returns `{ id, deletedAt? }` records where the vendor exposes deletions. Where it does not,

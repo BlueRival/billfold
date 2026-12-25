@@ -1,3 +1,7 @@
+## 0.0.41 - 2026-12-25
+
+- The README says how to keep a copy of the records in sync.
+
 ## 0.0.40 - 2026-12-25
 
 - `readWebhook` reads a webhook of the accounting system: what changed, and what to answer. `ObjectCapabilities.webhooks` says for which types of records a system sends them.

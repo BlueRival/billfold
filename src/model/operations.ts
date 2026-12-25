@@ -40,6 +40,7 @@ const PageFields = {
 
 export const ListQuery = z
   .strictObject({
+    /** For a sync, 5 minutes before the last one started: a system's list can be behind its writes. */
     modifiedSince: Instant.exactOptional(),
     ...PageFields,
     /** False when it is left out. */
