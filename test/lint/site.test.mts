@@ -436,6 +436,14 @@ describe('site/, checked against the specification of the website', () => {
     ['a main heading', withPoints('# Example'), 'is a main heading'],
     // Section 6: an example.
     [
+      'an example that is too long with what the website adds before a release',
+      changed({
+        'project.yaml': PROJECT.replace('released: true', 'released: false'),
+        [EXAMPLE]: `## Example\n\n${'a'.repeat(210)}\n\n\`\`\`javascript Ex\nx\n\`\`\`\n`,
+      }),
+      'a paragraph has 261 characters',
+    ],
+    [
       'an example with two paragraphs',
       changed({
         [EXAMPLE]: '## Example\n\nOne.\n\nTwo.\n\n```javascript Ex\nx\n```\n',

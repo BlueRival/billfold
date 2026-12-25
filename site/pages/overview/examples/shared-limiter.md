@@ -1,8 +1,7 @@
 ## One limiter for several processes
 
-Each process counts its own requests, so several together go over an accounting system's limits. This limiter keeps the
-count in a file that they share. Pass one like it to `connect`. For several machines, use a database that all of them
-reach.
+Each process counts its own requests, so several go over a system's limits together. This limiter keeps the count in a
+file they share. Pass it to `connect`. For several machines, use a database.
 
 ```javascript Example of a limiter that several processes share
 import { randomUUID } from 'node:crypto';
