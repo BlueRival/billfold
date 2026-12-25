@@ -203,6 +203,13 @@ describe('checkConnector', () => {
     ]);
   });
 
+  it('finds a key for a create where nothing can be created', () => {
+    const account = entry('account', { createKeySeconds: 360 });
+    expect(
+      pathsOf(adapter({ account }, { objects: { account: LIST } })),
+    ).toEqual(['adapters.0.capabilities.objects.account.createKeySeconds']);
+  });
+
   it('finds a report that nothing can make', () => {
     const reports = {
       balance_sheet: ACCRUAL,

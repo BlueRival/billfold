@@ -204,7 +204,7 @@ Source: DOC develop/troubleshooting/error-codes.
 - Update modes: full update (default; omitted writable fields may be reset) and sparse update (only supplied fields; request has
   "sparse": true); sparse supported for Invoice, Customer, CompanyInfo, JournalEntry, Deposit, Transfer, among others (page lists).
 - Read-only values supplied are "silently overwritten ... No error is returned."
-- Idempotency: query param requestid (max 50 chars; batch 36), unique per realm; same request id returns the original response.
+- Idempotency: query param requestid (max 50 chars; batch 36), unique per realm; same request id returns the original response. For how long: NOT STATED IN DOCS; still so after 24 hours, and with another body too (sandbox, 2026-12-24).
 - Delete semantics: transactions: POST ?operation=delete with Id + SyncToken (must unlink linked transactions first).
   List entities: set Active=false via update. Void: Invoice (POST /invoice?operation=void), Payment and BillPayment (POST /payment|billpayment?operation=update&include=void); amounts zeroed, "Voided" in PrivateNote).
 - Read-only fields: MetaData, Balance, TotalAmt (system calculated for most), FullyQualifiedName, Classification, etc.

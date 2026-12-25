@@ -86,6 +86,7 @@ export class FakeServer {
   readonly books: FakeBooks;
   readonly #setup: ServerSetup;
   #served: readonly Version[] = ['v2', 'v1'];
+  readonly #keys = new Map<string, string>();
   #tokens = 0;
 
   constructor(setup: ServerSetup) {
@@ -187,7 +188,21 @@ export class FakeServer {
     const fields = Row.parse(JSON.parse(body));
     return method === 'PATCH'
       ? this.#change(this.books.update(target, fields))
-      : this.#change(this.books.create(type, fields));
+      : this.#create(type, fields, query['key']);
+  }
+
+  /** Answers a key that it has seen with the record it made then, whatever is in the request. */
+  #create(type: RecordType, fields: Row, key: string | undefined): Reply {
+    const id = key === undefined ? undefined : this.#keys.get(key);
+    const made = id === undefined ? undefined : this.books.find({ type, id });
+    if (made !== undefined) {
+      return this.#change(made);
+    }
+    const answer = this.books.create(type, fields);
+    if (key !== undefined && !isRefusal(answer)) {
+      this.#keys.set(key, answer.id);
+    }
+    return this.#change(answer);
   }
 
   #change(answer: Kept | Refusal): Reply {

@@ -139,7 +139,7 @@ export interface ConnectorAuth {
 export interface ObjectHandler<R, C, U> {
   list?(ctx: CallContext, query: ListQuery): Promise<Result<Page<R>>>;
   get?(ctx: CallContext, id: RemoteId): Promise<Result<R>>;
-  create?(ctx: CallContext, input: C): Promise<Result<R>>;
+  create?(ctx: CallContext, input: C, options?: CreateOptions): Promise<Result<R>>;
   update?(ctx: CallContext, id: RemoteId, changes: U, options: UpdateOptions): Promise<Result<R>>;
   void?(ctx: CallContext, id: RemoteId, options: UpdateOptions): Promise<Result<R>>;
   delete?(ctx: CallContext, id: RemoteId, options: UpdateOptions): Promise<Result<void>>;
@@ -162,6 +162,10 @@ export type ObjectHandlers = {
   readonly bill_payment?: ObjectHandler<BillPayment, BillPaymentCreate, never>;
   readonly journal_entry?: ObjectHandler<JournalEntry, JournalEntryCreate, JournalEntryUpdate>;
 };
+// A create with `options.key` sends the vendor's own key, made from the host's key, and never a new one. A vendor key
+// that is shorter, or allows fewer characters, is a hash of the host's. A create of several requests makes one key for
+// each from the host's key, the same ones every time. An adapter lists `createKeySeconds` only for the types where
+// every request of a create is covered, and only with a time that the vendor states or that was measured.
 // Build this type as a mapped type over a single table of (ObjectType -> schemas) in core, so adding an object is one
 // table entry. The table is the same one the connection handle uses.
 
@@ -429,6 +433,7 @@ It reads `capabilities()` and then:
 
 1. Uses everything that is listed: each operation, writable field, value, create mode and report. Each call works, and what
    was written is what is read back.
+   Where creates take a key, it sends one create twice with the same key and checks that both give one record.
 2. Tries what is not listed. Each call returns `unsupported` with the right paths, and no request is sent.
 3. Causes each error a client can cause (an unknown id, a stale version, invalid input) and checks the code.
 

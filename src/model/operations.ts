@@ -80,6 +80,20 @@ export function page<T>(item: z.ZodType<T>): z.ZodType<Page<T>> {
     .readonly();
 }
 
+/** Text of 1 to 50 letters, digits, hyphens and underscores, such as a UUID. */
+export const CreateKey = z.string().regex(/^[A-Za-z0-9_-]{1,50}$/);
+
+export const CreateOptions = z
+  .strictObject({
+    /**
+     * Names this one create, so that it can be sent again without making a second record. The
+     * host makes it and stores it before the call.
+     */
+    key: CreateKey.exactOptional(),
+  })
+  .readonly();
+export type CreateOptions = z.infer<typeof CreateOptions>;
+
 export const UpdateOptions = z
   .strictObject({
     /** The update is refused when the record has another version by now. */
@@ -135,6 +149,11 @@ export const ObjectCapabilities = z
     fields: z.record(z.string(), FieldCapability).readonly(),
     /** Left out when every record has the same fields. Applied in order. */
     cases: z.array(FieldCase).readonly().exactOptional(),
+    /**
+     * For how many seconds after a create the same `key` gives the record of that create.
+     * Left out when a create takes no key.
+     */
+    createKeySeconds: z.int().positive().exactOptional(),
     /** Empty for a record that has no `post`. */
     createModes: z.array(z.enum(['draft', 'posted'])).readonly(),
     modifiedSince: z.enum(['reliable', 'best_effort', 'none']),

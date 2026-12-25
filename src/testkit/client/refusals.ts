@@ -231,6 +231,22 @@ async function checkOptions(subject: Subject): Promise<void> {
   }
 }
 
+/** Creates with a key where the connection says that it takes none. */
+async function checkNoKey(subject: Subject): Promise<void> {
+  const { session, type, part, table } = subject;
+  const { draftKit: kit, findings } = session;
+  const sample = SAMPLES[type]
+    .map(make => sampleOf(subject, { make, kit, write: 'create' }))
+    .find(one => refusedIn(one, subject).length === 0);
+  if (table.createKeySeconds === undefined && sample !== undefined) {
+    const answer = await part.create(sample, { key: 'key-1' });
+    findings.expectError(`${type}.create.key`, answer, {
+      codes: ['unsupported'],
+      fields: ['key'],
+    });
+  }
+}
+
 /** Tries everything that the connection does not list for one type of record. */
 export async function checkUnlisted(subject: Subject): Promise<void> {
   await checkOperations(subject);
@@ -241,6 +257,7 @@ export async function checkUnlisted(subject: Subject): Promise<void> {
     await checkLengths(subject, trials);
     await checkRequired(subject, trials);
     await checkCurrency(subject, trials);
+    await checkNoKey(subject);
   }
   if (can(subject, 'update')) {
     const trials = trialsOf(subject, 'update');

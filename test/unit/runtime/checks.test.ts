@@ -4,6 +4,7 @@ import {
   findForeignCurrency,
   findRoleProblem,
   findTooOld,
+  findUnkeyed,
   findUntracked,
   findUnversioned,
 } from '../../../src/runtime/checks';
@@ -71,6 +72,13 @@ test('deleted records are listed as far back as the system goes', () => {
       message: 'This connection lists deleted records of the last 30 days.',
     },
   ]);
+});
+
+test('a key needs a system that takes one', () => {
+  const options = { key: 'key-1' };
+  expect(pathsOf(findUnkeyed(options, {}))).toStrictEqual(['key']);
+  expect(findUnkeyed({}, {})).toStrictEqual([]);
+  expect(findUnkeyed(options, { createKeySeconds: 360 })).toStrictEqual([]);
 });
 
 test('an expected version needs a system that checks it', () => {

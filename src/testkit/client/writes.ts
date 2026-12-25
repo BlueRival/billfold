@@ -1,5 +1,6 @@
 // Uses every operation that changes the books, and reads back what was written.
 
+import { randomUUID } from 'node:crypto';
 import type { Operation } from '../../model/operations';
 import { tableFor } from '../../runtime/enforce';
 import type { Write } from '../../runtime/enforce';
@@ -206,6 +207,18 @@ function unused(sample: Fields, { table }: Subject): Fields {
     : sample;
 }
 
+/** The first sample that the connection can write. */
+function sampleFor(
+  subject: Subject,
+  makes: readonly Make[],
+): Fields | undefined {
+  const { kit } = subject.session;
+  return makes
+    .map(make => sampleOf(subject, { make, kit, write: 'create' }))
+    .flatMap(one => [unused(one, subject), one])
+    .find(one => refusedIn(one, subject).length === 0);
+}
+
 /** Creates a record to take away again. Nothing else is made to depend on it. */
 async function createSpare(
   subject: Subject,
@@ -213,16 +226,35 @@ async function createSpare(
   makes: readonly Make[],
 ): Promise<Fields | undefined> {
   const { session, type, part } = subject;
-  const { kit, findings } = session;
-  const sample = makes
-    .map(make => sampleOf(subject, { make, kit, write: 'create' }))
-    .flatMap(one => [unused(one, subject), one])
-    .find(one => refusedIn(one, subject).length === 0);
+  const { findings } = session;
+  const sample = sampleFor(subject, makes);
   if (sample === undefined) {
     findings.add(`${type}.${operation}`, UNCHECKED);
     return undefined;
   }
   return findings.expectOk(`${type}.create`, await part.create(sample));
+}
+
+/** Sends one create twice with the same key, which must make one record. */
+async function checkKey(subject: Subject): Promise<void> {
+  const { session, type, part } = subject;
+  const { findings } = session;
+  const path = `${type}.create.key`;
+  const sample = sampleFor(subject, SAMPLES[type]);
+  if (sample === undefined) {
+    findings.add(path, UNCHECKED);
+    return;
+  }
+  const options = { key: randomUUID() };
+  const first = findings.expectOk(path, await part.create(sample, options));
+  const again = findings.expectOk(path, await part.create(sample, options));
+  if (first === undefined || again === undefined) {
+    return;
+  }
+  session.rememberMade(type, first);
+  if (idOf(first) !== idOf(again)) {
+    findings.add(path, 'The same key made a second record.');
+  }
 }
 
 async function checkVoid(subject: Subject): Promise<void> {
@@ -336,6 +368,9 @@ export async function checkWrites(subject: Subject): Promise<void> {
   }
   await trySamples(subject);
   checkUse(subject);
+  if (subject.table.createKeySeconds !== undefined) {
+    await checkKey(subject);
+  }
   if (can(subject, 'void')) {
     await checkVoid(subject);
   }

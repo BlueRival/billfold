@@ -2,6 +2,7 @@ import type { CompanyInfo } from '../model/company';
 import type { LedgerLine } from '../model/journals';
 import type { CreateOf, ReadOf, RecordType, UpdateOf } from '../model/objects';
 import type {
+  CreateOptions,
   DeletedQuery,
   DeletedRecord,
   LedgerQuery,
@@ -20,7 +21,12 @@ import type { CallContext } from './context';
 export interface ObjectHandler<R, C, U> {
   list?(ctx: CallContext, query: ListQuery): Promise<Result<Page<R>>>;
   get?(ctx: CallContext, id: RemoteId): Promise<Result<R>>;
-  create?(ctx: CallContext, input: C): Promise<Result<R>>;
+  create?(
+    ctx: CallContext,
+    input: C,
+    /** Core always gives it. */
+    options?: CreateOptions,
+  ): Promise<Result<R>>;
   update?(
     ctx: CallContext,
     id: RemoteId,

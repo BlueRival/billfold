@@ -135,12 +135,17 @@ function checkObject(adapter: Adapter, type: ObjectType): Faults {
   }
   const isUnused =
     entry.optimisticConcurrency && !operations.includes('update');
+  const isUnusedKey =
+    entry.createKeySeconds !== undefined && !operations.includes('create');
   return [
     ...within('fields', checkFields(type, entry.fields)),
     ...within('fields', checkPairs(type, entry.fields)),
     ...checkCases(type, entry.cases),
     ...(isUnused
       ? [{ path: 'optimisticConcurrency', message: 'There is no update.' }]
+      : []),
+    ...(isUnusedKey
+      ? [{ path: 'createKeySeconds', message: 'There is no create.' }]
       : []),
   ];
 }

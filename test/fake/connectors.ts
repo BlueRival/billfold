@@ -394,6 +394,22 @@ export function allocatedPayments(): FakeSystem {
   return everything({ payment: needed, bill_payment: needed });
 }
 
+/** Lets every type that can be created take a key, for a day. */
+const withKeys = (
+  differences: Readonly<Partial<Record<RecordType, Difference>>>,
+): typeof differences =>
+  Object.fromEntries(
+    typesOf(FULL).map(type => [
+      type,
+      {
+        ...(FULL[type]?.includes('create') === true
+          ? { createKeySeconds: 86_400 }
+          : {}),
+        ...differences[type],
+      },
+    ]),
+  );
+
 function everything(
   differences: Readonly<Partial<Record<RecordType, Difference>>>,
 ): FakeSystem {
@@ -406,7 +422,7 @@ function everything(
       contactRoles: 'combined',
       currencies: 'any',
       objects: {
-        ...entriesOf(FULL, differences),
+        ...entriesOf(FULL, withKeys(differences)),
         ledger_line: entryOf('ledger_line', ['list']),
       },
       reports: {
