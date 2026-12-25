@@ -40,7 +40,7 @@ export const records = <K extends RecordType>(
   list: async query => await part.list(query),
   all: query => part.all(query),
   get: async id => await part.get(id),
-  create: async input => await part.create(input),
+  create: async (input, options) => await part.create(input, options),
   update: async (id, changes, options) =>
     await part.update(id, changes, options),
   void: async (id, options) => await part.void(id, options),

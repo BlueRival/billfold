@@ -9,6 +9,7 @@ import type {
   UpdateInputOf,
 } from '../model/objects';
 import {
+  CreateOptions,
   DeletedQuery,
   DeletedRecord,
   LedgerQuery,
@@ -29,6 +30,7 @@ import {
   findForeignCurrency,
   findRoleProblem,
   findTooOld,
+  findUnkeyed,
   findUntracked,
   findUnversioned,
 } from './checks';
@@ -55,9 +57,13 @@ export interface Records<K extends RecordType> {
     options?: CallOptions,
   ): AsyncGenerator<Result<ReadOf<K>>, void, undefined>;
   get(id: string, options?: CallOptions): Promise<Result<ReadOf<K>>>;
+  /**
+   * Makes a new record. With a `key`, the same call can be sent again for as long as
+   * `createKeySeconds` says, and gives the record of the first one.
+   */
   create(
     input: CreateInputOf<K>,
-    options?: CallOptions,
+    options?: NewOptions,
   ): Promise<Result<ReadOf<K>>>;
   /** Changes the fields that are given, and leaves the others. */
   update(
@@ -72,6 +78,9 @@ export interface Records<K extends RecordType> {
     options?: CallOptions,
   ): Promise<Result<Page<DeletedRecord>>>;
 }
+
+/** What a host may give a call that creates a record. */
+export type NewOptions = CreateOptions & CallOptions;
 
 /** What a host may give a call that changes a record. */
 export type ChangeOptions = UpdateOptions & CallOptions;
@@ -115,6 +124,19 @@ function toChange<U>(
   changes: Result<U>,
 ): Result<Target & { readonly changes: U }> {
   return changes.ok ? ok({ ...target, changes: changes.value }) : changes;
+}
+
+function readNew<C>(
+  record: Result<C>,
+  { signal: _signal, ...options }: NewOptions,
+): Result<{ readonly record: C; readonly options: CreateOptions }> {
+  const checked = validate(CreateOptions, options);
+  if (!record.ok) {
+    return record;
+  }
+  return checked.ok
+    ? ok({ record: record.value, options: checked.value })
+    : checked;
 }
 
 const RecordFields = z.record(z.string(), z.json());
@@ -204,20 +226,27 @@ class RecordCalls<K extends RecordType> implements Records<K> {
 
   async create(
     input: CreateInputOf<K>,
-    { signal }: CallOptions = {},
+    options: NewOptions = {},
   ): Promise<Result<ReadOf<K>>> {
     const { read, create } = RECORD_SCHEMAS[this.#type];
+    const { signal } = options;
     return await runStep(this.#caller, {
       type: this.#type,
       operation: 'create',
       signal,
-      input: validate(create, input),
-      check: (record, can, { contactRoles: roles }) =>
-        findInRecord(record, 'create', { can, roles }),
-      look: async (record, all) =>
-        await this.#findForeign(record, { all, signal }),
-      send: async (place, record) =>
-        await this.#handler(place)?.create?.(place.ctx, record),
+      input: readNew(validate(create, input), options),
+      check: (asked, can, { contactRoles: roles }) => [
+        ...findInRecord(asked.record, 'create', { can, roles }),
+        ...findUnkeyed(asked.options, can),
+      ],
+      look: async (asked, all) =>
+        await this.#findForeign(asked.record, { all, signal }),
+      send: async (place, asked) =>
+        await this.#handler(place)?.create?.(
+          place.ctx,
+          asked.record,
+          asked.options,
+        ),
       answer: () => read,
     });
   }

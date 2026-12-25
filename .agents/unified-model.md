@@ -381,6 +381,9 @@ export const LedgerQuery = z.object({
 
 // page(item) builds z.object({ items: z.array(item).readonly(), nextCursor: z.string().min(1).optional() }).
 
+export const CreateKey = z.string().regex(/^[A-Za-z0-9_-]{1,50}$/);
+export const CreateOptions = z.object({ key: CreateKey.optional() }).readonly();
+
 export const UpdateOptions = z.object({ expectedVersion: z.string().min(1).optional() }).readonly();
 // update(id, changes, options): changes is the create schema made partial. A `lines` array, when given, replaces
 // all lines. Connectors whose vendor needs a full record read, merge and write. The changes of an account, a contact
@@ -412,6 +415,7 @@ export const ObjectCapabilities = z.object({
   operations: z.array(Operation).readonly(),
   fields: z.record(z.string(), FieldCapability),
   cases: z.array(FieldCase).readonly().optional(),           // none: every record has the same fields
+  createKeySeconds: z.number().int().positive().optional(),  // how long a create's key is honored; absent: no keys
   createModes: z.array(z.enum(['draft', 'posted'])).readonly(),   // empty for objects that have no `post`
   modifiedSince: z.enum(['reliable', 'best_effort', 'none']),
   deletedWithinDays: z.number().int().positive().optional(), // how far back list_deleted reaches, when limited
@@ -441,6 +445,16 @@ What a host can rely on:
 - Everything a host may need to know beforehand is a value in `Capabilities`. There are no free-text notes, and no
   behavior that a host can only learn from a connector's documentation. A difference between systems that
   `Capabilities` cannot express is a gap in this file, to be settled here first.
+- `create(input, { key })` can be sent again after its answer was lost, without making a second record. The host makes
+  the key, one for each new record, and stores it before the call. For `createKeySeconds` after the first call, the same
+  key with the same input gives the record of that call. A host that comes back later looks for the record first, since
+  the key counts as new by then. Systems differ from minutes to days, so it is a number and not a yes or no.
+  - A key belongs to one input. The same key with other input never makes a second record within that time: it gives
+    either an error or the record of the first call. Which one depends on the system, and core cannot tell without
+    storage, so a host never does it.
+  - After `unavailable`, `timeout` or `aborted` the host repeats with the same key. After any other error it corrects the
+    input and takes a new key, since a system may give the same error for the same key again.
+  - Where `createKeySeconds` is absent, a `key` returns `unsupported` with the path `key`, and nothing is sent.
 - Where what a record can hold depends on another of its values, `cases` says so. A record matches a case when each
   field in `when` has that value; the entries in the case's `fields` then replace the object's entries for that record,
   in the order of the cases. A case only narrows: it never allows what the object's entry refuses. Example: a system

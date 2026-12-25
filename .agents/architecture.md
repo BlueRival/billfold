@@ -173,6 +173,8 @@ const pl = await books.reports.profitAndLoss({ from: '2026-01-01', to: '2026-06-
   When the signal aborts, the call stops waiting (for the limiter, a retry delay or the response) and returns
   `aborted`. A call whose signal has already aborted returns `aborted` and sends nothing. A write that was already
   sent may still have been made; `aborted` does not say it was not.
+- `create` takes a `key` in the same argument, for example `books.invoices.create(newInvoice, { key })`. The host can then
+  send it again after a lost answer without a second record (`unified-model.md` section 8).
 - Each request times out after 30 seconds, unless the connector sets its own time for that request. A host changes the
   30 seconds with `timeoutMs` in the `connect` arguments. A request that times out is retried under core's policy, and
   the call returns `timeout` when the retries are used up.

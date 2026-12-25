@@ -9,7 +9,7 @@ export interface Part {
   list(query?: object): Promise<Result<Page<Fields>>>;
   all(query?: object): AsyncGenerator<Result<Fields>, void, undefined>;
   get(id: string): Promise<Result<Fields>>;
-  create(input: object): Promise<Result<Fields>>;
+  create(input: object, options?: object): Promise<Result<Fields>>;
   update(
     id: string,
     changes: object,

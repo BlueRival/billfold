@@ -277,3 +277,41 @@ test('voids a credit that nothing uses, so a system that locks used credits pass
   }));
   expect(faults).toEqual([]);
 });
+
+test('it finds a key that makes a second record, and one that does not work', async () => {
+  const forgetful: Break = ({ contacts, items }) => ({
+    contacts: records(contacts, {
+      create: async (input, { key } = {}) => {
+        const name = key === undefined ? input.name : `${input.name} again`;
+        const isSecond = key !== undefined && names.has(name);
+        names.add(name);
+        return await contacts.create({
+          ...input,
+          name: isSecond ? `${name} 2` : name,
+        });
+      },
+    }),
+    items: records(items, {
+      create: async (input, options = {}) =>
+        options.key === undefined
+          ? await items.create(input)
+          : err(createError('internal')),
+    }),
+  });
+  const names = new Set<string>();
+  expect(await faultsOf(fullBooks, forgetful)).toStrictEqual([
+    'contact.create.key: The same key made a second record.',
+    'item.create.key: It must work, and it gives internal.',
+    'item.create.key: It must work, and it gives internal.',
+  ]);
+});
+
+test('it says so when nothing can be written to try a key with', async () => {
+  const wrong: Break = say('journal_entry', table => ({
+    ...table,
+    createModes: [],
+  }));
+  expect(await faultsOf(fullBooks, wrong)).toContain(
+    'journal_entry.create.key: It cannot be checked, because nothing can be created.',
+  );
+});

@@ -181,13 +181,14 @@ function allOperations<K extends RecordType>(
         { method: 'GET', operation: nameOf('get'), path: `${type}/${id}` },
         read,
       ),
-    create: async (ctx, body) =>
+    create: async (ctx, body, { key } = {}) =>
       await wire.send(
         ctx,
         {
           method: 'POST',
           operation: nameOf('create'),
           path: type,
+          query: key === undefined ? {} : { key },
           body: Row.parse(body),
         },
         read,

@@ -46,13 +46,13 @@ test('accounts are put only under an account that the suite made', async () => {
   const parents: string[] = [];
   const faults = await faultsOf(fullBooks, ({ accounts }) => ({
     accounts: records(accounts, {
-      create: async input => {
+      create: async (input, options) => {
         const parent = input.parentId;
         if (parent !== undefined && !made.has(parent)) {
           return err(createError('rejected'));
         }
         parents.push(...(parent === undefined ? [] : [parent]));
-        const answer = await accounts.create(input);
+        const answer = await accounts.create(input, options);
         made.add(answer.ok ? answer.value.id : '');
         return answer;
       },

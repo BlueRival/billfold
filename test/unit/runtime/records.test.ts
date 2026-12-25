@@ -139,7 +139,8 @@ function recorder() {
         query,
       ),
     get: async (_, id) => await give(ADA, 'get', { id }),
-    create: async (_, input) => await give(ADA, 'create', input),
+    create: async (_, input, options = {}) =>
+      await give(ADA, 'create', input, options),
     update: async (_, id, changes, options) =>
       await give(ADA, 'update', { id }, changes, options),
     void: async (_, id, options) => await give(ADA, 'void', { id }, options),
@@ -187,7 +188,7 @@ describe('records', () => {
     expect(calls).toStrictEqual([
       ['list', { pageSize: 5 }],
       ['get', { id: 'c1' }],
-      ['create', NEW],
+      ['create', NEW, {}],
       ['update', { id: 'c1' }, { name: 'B' }, options],
       ['void', { id: 'c1' }, {}],
       ['delete', { id: 'c1' }, options],
@@ -223,6 +224,23 @@ describe('records', () => {
       9,
       { expectedVersion: '1' },
     ]);
+  });
+
+  test('a create gives its key to the handler, and is refused where there are no keys', async () => {
+    const { calls, handler } = recorder();
+    const { contacts } = setup({ handler, entry: { createKeySeconds: 360 } });
+    const { signal } = new AbortController();
+    const options = { key: 'key-1', signal };
+    expect(await contacts.create(NEW, options)).toStrictEqual(ok(ADA));
+    expect(calls).toStrictEqual([['create', NEW, { key: 'key-1' }]]);
+    expect(await contacts.create(NEW, { key: 'a b' })).toMatchObject(
+      badPaths('validation_failed', 'key'),
+    );
+    const { contacts: without } = setup({ handler });
+    expect(await without.create(NEW, options)).toMatchObject(
+      badPaths('unsupported', 'key'),
+    );
+    expect(calls).toHaveLength(1);
   });
 
   test('all gives every page, and the handler gets its own cursor back', async () => {

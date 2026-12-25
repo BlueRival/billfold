@@ -3,6 +3,7 @@
 import type { JsonValue } from '../contract/http';
 import type {
   Capabilities,
+  CreateOptions,
   DeletedQuery,
   ListQuery,
   ObjectCapabilities,
@@ -59,6 +60,16 @@ export function findTooOld(
   return now - Date.parse(since) <= deletedWithinDays * DAY_MS
     ? []
     : [{ path: 'since', message }];
+}
+
+export function findUnkeyed(
+  { key }: CreateOptions,
+  can: Pick<ObjectCapabilities, 'createKeySeconds'>,
+): readonly Issue[] {
+  const message = 'This connection cannot create with a key.';
+  return key === undefined || can.createKeySeconds !== undefined
+    ? []
+    : [{ path: 'key', message }];
 }
 
 export function findUnversioned(
