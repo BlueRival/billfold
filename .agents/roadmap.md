@@ -94,5 +94,5 @@ The order of connectors is the owner's: QuickBooks, Xero, Sage Intacct and Fresh
 ## Later, each designed in the spec before code
 
 The optional auth, transport and storage packages (designed in `auth.md`; the owner sets their place in the order). Client credentials (Intacct) and JWT bearer (NetSuite) in those connectors (core has `signInAsApp` for them); bank transactions;
-attachments; estimates and purchase orders; historical aging; cash basis computed reports; a shared limiter example;
+attachments; estimates and purchase orders; historical aging; cash basis computed reports;
 Sage Accounting connector.

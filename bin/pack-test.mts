@@ -41,6 +41,9 @@ const connectors = join(root, 'connectors');
 const Named = z.object({ name: z.string() });
 const examples = join(root, 'site', 'pages', 'overview', 'examples');
 
+// Node.js 22 and 24 warn that node:sqlite is experimental. That says nothing about an example.
+const QUIET = '--disable-warning=ExperimentalWarning';
+
 // A program that runs longer than this, in milliseconds, is stopped.
 const EXAMPLE_LIMIT = 10_000;
 
@@ -175,7 +178,7 @@ function runExamples(folder: string): readonly string[] {
   return programs
     .map(program => {
       writeFileSync(join(folder, 'example.mjs'), program.code);
-      const run = spawnSync(process.execPath, ['example.mjs'], {
+      const run = spawnSync(process.execPath, [QUIET, 'example.mjs'], {
         cwd: folder,
         encoding: 'utf8',
         timeout: EXAMPLE_LIMIT,

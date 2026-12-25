@@ -240,7 +240,7 @@ the old one and reads the records again.
 - Each handle has its own limiter unless the host passes one. Handles that use the same account or the same app should
   share one: the host calls `billfold.createLimiter()` once and passes the result to each `connect`.
 - The limiter is an interface. A host running many processes can supply a shared one (for example backed by its
-  database or cache). Without it, processes do not see each other's use, and the vendor's rate-limit responses are what
+  database or cache; `site/pages/overview/examples/shared-limiter.md` has one that runs). Without it, processes do not see each other's use, and the vendor's rate-limit responses are what
   slows them down.
 - `connect` takes limit rules of the host's own, because some vendors' limits depend on the customer's plan (Sage Intacct tiers,
   NetSuite licenses). The host passes values it was given and never works them out from the system.
