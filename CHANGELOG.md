@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.47 - 2026-12-25
+
+- The pages on the website say plainly what is built and what is not.
+
 ## 0.0.46 - 2026-12-25
 
 - The README shows the test coverage and the quality gate.
