@@ -59,9 +59,15 @@ export type {
   NewOptions,
   Records,
 } from './runtime/records';
-export { finishSignIn, revokeSignIn, startSignIn } from './runtime/sign-in';
+export {
+  finishSignIn,
+  revokeSignIn,
+  signInAsApp,
+  startSignIn,
+} from './runtime/sign-in';
 export type {
   FinishSignInArguments,
   RevokeSignInArguments,
+  SignInAsAppArguments,
   StartSignInArguments,
 } from './runtime/sign-in';

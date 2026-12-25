@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ConnectorAuth } from '../contract/auth';
 import { ConnectorManifest } from '../contract/connector';
 import type { Adapter, Connector } from '../contract/connector';
 import { listFields } from '../model/fields';
@@ -199,20 +200,35 @@ function checkAdapter(adapter: Adapter): Faults {
   ];
 }
 
-function checkAdapters(connector: Connector, options: Options): Faults {
+/** The manifest and the sign-in must agree on whether the app can sign in on its own. */
+function checkAppSignIn(
+  { appSignIn = false }: ConnectorManifest,
+  auth: ConnectorAuth,
+): Faults {
+  const has = auth.signInAsApp !== undefined;
+  const message = has
+    ? 'There is a "signInAsApp", and the manifest does not say so.'
+    : 'There is no "signInAsApp".';
+  return has === appSignIn ? [] : [{ path: 'manifest.appSignIn', message }];
+}
+
+function checkConfigured(connector: Connector, options: Options): Faults {
   const configured = connector.configure(options);
   if (!configured.ok) {
     const { issues, message } = configured.error;
     return within('options', issues ?? [{ path: '', message }]);
   }
-  const { adapters } = configured.value;
+  const { adapters, auth } = configured.value;
   const ids = adapters.map(({ id }) => id);
-  return within('adapters', [
-    ...findRepeated(ids, 'id'),
-    ...adapters.flatMap((one, index) =>
-      within(String(index), checkAdapter(one)),
-    ),
-  ]);
+  return [
+    ...checkAppSignIn(connector.manifest, auth),
+    ...within('adapters', [
+      ...findRepeated(ids, 'id'),
+      ...adapters.flatMap((one, index) =>
+        within(String(index), checkAdapter(one)),
+      ),
+    ]),
+  ];
 }
 
 /** Finds every fault in what a connector says of itself. It sends nothing. */
@@ -227,6 +243,6 @@ export function checkConnector(connector: Connector, options: Options): Faults {
       ),
       ...findRepeated(keys, 'key'),
     ]),
-    ...checkAdapters(connector, options),
+    ...checkConfigured(connector, options),
   ];
 }

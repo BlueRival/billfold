@@ -25,6 +25,8 @@ export const ConnectorManifest = z
     name: z.string().min(1),
     /** True when the sign-in uses PKCE. */
     pkce: z.boolean(),
+    /** True when the app can also sign in with its own keys, with no user in a browser. */
+    appSignIn: z.boolean().exactOptional(),
   })
   .readonly();
 export type ConnectorManifest = z.infer<typeof ConnectorManifest>;

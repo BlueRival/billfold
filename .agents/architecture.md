@@ -97,6 +97,10 @@ const finished = await billfold.finishSignIn({ connector, options, session, call
 // { credentials, companies }: the host saves credentials and the company the user chose
 
 await billfold.revokeSignIn({ connector, options, credentials });
+
+// Where connector.manifest.appSignIn is true, instead of the first two, with no user and no browser:
+const signedIn = await billfold.signInAsApp({ connector, options, access: 'read_write' });
+// { credentials, companies }, the same as finishSignIn gives
 ```
 
 - Each returns a `Result`. Each also takes the optional `fetch`, `clock`, `logger` and `onRequest` of `connect`.
@@ -114,6 +118,8 @@ await billfold.revokeSignIn({ connector, options, credentials });
 - `state` is created and checked by the host. Billfold passes it through and never decides CSRF policy.
 - `access` is `read` or `read_write`. The connector asks the vendor for the matching permissions, and `capabilities()`
   leaves out what the access does not allow.
+- `signInAsApp` signs the app in with its own keys, which an administrator of the company has allowed at the vendor. What
+  it gives is used like any other sign-in. Where a user has to sign in, it returns `unsupported`.
 - `revokeSignIn` ends the sign-in at the vendor. Where the vendor has no way to do that, it returns `unsupported`.
 
 ### 3.3 Refreshing credentials

@@ -130,6 +130,14 @@ describe('checkConnector', () => {
     expect(paths(silent)).toEqual(['options']);
   });
 
+  it('finds a manifest and a sign-in that do not agree about the app', () => {
+    const auth = { signInAsApp: refuse };
+    const manifest = { appSignIn: true };
+    expect(paths(fakeConnector({ manifest, auth }))).toEqual([]);
+    expect(paths(fakeConnector({ auth }))).toEqual(['manifest.appSignIn']);
+    expect(paths(fakeConnector({ manifest }))).toEqual(['manifest.appSignIn']);
+  });
+
   it('finds two adapters with one id', () => {
     const id = AdapterId.parse('v2');
     expect(pathsOf(fakeAdapter(), fakeAdapter({ id }), fakeAdapter())).toEqual([

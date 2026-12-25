@@ -40,6 +40,11 @@ const StartInput = z.object({
 export interface StartSignInArguments
   extends SignInArguments, Readonly<z.infer<typeof StartInput>> {}
 
+const AppInput = z.object({ access: Access });
+
+export interface SignInAsAppArguments
+  extends SignInArguments, Readonly<z.infer<typeof AppInput>> {}
+
 export interface FinishSignInArguments extends SignInArguments {
   /** What `startSignIn` gave. */
   readonly session: SignInSession;
@@ -135,7 +140,7 @@ function toCompany({ tenantId, name }: Tenant): Company {
 
 function toFinished(
   { credentials, tenants }: Grant,
-  { connectorId, access }: SessionPayload,
+  { connectorId, access }: Pick<SessionPayload, 'connectorId' | 'access'>,
 ): Result<FinishedSignIn> {
   if (tenants.length === 0) {
     return err(createError('not_found'));
@@ -152,6 +157,20 @@ function toFinished(
     credentials: saved,
     companies: tenants.map(one => toCompany(one)),
   });
+}
+
+/** Checks what the connector gave, and makes of it what the host saves. */
+function readGrant(
+  grant: Result<Grant>,
+  logger: Services['logger'],
+  asked: Pick<SessionPayload, 'connectorId' | 'access'>,
+): Result<FinishedSignIn> {
+  if (!grant.ok) {
+    return grant;
+  }
+  const told = { logger, operation: 'sign_in' };
+  const checked = validateAnswer(GrantSchema, grant.value, told);
+  return checked.ok ? toFinished(checked.value, asked) : checked;
 }
 
 /** The context of one sign-in request, which nothing can abort. */
@@ -183,14 +202,31 @@ export async function finishSignIn(
       redirectUri,
       ...(pkceVerifier === undefined ? {} : { pkceVerifier }),
     });
-    if (!grant.ok) {
-      return grant;
+    return readGrant(grant, services.logger, session.value);
+  });
+}
+
+/**
+ * Signs the app in with its own keys, with no user in a browser. `unsupported` when the
+ * accounting system needs a user, which `manifest.appSignIn` says beforehand.
+ */
+export async function signInAsApp(
+  args: SignInAsAppArguments,
+): Promise<Result<FinishedSignIn>> {
+  return await withConnector(args, async (auth, services) => {
+    const input = validate(AppInput, args);
+    if (!input.ok) {
+      return input;
     }
-    const checked = validateAnswer(GrantSchema, grant.value, {
-      logger: services.logger,
-      operation: 'sign_in',
-    });
-    return checked.ok ? toFinished(checked.value, session.value) : checked;
+    const { access } = input.value;
+    const { id: connectorId } = args.connector.manifest;
+    const ctx = contextOf(services, auth);
+    return auth.signInAsApp === undefined
+      ? err(createError('unsupported'))
+      : readGrant(await auth.signInAsApp(ctx, { access }), services.logger, {
+          connectorId,
+          access,
+        });
   });
 }
 
