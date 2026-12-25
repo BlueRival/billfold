@@ -81,8 +81,9 @@ function changesOf(changes: WebhookContent['changes']): Webhook['changes'] {
 function readBody(
   body: string | ArrayLike<number>,
 ): Pick<WebhookRequest, 'body' | 'isSigned'> {
-  const bytes =
-    typeof body === 'string' ? Buffer.from(body) : Buffer.from(body);
+  const bytes = Buffer.from(
+    typeof body === 'string' ? new TextEncoder().encode(body) : body,
+  );
   return {
     body: bytes.toString('utf8'),
     isSigned: (signature = '', secret) => {

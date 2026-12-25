@@ -135,10 +135,19 @@ export function keep(record: Fields, all: Table, write: Write): Fields {
 
 // Two ways to write one number, such as 10 and 10.00, are the same value.
 const NUMBER = /^-?[0-9]+\.[0-9]+$/;
+
+/** A decimal number without the zeros at its end, and without a point that nothing follows. */
+function shortest(number: string): string {
+  const [whole = '', fraction = ''] = number.split('.');
+  let end = fraction.length;
+  while (fraction.endsWith('0', end)) {
+    end -= 1;
+  }
+  return end === 0 ? whole : `${whole}.${fraction.slice(0, end)}`;
+}
+
 const plain = (value: JsonValue | undefined): JsonValue | undefined =>
-  typeof value === 'string' && NUMBER.test(value)
-    ? value.replace(/\.?0+$/, '')
-    : value;
+  typeof value === 'string' && NUMBER.test(value) ? shortest(value) : value;
 
 function isSame(written: Place, read: JsonValue | undefined): boolean {
   if (Array.isArray(written.value)) {

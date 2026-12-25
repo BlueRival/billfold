@@ -45,7 +45,8 @@ describe('retryDelay', () => {
         double({ min: 0, max: 1, maxExcluded: true, noNaN: true }),
         (attempt, value) => {
           const delay = retryDelay({ attempt, random: () => value });
-          return delay !== undefined && delay >= 0 && delay <= 30000;
+          expect(delay).toBeGreaterThanOrEqual(0);
+          expect(delay).toBeLessThanOrEqual(30000);
         },
       ),
     );

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.45 - 2026-12-25
+
+- Internal: the first findings of SonarQube Cloud are settled.
+
 ## 0.0.44 - 2026-12-25
 
 - Internal: the recorded package size and test time are real.
