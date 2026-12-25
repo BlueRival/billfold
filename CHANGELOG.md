@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.42 - 2026-12-25
+
+- The website has an example of a limiter that several processes share.
+
 ## 0.0.41 - 2026-12-25
 
 - The README says how to keep a copy of the records in sync.
