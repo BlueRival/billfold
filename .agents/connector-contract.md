@@ -175,6 +175,9 @@ export type ObjectHandlers = {
 // that is shorter, or allows fewer characters, is a hash of the host's. A create of several requests makes one key for
 // each from the host's key, the same ones every time. An adapter lists `createKeySeconds` only for the types where
 // every request of a create is covered, and only with a time that the vendor states or that was measured.
+// A create sent again must not fail because the first one worked: a connector that checks what a document still owes
+// before it sends a payment first finds out whether the key was used. And when a request of a create with a key is not
+// answered, the connector leaves what was made for the create that the host sends again, and does not undo it.
 // Build this type as a mapped type over a single table of (ObjectType -> schemas) in core, so adding an object is one
 // table entry. The table is the same one the connection handle uses.
 
@@ -442,7 +445,8 @@ It reads `capabilities()` and then:
 
 1. Uses everything that is listed: each operation, writable field, value, create mode and report. Each call works, and what
    was written is what is read back.
-   Where creates take a key, it sends one create twice with the same key and checks that both give one record.
+   Where creates take a key, it sends one create twice with the same key and checks that both give one record. It does
+   so too with a payment and a credit that a document could not take twice.
 2. Tries what is not listed. Each call returns `unsupported` with the right paths, and no request is sent.
 3. Causes each error a client can cause (an unknown id, a stale version, invalid input) and checks the code.
 

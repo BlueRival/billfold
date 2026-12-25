@@ -306,6 +306,37 @@ test('it finds a key that makes a second record, and one that does not work', as
   ]);
 });
 
+// The first payment lowered what the document owes, so a connector that looks at that refuses.
+test('it finds a payment or a credit that is refused when it is sent again', async () => {
+  const seen = new Set<string>();
+  const isLate = (key: string | undefined, amount: number) => {
+    const isSeen = key !== undefined && seen.has(key);
+    seen.add(key ?? '');
+    return isSeen && amount > 1;
+  };
+  const tooMuch = err(createError('rejected', { reason: 'over_allocated' }));
+  const looking: Break = ({ payments, creditNotes }) => ({
+    payments: records(payments, {
+      create: async (input, options) =>
+        isLate(options?.key, input.amount)
+          ? tooMuch
+          : await payments.create(input, options),
+    }),
+    creditNotes: records(creditNotes, {
+      create: async (input, options) =>
+        isLate(options?.key, input.allocations?.[0]?.amount ?? 0)
+          ? tooMuch
+          : await creditNotes.create(input, options),
+    }),
+  });
+  expect(new Set(await faultsOf(fullBooks, looking))).toEqual(
+    new Set([
+      'payment.create.key: It must work, and it gives rejected.',
+      'credit_note.create.key: It must work, and it gives rejected.',
+    ]),
+  );
+});
+
 test('it says so when nothing can be written to try a key with', async () => {
   const wrong: Break = say('journal_entry', table => ({
     ...table,

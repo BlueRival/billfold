@@ -1,15 +1,16 @@
 // Uses every operation that changes the books, and reads back what was written.
 
 import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
 import type { Operation } from '../../model/operations';
 import { tableFor } from '../../runtime/enforce';
 import type { Write } from '../../runtime/enforce';
 import { placesOf } from '../../runtime/places';
 import { canWrite, findDifferences, isInUse, keep, toFields } from './record';
 import type { Fields } from './record';
-import { SAMPLES } from './samples';
+import { PAID, SAMPLES } from './samples';
 import type { Kit, Make } from './samples';
-import { can, idOf, textIn, versionOf } from './session';
+import { can, idOf, subjectOf, textIn, versionOf } from './session';
 import type { Subject } from './session';
 
 interface Wanted {
@@ -219,6 +220,26 @@ function sampleFor(
     .find(one => refusedIn(one, subject).length === 0);
 }
 
+const Allocations = z.array(z.record(z.string(), z.json()));
+
+/** The first sample with allocations that the connection can write, for another amount. */
+function usedSample(subject: Subject, amount: number): Fields | undefined {
+  const { kit } = subject.session;
+  const sample = SAMPLES[subject.type]
+    .map(make => sampleOf(subject, { make, kit, write: 'create' }))
+    .find(one => isUsed(one) && refusedIn(one, subject).length === 0);
+  return sample === undefined
+    ? undefined
+    : {
+        ...sample,
+        ...('amount' in sample ? { amount } : {}),
+        allocations: Allocations.parse(sample['allocations']).map(one => ({
+          ...one,
+          amount,
+        })),
+      };
+}
+
 /** Creates a record to take away again. Nothing else is made to depend on it. */
 async function createSpare(
   subject: Subject,
@@ -236,15 +257,10 @@ async function createSpare(
 }
 
 /** Sends one create twice with the same key, which must make one record. */
-async function checkKey(subject: Subject): Promise<void> {
+async function sendTwice(subject: Subject, sample: Fields): Promise<void> {
   const { session, type, part } = subject;
   const { findings } = session;
   const path = `${type}.create.key`;
-  const sample = sampleFor(subject, SAMPLES[type]);
-  if (sample === undefined) {
-    findings.add(path, UNCHECKED);
-    return;
-  }
   const options = { key: randomUUID() };
   const first = findings.expectOk(path, await part.create(sample, options));
   const again = findings.expectOk(path, await part.create(sample, options));
@@ -254,6 +270,49 @@ async function checkKey(subject: Subject): Promise<void> {
   session.rememberMade(type, first);
   if (idOf(first) !== idOf(again)) {
     findings.add(path, 'The same key made a second record.');
+  }
+}
+
+/**
+ * A payment or a credit that pays more than half of a new document, so that the same amount a
+ * second time is more than the document still owes. Nothing where the connection cannot write one.
+ */
+async function payingSample(subject: Subject): Promise<Fields | undefined> {
+  const { session, type } = subject;
+  const paidType = PAID[type];
+  if (paidType === undefined) {
+    return undefined;
+  }
+  const paid = subjectOf(session, paidType);
+  // Where none can be created, there is no mode to create it in, and so no sample.
+  const bare = sampleFor(paid, SAMPLES[paidType]);
+  const made =
+    bare === undefined
+      ? undefined
+      : session.findings.expectOk(
+          `${paidType}.create`,
+          await paid.part.create(bare),
+        );
+  if (made === undefined) {
+    return undefined;
+  }
+  session.rememberMade(paidType, made);
+  const amount = Math.floor(Number(made['balance']) / 2) + 1;
+  return usedSample(subject, amount);
+}
+
+/** Checks that a create can be sent again with its key. */
+async function checkKey(subject: Subject): Promise<void> {
+  const { session, type } = subject;
+  const sample = sampleFor(subject, SAMPLES[type]);
+  if (sample === undefined) {
+    session.findings.add(`${type}.create.key`, UNCHECKED);
+    return;
+  }
+  await sendTwice(subject, sample);
+  const paying = await payingSample(subject);
+  if (paying !== undefined) {
+    await sendTwice(subject, paying);
   }
 }
 
