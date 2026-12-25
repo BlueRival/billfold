@@ -16,6 +16,7 @@ import type { CallContext } from './context';
 import type { CompanyHandler, LedgerHandler, ObjectHandlers } from './handlers';
 import type { Classifier } from './http';
 import type { ReportHandlers } from './native-reports';
+import type { WebhookReader } from './webhook';
 
 /** What is true of an accounting system whichever version of its API is used. */
 export const ConnectorManifest = z
@@ -73,6 +74,8 @@ export interface ConfiguredConnector {
   /** The newest is first. */
   readonly adapters: readonly [Adapter, ...Adapter[]];
   inspect(ctx: CallContext): Promise<Result<Inspection>>;
+  /** Absent when the vendor sends no webhooks. */
+  readonly webhooks?: WebhookReader;
 }
 
 /** One accounting system. A connector package exports one of these and nothing else. */

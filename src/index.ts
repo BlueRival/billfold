@@ -48,6 +48,7 @@ export { Address, Side, TaxMode, TrackingRef } from './model/shared';
 export * from './model/tax';
 export * from './model/tracking';
 export { BillfoldUsageError } from './model/usage-error';
+export * from './model/webhooks';
 export { connect } from './runtime/connect';
 export type { ConnectArguments } from './runtime/connect';
 export type { Connection } from './runtime/connection';
@@ -65,6 +66,8 @@ export {
   signInAsApp,
   startSignIn,
 } from './runtime/sign-in';
+export { readWebhook } from './runtime/webhook';
+export type { ReadWebhookArguments } from './runtime/webhook';
 export type {
   FinishSignInArguments,
   RevokeSignInArguments,

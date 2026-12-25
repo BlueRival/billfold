@@ -31,7 +31,7 @@ export function fakeAdapter(change: Partial<Adapter> = {}): Adapter {
 }
 
 export interface FakeParts extends Partial<
-  Pick<ConfiguredConnector, 'adapters' | 'inspect'>
+  Pick<ConfiguredConnector, 'adapters' | 'inspect' | 'webhooks'>
 > {
   readonly manifest?: Partial<ConnectorManifest>;
   readonly auth?: Partial<ConnectorAuth>;
@@ -43,6 +43,7 @@ export function fakeConnector({
   auth = {},
   adapters = [fakeAdapter()],
   inspect = unused,
+  webhooks,
 }: FakeParts): Connector {
   const { signInUrl = () => 'https://books.test/sign-in' } = auth;
   return {
@@ -64,6 +65,7 @@ export function fakeConnector({
         },
         adapters,
         inspect,
+        ...(webhooks === undefined ? {} : { webhooks }),
       }),
   };
 }

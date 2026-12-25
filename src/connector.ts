@@ -9,6 +9,7 @@ export type * from './contract/handlers';
 export type * from './contract/http';
 export type * from './contract/logger';
 export * from './contract/native-reports';
+export type * from './contract/webhook';
 export { AdapterId, Credentials, Tenant } from './model/credentials';
 export { createError } from './model/errors';
 export type { ErrorDetails } from './model/errors';

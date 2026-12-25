@@ -419,6 +419,7 @@ export const ObjectCapabilities = z.object({
   createModes: z.array(z.enum(['draft', 'posted'])).readonly(),   // empty for objects that have no `post`
   modifiedSince: z.enum(['reliable', 'best_effort', 'none']),
   deletedWithinDays: z.number().int().positive().optional(), // how far back list_deleted reaches, when limited
+  webhooks: z.literal(true).optional(),                      // the system can send a webhook for a change
   optimisticConcurrency: z.boolean(),
 }).readonly();
 
