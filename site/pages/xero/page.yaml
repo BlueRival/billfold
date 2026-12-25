@@ -1,8 +1,8 @@
 schema: 2
 type: content
 label: Xero
-title: Xero connector for billfold - BlueRival
-description: The connector that links billfold to Xero organisations.
+title: Xero Connector for billfold - BlueRival
+description: We're building @billfold/xero so your app can use billfold to read and write records in your customers' Xero organisations.
 hero:
-  title: Xero connector
-  lead: The package @billfold/xero links billfold to Xero organisations.
+  title: Xero Connector
+  lead: With @billfold/xero, your customers will be able to link their Xero organisations to your app. With billfold, you'll use the same TypeScript code to read and write records in Xero and QuickBooks Online.
