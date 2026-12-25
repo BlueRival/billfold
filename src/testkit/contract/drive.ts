@@ -9,6 +9,7 @@ import type {
   Connector,
 } from '../../contract/connector';
 import { CredentialsPayload } from '../../model/credentials';
+import type { Tenant } from '../../model/credentials';
 import type { UpdateCredentials } from '../../contract/update-credentials';
 import type { Options, SavedCredentials } from '../../model/options';
 import { ok } from '../../model/result';
@@ -32,6 +33,8 @@ export interface Drive {
   readonly options: Options;
   /** What `configure` gave for the options. */
   readonly configured: ConfiguredConnector;
+  /** What the connector keeps of the company beside its id. */
+  readonly tenantAttributes: Tenant['attributes'];
   readonly adapter: Adapter;
   /** How the vendor answers each request, sent at `now` on the fake clock. */
   readonly answer: (request: SentRequest, now: number) => Answer;
@@ -39,7 +42,7 @@ export interface Drive {
   readonly refresh: ConnectorAuth['refresh'];
 }
 
-const credentialsFor = ({ manifest }: Connector) =>
+const credentialsFor = ({ connector: { manifest }, tenantAttributes }: Drive) =>
   packCredentials(
     CredentialsPayload.parse({
       layout: 1,
@@ -52,7 +55,7 @@ const credentialsFor = ({ manifest }: Connector) =>
         refreshToken: 'refresh-1',
         attributes: {},
       },
-      tenants: [{ tenantId: COMPANY_ID, attributes: {} }],
+      tenants: [{ tenantId: COMPANY_ID, attributes: tenantAttributes }],
     }),
   );
 
@@ -99,9 +102,9 @@ export async function onHandle<T>(
     connect({
       connector: onlyAdapter(setup),
       options: setup.options,
-      credentials: credentialsFor(setup.connector),
+      credentials: credentialsFor(setup),
       companyId: COMPANY_ID,
-      updateCredentials: keepCredentials(credentialsFor(setup.connector)),
+      updateCredentials: keepCredentials(credentialsFor(setup)),
       fetch: mockFetch(request => setup.answer(request, clock.now())).fetch,
       clock,
       logger: mockLogger(),

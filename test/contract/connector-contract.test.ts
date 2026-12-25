@@ -397,6 +397,41 @@ const renumbered = (adapter: Adapter): Adapter => {
       };
 };
 
+/** Lists contacts only for a company that has this attribute. */
+const attributed = (adapter: Adapter): Adapter => {
+  const { contact } = adapter.objects;
+  return {
+    ...adapter,
+    objects: {
+      ...adapter.objects,
+      contact: {
+        ...contact,
+        list: async (ctx, query) =>
+          ctx.tenant.attributes['ledger'] === 'ledger-1' &&
+          contact?.list !== undefined
+            ? await contact.list(ctx, query)
+            : err(createError('auth_required')),
+      },
+    },
+  };
+};
+
+describe('the attributes of the test company', () => {
+  it('are those the connector gives, and none without them', async () => {
+    const setup = {
+      module: { smallBooks: changed(attributed) },
+      options,
+      fixtures: FIXTURES,
+    };
+    const given = await runConnectorContract({
+      ...setup,
+      tenantAttributes: { ledger: 'ledger-1' },
+    });
+    expect(given).toEqual([]);
+    expect(await runConnectorContract(setup)).not.toEqual([]);
+  });
+});
+
 describe('the connector contract suite', () => {
   it('finds no fault in a connector that keeps the contract', async () => {
     const faults = await runConnectorContract({
