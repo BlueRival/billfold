@@ -1,3 +1,7 @@
+## 0.0.37 - 2026-12-25
+
+- `create` takes a `key`, so a create whose answer was lost can be sent again without making a second record. `createKeySeconds` in `capabilities()` says for how long, and is absent where the connector does not support it.
+
 ## 0.0.36 - 2026-12-24
 
 - Internal: the website folder lists the connector packages.
