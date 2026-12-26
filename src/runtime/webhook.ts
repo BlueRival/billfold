@@ -77,21 +77,33 @@ function changesOf(changes: WebhookContent['changes']): Webhook['changes'] {
     .map(([companyId, types]) => ({ companyId, types: [...types] }));
 }
 
-/** The body as text, and the check of a signature that was made from its bytes. */
+/** Whether two signatures in base64 are the same. */
+function isSame(signature: string, expected: string): boolean {
+  const given = Buffer.from(signature, 'base64');
+  const right = Buffer.from(expected, 'base64');
+  // Each wrong signature takes the same time, so the time says nothing about the right one.
+  return given.length === right.length && timingSafeEqual(given, right);
+}
+
+/** The body as text, and the checks of a signature: of its bytes, or of a text made from it. */
 function readBody(
   body: string | ArrayLike<number>,
-): Pick<WebhookRequest, 'body' | 'isSigned'> {
+): Pick<WebhookRequest, 'body' | 'isSigned' | 'isTextSigned'> {
   const bytes = Buffer.from(
     typeof body === 'string' ? new TextEncoder().encode(body) : body,
   );
   return {
     body: bytes.toString('utf8'),
-    isSigned: (signature = '', secret) => {
-      const right = createHmac('sha256', secret).update(bytes).digest();
-      const given = Buffer.from(signature, 'base64');
-      // Each wrong signature takes the same time, so the time says nothing about the right one.
-      return given.length === right.length && timingSafeEqual(given, right);
-    },
+    isSigned: (signature = '', secret) =>
+      isSame(
+        signature,
+        createHmac('sha256', secret).update(bytes).digest('base64'),
+      ),
+    isTextSigned: (text, signature = '', secret) =>
+      isSame(
+        signature,
+        createHmac('sha256', secret).update(text).digest('base64'),
+      ),
   };
 }
 

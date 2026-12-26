@@ -155,4 +155,23 @@ describe('the signature of a webhook', () => {
     await read();
     expect(seen[0]?.request.isSigned(sign, 'key')).toBe(true);
   });
+
+  it.each([
+    ['the right one', 'made from it', 'key', true],
+    ['one of another text', 'other', 'key', false],
+    ['one made with another secret', 'made from it', 'other', false],
+    ['none', undefined, 'key', false],
+  ])(
+    'can be of a text made from the body: %s',
+    async (_name, text, secret, expected) => {
+      const { read, seen } = says({ changes: [] });
+      const sign =
+        text === undefined
+          ? undefined
+          : createHmac('sha256', secret).update(text).digest('base64');
+      await read();
+      const request = seen[0]?.request;
+      expect(request?.isTextSigned('made from it', sign, 'key')).toBe(expected);
+    },
+  );
 });

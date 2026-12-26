@@ -10,6 +10,12 @@ export interface WebhookRequest {
   readonly body: string;
   /** Whether a signature is the HMAC-SHA256, in base64, of the body exactly as it was sent. */
   isSigned(signature: string | undefined, secret: string): boolean;
+  /** The same for a vendor that signs a text made from the body, and not the body itself. */
+  isTextSigned(
+    text: string,
+    signature: string | undefined,
+    secret: string,
+  ): boolean;
 }
 
 /** What a webhook says. */

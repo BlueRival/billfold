@@ -158,11 +158,13 @@ export interface WebhookRequest {
   readonly query: Readonly<Record<string, string>>;
   readonly body: string;
   isSigned(signature: string | undefined, secret: string): boolean;   // HMAC-SHA256 in base64, of the bytes as sent
+  isTextSigned(text: string, signature: string | undefined, secret: string): boolean;   // the same, of a text made from the body
 }
 ```
 
 - The connector checks the signature first, before it reads the body. Core has the bytes and does the comparing, which takes as
-  long for each wrong signature. A vendor that signs in another way gets a function of its own beside `isSigned`.
+  long for each wrong signature. `isTextSigned` is for a vendor that signs a text made from the body, for
+  example its form fields as JSON. A vendor that signs in yet another way gets a function of its own beside them.
 - `types` holds every type that the record can be. A record of a type the unified model lacks gets an empty list, and core
   leaves it out. Core puts the changes of one company together.
 - The types that the vendor sends webhooks for have `webhooks: true` in the adapter's capabilities.
