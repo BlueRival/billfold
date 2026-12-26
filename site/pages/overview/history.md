@@ -1,3 +1,7 @@
+## 0.0.54 - 2026-12-26
+
+- The client suite names an account on every line of a document where no line can name an item.
+
 ## 0.0.53 - 2026-12-26
 
 - The client suite writes each account with a tax rate that fits its type.
