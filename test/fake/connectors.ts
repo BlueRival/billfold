@@ -394,6 +394,12 @@ export function allocatedPayments(): FakeSystem {
   return everything({ payment: needed, bill_payment: needed });
 }
 
+/** The same product, where an item cannot be written as one that is counted. */
+export function uncountedItems(): FakeSystem {
+  const type = { values: ['non_inventory', 'service'] } as const;
+  return everything({ item: { fields: { type } } });
+}
+
 /** Lets every type that can be created take a key, for a day. */
 const withKeys = (
   differences: Readonly<Partial<Record<RecordType, Difference>>>,
