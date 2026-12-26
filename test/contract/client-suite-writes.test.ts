@@ -1,5 +1,6 @@
 import { beforeAll, expect, test } from 'vitest';
 import { createError } from '../../src/model/errors';
+import { BillCreate } from '../../src/model/documents';
 import { CurrencyCode } from '../../src/model/primitives';
 import { err, ok } from '../../src/model/result';
 import { allocatedOnCreate, fullBooks } from '../fake/connectors';
@@ -345,4 +346,31 @@ test('it says so when nothing can be written to try a key with', async () => {
   expect(await faultsOf(fullBooks, wrong)).toContain(
     'journal_entry.create.key: It cannot be checked, because nothing can be created.',
   );
+});
+
+test('it names an account on every line where no line can name an item', async () => {
+  const lines: object[] = [];
+  const looking: Break = books => ({
+    ...say('bill', ({ fields }) => ({
+      fields: {
+        ...fields,
+        'lines.itemId': {
+          read: true,
+          create: 'unsupported',
+          update: 'unsupported',
+        },
+      },
+    }))(books),
+    bills: records(books.bills, {
+      create: async (input, options) => {
+        lines.push(...(BillCreate.safeParse(input).data?.lines ?? []));
+        return await books.bills.create(input, options);
+      },
+    }),
+  });
+  await faultsOf(fullBooks, looking);
+  // The suite also tries an item once, which such a connection refuses.
+  const written = lines.filter(line => !('itemId' in line));
+  expect(written.length).toBeGreaterThan(1);
+  expect(written.filter(line => !('accountId' in line))).toEqual([]);
 });
