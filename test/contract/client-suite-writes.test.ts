@@ -119,6 +119,13 @@ test.each<readonly [string, Break, string]>([
     'item.list_deleted: A record that was deleted is not listed.',
   ],
   [
+    'a list of deleted records that fails',
+    ({ items }) => ({
+      items: records(items, { listDeleted: failed }),
+    }),
+    'item.list_deleted: It must work, and it gives unavailable.',
+  ],
+  [
     'changes that cannot be checked',
     say('item', ({ operations }) => ({
       operations: operations.filter(one => one !== 'create'),
@@ -227,6 +234,19 @@ test.each<readonly [string, Break, string]>([
     faults.filter(one => one.startsWith(fault)),
     faults.join('\n'),
   ).not.toEqual([]);
+});
+
+const pagedDeletions: Break = ({ items }) => ({
+  items: records(items, {
+    listDeleted: async query =>
+      query.cursor === undefined
+        ? ok({ items: [], nextCursor: 'next' })
+        : await items.listDeleted({ since: query.since }),
+  }),
+});
+
+test('finds a deleted record on a later page', async () => {
+  expect(await faultsOf(fullBooks, pagedDeletions)).toEqual([]);
 });
 
 test('takes a refusal to archive a record in use as a right answer', async () => {
