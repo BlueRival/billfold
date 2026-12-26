@@ -1,3 +1,8 @@
+## 0.0.59 - 2026-12-26
+
+- Added: `absent` in the capabilities names the types of records that the accounting system does not have.
+- Added: aged reports for systems without credit notes or vendor credits.
+
 ## 0.0.58 - 2026-12-26
 
 - Added: a connector can check a webhook signature that covers a text made from the body.
