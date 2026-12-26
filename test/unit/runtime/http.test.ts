@@ -52,6 +52,9 @@ const instead = (): Classification => ({ kind: 'error', code: 'not_found' });
 const classify = ({ status }: { readonly status: number }): Classification =>
   MEANINGS[status] ?? { kind: 'error', code: 'internal' };
 
+// A fetch that never ends.
+const never = async () => await new Promise<never>(() => {});
+
 // A client whose vendor gives these answers in turn, and then goes on giving the last one.
 function setup(answers: readonly Answer[], change: Partial<HttpSettings> = {}) {
   const clock = new FakeClock();
@@ -228,6 +231,20 @@ describe('when the HTTP client tries again', () => {
     const { send, times } = setup(['silence', {}], { timeoutMs: 1000 });
     expect(await send({ ...READ, ...own })).toMatchObject({ ok: true });
     expect(times).toEqual(waited);
+  });
+
+  // The host may supply a fetch that wraps the request, and lose the signal on the way.
+  it('stops waiting for a fetch that ignores its signal', async () => {
+    const stop = new AbortController();
+    const { clock, client } = setup([], { fetch: never, signal: stop.signal });
+    expect(await clock.run(client.text(WRITE, classify))).toMatchObject(
+      failure('timeout'),
+    );
+    const aborted = client.text(WRITE, classify);
+    await clock.advance(1);
+    stop.abort();
+    expect(await clock.run(aborted)).toMatchObject(failure('aborted'));
+    expect(clock.sleeping).toBe(0);
   });
 
   it('counts the wait for the limiter in the timeout', async () => {
