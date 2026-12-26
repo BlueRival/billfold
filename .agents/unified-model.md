@@ -434,6 +434,7 @@ export const ReportCapabilities = z.object({
 export const Capabilities = z.object({
   contactRoles: z.enum(['combined', 'separate']),             // can one contact be customer and vendor at once
   currencies: z.enum(['home_only', 'any']),
+  ledgerCurrencies: z.literal('home_only').exactOptional(),   // the ledger and reports leave out other currencies
   objects: z.partialRecord(ObjectType, ObjectCapabilities),   // check the zod 4 name for a partial record
   absent: z.array(ObjectType).readonly().exactOptional(),     // types that the system itself does not have
   reports: z.partialRecord(ReportKind, ReportCapabilities),
@@ -447,6 +448,9 @@ What a host can rely on:
 - Everything a host may need to know beforehand is a value in `Capabilities`. There are no free-text notes, and no
   behavior that a host can only learn from a connector's documentation. A difference between systems that
   `Capabilities` cannot express is a gap in this file, to be settled here first.
+- `ledgerCurrencies: 'home_only'` says that the ledger lines and the reports leave out every record in another currency. A
+  system does that when it keeps the books of each currency apart and gives no exchange rate. The records themselves are
+  still read. Without it, the ledger holds them at their amount in the home currency.
 - `absent` names the types of records that the accounting system itself does not have, for example vendor credits. A type
   that is neither there nor in `objects` is one that this connection does not offer, for example because the granted access
   leaves it out. So a host knows whether something is missing from what it reads.
