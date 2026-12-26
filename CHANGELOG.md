@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.52 - 2026-12-26
+
+- Fixed: a request ends at its time limit, and when the host aborts, also when the `fetch` that the host supplies does not stop.
+
 ## 0.0.51 - 2026-12-26
 
 - Fixed: the client suite of the testkit no longer pays a document that the accounting system settled in the meantime.
