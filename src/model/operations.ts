@@ -187,6 +187,11 @@ export const Capabilities = z
     contactRoles: z.enum(['combined', 'separate']),
     currencies: z.enum(['home_only', 'any']),
     objects: z.partialRecord(ObjectType, ObjectCapabilities).readonly(),
+    /**
+     * The types of records that the accounting system itself does not have, for example vendor credits.
+     * A type that is neither here nor in `objects` is one that this connection does not offer.
+     */
+    absent: z.array(ObjectType).readonly().exactOptional(),
     reports: z.partialRecord(ReportKind, ReportCapabilities).readonly(),
   })
   .readonly();

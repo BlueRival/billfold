@@ -301,7 +301,8 @@ Computation rules:
 - General ledger: per account, opening balance before `from`, lines in range, closing balance.
 - Aging: from what is open for each contact, as of today only. Receivables age open invoices from their due date, less
   the balance of open credit notes from their issue date and the unallocated part of posted payments from their date.
-  Payables do the same with bills, vendor credits and bill payments. A contact with nothing in any bucket is left out;
+  Payables do the same with bills, vendor credits and bill payments. A system without credit notes or vendor credits says so in
+  `absent`, and the report is made without them. A contact with nothing in any bucket is left out;
   one with only credit shows negative amounts. Draft and void documents count for nothing. Today is the date in the company's time zone, or in UTC when the company has none or one the runtime does not
   know. Another day gives `unsupported`, because a document gives only its current balance. An aged report with a
   handler is made for any day. `capabilities().reports[kind].anyDay` says which: core sets it, false for an aged report

@@ -57,6 +57,23 @@ const KEY: ConfigField = {
 const LIST = { list: refuse };
 const ACCRUAL = { basis: ['accrual'] } as const;
 
+/** The faults of an aged report of payables that has no list of vendor credits and contacts. */
+const payables = (absent: readonly ObjectType[]) => {
+  const objects = {
+    bill: entry('bill'),
+    bill_payment: entry('bill_payment'),
+  };
+  const one = adapter(
+    objects,
+    { objects: { bill: LIST, bill_payment: LIST } },
+    { aged_payables: ACCRUAL },
+  );
+  return pathsOf({
+    ...one,
+    capabilities: { ...one.capabilities, absent },
+  });
+};
+
 describe('checkConnector', () => {
   it('finds nothing wrong with a sound connector', () => {
     const sound = adapter(
@@ -256,6 +273,16 @@ describe('checkConnector', () => {
         { length: 3 },
         () => 'adapters.0.capabilities.reports.aged_payables',
       ),
+    ]);
+  });
+
+  it('makes an aged report without the credits that the system does not have, and needs the rest', () => {
+    const report = 'adapters.0.capabilities.reports.aged_payables';
+    expect(payables([])).toEqual([report, report]);
+    expect(payables(['vendor_credit', 'contact'])).toEqual([report]);
+    expect(payables(['vendor_credit', 'bill'])).toEqual([
+      report,
+      'adapters.0.capabilities.absent.1',
     ]);
   });
 
