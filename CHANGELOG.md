@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.55 - 2026-12-26
+
+- Fixed: the client suite looked for a deleted record on the first page only.
+
 ## 0.0.54 - 2026-12-26
 
 - The client suite names an account on every line of a document where no line can name an item.
