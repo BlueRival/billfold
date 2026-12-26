@@ -42,6 +42,52 @@ test('tax rates that do not say what they are for are used for both', async () =
   expect(faults).toEqual([]);
 });
 
+// A company can have the setting that settles open invoices with a new credit note.
+test('a payment is for a document that nothing has settled in the meantime', async () => {
+  const faults = await faultsOf(
+    fullBooks,
+    ({ creditNotes, invoices, payments }) => ({
+      creditNotes: records(creditNotes, {
+        create: async (input, options) => {
+          const answer = await creditNotes.create(input, options);
+          for await (const one of invoices.all()) {
+            if (one.ok && one.value.status === 'open') {
+              const {
+                contactId,
+                currency,
+                id: documentId,
+                balance,
+              } = one.value;
+              await payments.create({
+                contactId,
+                currency,
+                date: one.value.issueDate,
+                amount: balance,
+                allocations: [
+                  { documentType: 'invoice', documentId, amount: balance },
+                ],
+              });
+            }
+          }
+          return answer;
+        },
+      }),
+    }),
+  );
+  expect(faults).toEqual([]);
+});
+
+test('an invoice that cannot be created is a fault, and the run goes on', async () => {
+  const faults = await faultsOf(fullBooks, ({ invoices }) => ({
+    invoices: records(invoices, {
+      create: async () => await Promise.resolve(err(createError('rejected'))),
+    }),
+  }));
+  expect(faults).toContain(
+    'invoice.create: It must work, and it gives rejected.',
+  );
+});
+
 // Many systems let only some accounts have sub-accounts, and a client cannot tell which.
 test('accounts are put only under an account that the suite made', async () => {
   const made = new Set<string>();

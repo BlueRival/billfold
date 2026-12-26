@@ -273,32 +273,38 @@ async function sendTwice(subject: Subject, sample: Fields): Promise<void> {
   }
 }
 
-/**
- * A payment or a credit that pays more than half of a new document, so that the same amount a
- * second time is more than the document still owes. Nothing where the connection cannot write one.
- */
-async function payingSample(subject: Subject): Promise<Fields | undefined> {
-  const { session, type } = subject;
+/** Makes a document that a record of this type can pay. Nothing where none can be created. */
+async function makePaid({
+  session,
+  type,
+}: Subject): Promise<Fields | undefined> {
   const paidType = PAID[type];
   if (paidType === undefined) {
     return undefined;
   }
   const paid = subjectOf(session, paidType);
   // Where none can be created, there is no mode to create it in, and so no sample.
-  const bare = sampleFor(paid, SAMPLES[paidType]);
-  const made =
-    bare === undefined
-      ? undefined
-      : session.findings.expectOk(
-          `${paidType}.create`,
-          await paid.part.create(bare),
-        );
-  if (made === undefined) {
+  const sample = sampleFor(paid, SAMPLES[paidType]);
+  if (sample === undefined) {
     return undefined;
   }
-  session.rememberMade(paidType, made);
-  const amount = Math.floor(Number(made['balance']) / 2) + 1;
-  return usedSample(subject, amount);
+  const answer = await paid.part.create(sample);
+  const made = session.findings.expectOk(`${paidType}.create`, answer);
+  if (made !== undefined) {
+    session.rememberMade(paidType, made);
+  }
+  return made;
+}
+
+/**
+ * A payment or a credit that pays more than half of a new document, so that the same amount a
+ * second time is more than the document still owes. Nothing where the connection cannot write one.
+ */
+async function payingSample(subject: Subject): Promise<Fields | undefined> {
+  const made = await makePaid(subject);
+  return made === undefined
+    ? undefined
+    : usedSample(subject, Math.floor(Number(made['balance']) / 2) + 1);
 }
 
 /** Checks that a create can be sent again with its key. */
@@ -402,11 +408,19 @@ const CHANGES: readonly Operation[] = [
   'list_deleted',
 ];
 
-/** Tries every sample of a type. At least one update has to work, if any was tried. */
+/**
+ * Tries every sample of a type. At least one update has to work, if any was tried. A system may
+ * settle a document by itself, for example with a new credit, so each sample that can pay a
+ * document gets one that was made just before it.
+ */
 async function trySamples(subject: Subject): Promise<void> {
-  const { session, type } = subject;
+  const { session, type, table } = subject;
+  const isPaying = canWrite(table.fields, 'allocations', 'create');
   const outcomes: Updated['outcome'][] = [];
   for (const make of SAMPLES[type]) {
+    if (isPaying) {
+      await makePaid(subject);
+    }
     outcomes.push((await tryOne(subject, make)).outcome);
   }
   if (outcomes.includes('in_use') && !outcomes.includes('changed')) {

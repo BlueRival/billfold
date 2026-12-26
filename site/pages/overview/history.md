@@ -1,3 +1,7 @@
+## 0.0.51 - 2026-12-26
+
+- Fixed: the client suite of the testkit no longer pays a document that the accounting system settled in the meantime.
+
 ## 0.0.50 - 2026-12-26
 
 - Fixed: the client suite no longer reports `item.update.id` for a connector that cannot write every type of item.
