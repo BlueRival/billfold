@@ -12,7 +12,7 @@ import type {
 import type { Account } from '../model/accounts';
 import type { CompanyInfo } from '../model/company';
 import { createError } from '../model/errors';
-import type { Capabilities } from '../model/operations';
+import type { Capabilities, ObjectType } from '../model/operations';
 import { LocalDate } from '../model/primitives';
 import type { RemoteId } from '../model/primitives';
 import { ReportRequest } from '../model/reports';
@@ -324,6 +324,7 @@ type OpenItems = Pick<AgingSource, 'documents' | 'credits' | 'payments'>;
 interface OpenLists {
   readonly documents: Documents;
   readonly credits: Listed<OpenItems['credits'][number]>;
+  readonly creditType: ObjectType;
   readonly payments: Listed<OpenItems['payments'][number]>;
 }
 
@@ -334,13 +335,18 @@ interface AgingSources<K extends AgedKind> extends OpenLists {
   ) => Promise<Result<NativeAging | undefined>>;
 }
 
-/** Every item of the open lists, or the first failure. */
-async function openOf(lists: OpenLists): Promise<Result<OpenItems>> {
+/** Every item of the open lists, or the first failure. A list the system does not have is empty. */
+async function openOf(
+  lists: OpenLists,
+  absent: readonly ObjectType[] = [],
+): Promise<Result<OpenItems>> {
   const documents = await collect(lists.documents.all());
   if (!documents.ok) {
     return documents;
   }
-  const credits = await collect(lists.credits.all());
+  const credits = absent.includes(lists.creditType)
+    ? ok([])
+    : await collect(lists.credits.all());
   if (!credits.ok) {
     return credits;
   }
@@ -364,7 +370,7 @@ async function computedAging(
   if (!company.ok) {
     return company;
   }
-  const found = await openOf(lists);
+  const found = await openOf(lists, context.settings.capabilities.absent);
   if (!found.ok) {
     return found;
   }
@@ -423,13 +429,7 @@ const untilAsOf = ({ asOf }: { readonly asOf: LocalDate }) => ({
   to: asOf,
 });
 
-const inPeriod = ({
-  from,
-  to,
-}: {
-  readonly from: LocalDate;
-  readonly to: LocalDate;
-}) => ({
+const inPeriod = ({ from, to }: ReportRequestOf<'profit_and_loss'>) => ({
   from,
   to,
 });
@@ -540,6 +540,7 @@ function periodReports(
 const receivable = (sources: ReportSources): OpenLists => ({
   documents: sources.invoices,
   credits: sources.creditNotes,
+  creditType: 'credit_note',
   payments: sources.payments,
 });
 
@@ -547,6 +548,7 @@ const receivable = (sources: ReportSources): OpenLists => ({
 const payable = (sources: ReportSources): OpenLists => ({
   documents: sources.bills,
   credits: sources.vendorCredits,
+  creditType: 'vendor_credit',
   payments: sources.billPayments,
 });
 

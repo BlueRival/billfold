@@ -28,6 +28,9 @@ const REPORT_NEEDS: Readonly<Record<ReportKind, readonly ObjectType[]>> = {
   aged_payables: ['bill', 'vendor_credit', 'bill_payment', 'contact'],
 };
 
+/** What a system can be without: core then makes the aged reports from the rest. */
+const CAN_BE_ABSENT: readonly ObjectType[] = ['credit_note', 'vendor_credit'];
+
 /** What core needs to lay out a report that the vendor computes. */
 const NATIVE_NEEDS: Readonly<Record<ReportKind, readonly ObjectType[]>> = {
   trial_balance: ['account'],
@@ -161,7 +164,10 @@ function checkReport(adapter: Adapter, kind: ReportKind): Faults {
     return [];
   }
   const native = isNative(adapter, kind);
-  const needs = native ? NATIVE_NEEDS[kind] : REPORT_NEEDS[kind];
+  const { absent = [] } = adapter.capabilities;
+  const needs = (native ? NATIVE_NEEDS : REPORT_NEEDS)[kind].filter(
+    type => !(absent.includes(type) && CAN_BE_ABSENT.includes(type)),
+  );
   const computedOnly = listed.basis.flatMap((basis, index) =>
     native || basis === 'accrual'
       ? []
@@ -179,6 +185,22 @@ function checkReport(adapter: Adapter, kind: ReportKind): Faults {
     ...computedOnly,
   ];
 }
+
+/** Finds each type that the system is said not to have, and that is declared. */
+const checkAbsent = ({
+  absent = [],
+  objects,
+}: Adapter['capabilities']): Faults =>
+  absent.flatMap((type, index) =>
+    objects[type] === undefined
+      ? []
+      : [
+          {
+            path: `absent.${String(index)}`,
+            message: `"${type}" is in "objects" too.`,
+          },
+        ],
+  );
 
 /** Finds each handler for a report that the adapter does not list. */
 function checkHandlers(adapter: Adapter): Faults {
@@ -199,6 +221,7 @@ function checkAdapter(adapter: Adapter): Faults {
       ...ReportKind.options.flatMap(kind =>
         within(`reports.${kind}`, checkReport(adapter, kind)),
       ),
+      ...checkAbsent(adapter.capabilities),
     ]),
     ...checkHandlers(adapter),
   ];

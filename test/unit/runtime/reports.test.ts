@@ -5,7 +5,7 @@ import type { Contact } from '../../../src/model/contacts';
 import type { CreditNote, Invoice } from '../../../src/model/documents';
 import type { BillPayment } from '../../../src/model/payments';
 import { createError } from '../../../src/model/errors';
-import type { Capabilities } from '../../../src/model/operations';
+import type { Capabilities, ObjectType } from '../../../src/model/operations';
 import { err, ok } from '../../../src/model/result';
 import type { Result } from '../../../src/model/result';
 import { balancesOf } from '../../../src/reports/balances';
@@ -25,7 +25,11 @@ const ALL = {
   aged_payables: ACCRUAL,
 } as const;
 
-const capabilities = (reports: Capabilities['reports']): Capabilities => ({
+const capabilities = (
+  reports: Capabilities['reports'],
+  absent: readonly ObjectType[] = [],
+): Capabilities => ({
+  absent,
   contactRoles: 'combined',
   currencies: 'any',
   objects: {},
@@ -92,6 +96,7 @@ interface Asked {
 }
 
 interface Setup {
+  readonly absent?: readonly ObjectType[];
   readonly native?: Partial<NativeReader>;
   readonly company?: Result<CompanyInfo>;
   readonly fail?:
@@ -221,7 +226,7 @@ function reportsFor(setup: Setup = {}) {
     },
   };
   const reports = createReports(sourcesFor(setup, record), {
-    capabilities: capabilities(setup.reports ?? ALL),
+    capabilities: capabilities(setup.reports ?? ALL, setup.absent),
     clock: clockAt(setup.now ?? '2026-12-31T12:00:00Z'),
   });
   return { reports, asked };
@@ -394,6 +399,18 @@ describe('the reports of a connection', () => {
       'billPayments:false',
       'contacts:true',
     ]);
+  });
+
+  it('ages without the credits that the system does not have', async () => {
+    const { reports, asked } = reportsFor({
+      absent: ['credit_note', 'vendor_credit'],
+    });
+    const owed = await reports.agedReceivables({ asOf: '2026-12-31' });
+    const owing = await reports.agedPayables({ asOf: '2026-12-31' });
+    expect(owed.ok && owed.value.totals).toEqual([0, 700, 0, 0, 0]);
+    expect(owing.ok && owing.value.totals).toEqual([0, 800, 0, 0, 0]);
+    expect(asked.lists).not.toContain('creditNotes:false');
+    expect(asked.lists).not.toContain('vendorCredits:false');
   });
 
   it('ages only as of today in the time zone of the company', async () => {
