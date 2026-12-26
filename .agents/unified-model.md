@@ -213,7 +213,7 @@ export const DocumentLine = z.object({
   itemId: RemoteId.optional(),
   accountId: RemoteId.optional(),
   quantity: Decimal.optional(),
-  unitPrice: Decimal.optional(),
+  unitPrice: Decimal.optional(),        // before the discount; tax included exactly when amount includes it
   discountPercent: Decimal.optional(),
   amount: MinorAmount,                  // line total after discount; tax included only when taxMode is 'inclusive'
   taxRateId: RemoteId.optional(),

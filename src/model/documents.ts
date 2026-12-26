@@ -26,6 +26,7 @@ const LineFields = {
   itemId: RemoteId.exactOptional(),
   accountId: RemoteId.exactOptional(),
   quantity: Decimal.exactOptional(),
+  /** The price of one, before the discount. It includes tax exactly when `amount` does. */
   unitPrice: Decimal.exactOptional(),
   discountPercent: Decimal.exactOptional(),
   /** The line after its discount. It includes tax only when `taxMode` is `inclusive`. */
