@@ -270,9 +270,10 @@ export async function checkUnlisted(subject: Subject): Promise<void> {
 async function checkUnknown(subject: Subject): Promise<void> {
   const { session, type, part } = subject;
   const { kit, findings } = session;
-  const [make] = SAMPLES[type];
   const changes =
-    make === undefined ? {} : sampleOf(subject, { make, kit, write: 'update' });
+    SAMPLES[type]
+      .map(make => sampleOf(subject, { make, kit, write: 'update' }))
+      .find(one => refusedIn(one, subject).length === 0) ?? {};
   const calls: Readonly<Partial<Record<Operation, Call>>> = {
     get: CALLS.get,
     update: async () => await part.update(NO_ID, changes),

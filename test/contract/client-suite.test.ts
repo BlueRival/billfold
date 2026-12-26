@@ -4,6 +4,7 @@ import {
   fullBooks,
   rolesFromDocuments,
   smallBooks,
+  uncountedItems,
 } from '../fake/connectors';
 import { faultsOf, map, records, warmUp } from '../fake/breaks';
 import { createError } from '../../src/model/errors';
@@ -17,6 +18,7 @@ test.each([
   ['everything', fullBooks],
   ['everything but give a contact a role', rolesFromDocuments],
   ['everything but take a payment that pays nothing', allocatedPayments],
+  ['everything but write an item that is counted', uncountedItems],
 ])('a connector that can do %s has no faults', async (_, make) => {
   expect(await faultsOf(make)).toEqual([]);
 });
