@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.58 - 2026-12-26
+
+- Added: a connector can check a webhook signature that covers a text made from the body.
+
 ## 0.0.57 - 2026-12-26
 
 - Fixed: the client suite reported a connection whose deleted records have no time.
