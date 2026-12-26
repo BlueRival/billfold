@@ -65,7 +65,9 @@ describe('Capabilities', () => {
   };
   const table = {
     contactRoles: 'separate',
-    currencies: 'home_only',
+    currencies: 'any',
+    ledgerCurrencies: 'home_only',
+    absent: ['vendor_credit'],
     objects: { account },
     reports: { trial_balance: { basis: ['accrual'], anyDay: true } },
   };

@@ -186,6 +186,11 @@ export const Capabilities = z
     /** `combined` when one contact can be both a customer and a vendor. */
     contactRoles: z.enum(['combined', 'separate']),
     currencies: z.enum(['home_only', 'any']),
+    /**
+     * `home_only` when the ledger lines and the reports leave out the records in another currency. Left
+     * out when they hold those too, at their amount in the home currency.
+     */
+    ledgerCurrencies: z.literal('home_only').exactOptional(),
     objects: z.partialRecord(ObjectType, ObjectCapabilities).readonly(),
     /**
      * The types of records that the accounting system itself does not have, for example vendor credits.
