@@ -6,7 +6,7 @@ import type {
   HttpResponse,
 } from '../contract/http';
 import type { Limit, Limiter } from '../contract/limiter';
-import { startDeadline } from './deadline';
+import { startDeadline, unlessAborted } from './deadline';
 
 const TIMEOUT_MS = 30_000;
 
@@ -87,19 +87,27 @@ function toInit(request: HttpRequest, token: string): Init {
   return { method, headers: Object.fromEntries(headers), body: text };
 }
 
+/**
+ * Sends the request when the limiter lets it. Nothing when the signal aborted first. The host may
+ * supply a fetch that does not stop then, for example one that wraps the request in another one, so
+ * the wait ends here too.
+ */
 async function exchange(
   { fetch, limiter, limits }: Line,
   url: string,
   init: Init & { readonly signal: AbortSignal },
-): Promise<HttpResponse> {
-  const release = await limiter.acquire(limits, init.signal);
-  try {
+): Promise<HttpResponse | undefined> {
+  const answer = async (): Promise<HttpResponse> => {
     const response = await fetch(url, init);
     return {
       status: response.status,
       headers: Object.fromEntries(response.headers),
       bodyText: await response.text(),
     };
+  };
+  const release = await limiter.acquire(limits, init.signal);
+  try {
+    return await unlessAborted(answer(), init.signal);
   } finally {
     release();
   }
@@ -120,13 +128,17 @@ export async function sendOnce(
   );
   const signal = AbortSignal.any([line.signal, deadline.signal]);
   try {
-    return await exchange(line, url, { ...init, signal });
-  } catch {
-    if (line.signal.aborted) {
-      return 'aborted';
+    const answer = await exchange(line, url, { ...init, signal });
+    if (answer !== undefined) {
+      return answer;
     }
-    return deadline.signal.aborted ? 'timeout' : 'unavailable';
+  } catch {
+    // No answer came. The signals say why.
   } finally {
     deadline.cancel();
   }
+  if (line.signal.aborted) {
+    return 'aborted';
+  }
+  return deadline.signal.aborted ? 'timeout' : 'unavailable';
 }

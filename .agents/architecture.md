@@ -183,7 +183,8 @@ const pl = await books.reports.profitAndLoss({ from: '2026-01-01', to: '2026-06-
   send it again after a lost answer without a second record (`unified-model.md` section 8).
 - Each request times out after 30 seconds, unless the connector sets its own time for that request. A host changes the
   30 seconds with `timeoutMs` in the `connect` arguments. A request that times out is retried under core's policy, and
-  the call returns `timeout` when the retries are used up.
+  the call returns `timeout` when the retries are used up. Core stops waiting at the limit, and when the host aborts,
+  even when the `fetch` that the host supplies goes on.
 - Every call validates its input with the unified write schema before anything goes out, so plain JavaScript callers
   get the same protection as TypeScript callers. Invalid input returns `validation_failed` with paths.
 - Every value a connector returns is validated against the unified read schema before the host sees it. A failure
