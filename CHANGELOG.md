@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.49 - 2026-12-26
+
+- The description of `unitPrice` says that it includes tax exactly when the amount of its line does.
+
 ## 0.0.48 - 2026-12-25
 
 - The contract suite of the test kit can be given the attributes of its test company, for connectors that need one.
