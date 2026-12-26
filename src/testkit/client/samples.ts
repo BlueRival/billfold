@@ -274,7 +274,8 @@ const isCounted = (item: Fields): boolean =>
 
 /**
  * What each line is for: the first names an account and the second an item. A connection that
- * cannot write a line's account takes an item on every line. An item that is not counted comes
+ * cannot write a line's account takes an item on every line, and one that cannot write a line's
+ * item takes an account on every line. An item that is not counted comes
  * first, because a counted one brings rules of stock that a sample does not know. Of those, one
  * that names its account comes first, because a system may refuse a line that names none.
  */
@@ -290,16 +291,18 @@ function targetsOf({ kit, type }: Asked) {
     .map(fits => kit.find('item', fits))
     .find(one => one !== undefined);
   const itemId = item?.['id'];
-  const account = { type, field: 'lines.accountId' };
-  const isWritten = kit.allowed(account, ['1']).length > 0;
+  const isWritten = (field: string) =>
+    kit.allowed({ type, field }, ['1']).length > 0;
   const { accountId } = booksFor(kit, deal);
-  return { first: isWritten ? { accountId } : { itemId }, itemId };
+  const first = isWritten('lines.accountId') ? { accountId } : { itemId };
+  const second = isWritten('lines.itemId') ? { itemId } : { ...first, itemId };
+  return { first, second };
 }
 
 function linesOf(asked: Asked, taxMode: string) {
   const { kit, label, type } = asked;
   const { taxRateId, percent } = booksFor(kit, DOCUMENTS[type].deal);
-  const { first, itemId } = targetsOf(asked);
+  const { first, second } = targetsOf(asked);
   const discount = { type, field: 'lines.discountPercent' };
   const isDiscounted = kit.allowed(discount, ['10']).length > 0;
   const hours = 2 + (countOf(label) % 2);
@@ -320,7 +323,7 @@ function linesOf(asked: Asked, taxMode: string) {
     {
       ...lineOf(10),
       description: `Piece of ${label}`,
-      itemId,
+      ...second,
       quantity: '1',
     },
   ];
