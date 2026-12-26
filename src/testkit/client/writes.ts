@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Operation } from '../../model/operations';
+import type { Result } from '../../model/result';
 import { tableFor } from '../../runtime/enforce';
 import type { Write } from '../../runtime/enforce';
 import { placesOf } from '../../runtime/places';
@@ -158,14 +159,44 @@ async function update(
   return { last: updated, outcome: 'changed' };
 }
 
+/** The accounts of a sample that the answer to it says cannot be used. */
+function refusedAccounts(
+  sample: Fields,
+  answer: Result<Fields>,
+): readonly string[] {
+  if (answer.ok || answer.error.reason !== 'account_not_allowed') {
+    return [];
+  }
+  const paths = answer.error.issues?.map(({ path }) => path) ?? [];
+  return placesOf(sample).flatMap(({ path, value }) =>
+    typeof value === 'string' && paths.includes(path) ? [value] : [],
+  );
+}
+
+/**
+ * Creates a sample. A system may keep an account for itself, such as the one for the sales taxes
+ * paid, and no field says which. When it refuses one, the sample is made again with another.
+ */
+async function create(subject: Subject, make: Make, sample: Fields) {
+  const { session, part } = subject;
+  const { kit } = session;
+  let written = sample;
+  let answer = await part.create(written);
+  while (session.leaveOutAccounts(refusedAccounts(written, answer))) {
+    written = sampleOf(subject, { make, kit, write: 'create' });
+    answer = await part.create(written);
+  }
+  return { written, answer };
+}
+
 /** Writes one sample, and reads it back. */
 async function write(
   subject: Subject,
   make: Make,
-  written: Fields,
+  sample: Fields,
 ): Promise<Updated> {
-  const { session, type, part } = subject;
-  const answer = await part.create(written);
+  const { session, type } = subject;
+  const { written, answer } = await create(subject, make, sample);
   const read = session.findings.expectOk(`${type}.create`, answer);
   if (read === undefined) {
     return { last: written };

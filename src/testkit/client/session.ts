@@ -81,6 +81,14 @@ export class Session {
     this.#known.set(type, [...this.known(type), ...records]);
   }
 
+  /** Leaves accounts out of the samples to come. Says whether one of them was in use until now. */
+  leaveOutAccounts(ids: readonly string[]): boolean {
+    const all = this.known('account');
+    const left = all.filter(one => !ids.includes(idOf(one)));
+    this.#known.set('account', left);
+    return left.length < all.length;
+  }
+
   /** The records of a type that this run wrote, oldest first. */
   made(type: RecordType): readonly Fields[] {
     return this.#made.get(type) ?? [];

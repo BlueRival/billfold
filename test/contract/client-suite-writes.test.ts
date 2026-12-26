@@ -249,6 +249,59 @@ test('finds a deleted record on a later page', async () => {
   expect(await faultsOf(fullBooks, pagedDeletions)).toEqual([]);
 });
 
+/** Refuses every line of a bill whose account is one of these. */
+const keepsFor =
+  (isKept: (accountId: string) => boolean): Break =>
+  ({ bills }) => ({
+    bills: records(bills, {
+      create: async (input, options) => {
+        const lines = BillCreate.safeParse(input).data?.lines ?? [];
+        const issues = lines.flatMap(({ accountId }, index) =>
+          accountId !== undefined && isKept(accountId)
+            ? [{ path: `lines.${String(index)}.accountId`, message: 'Kept.' }]
+            : [],
+        );
+        const reason = 'account_not_allowed';
+        return issues.length === 0
+          ? await bills.create(input, options)
+          : err(createError('rejected', { reason, issues }));
+      },
+    }),
+  });
+
+test('takes another account where the system keeps one for itself', async () => {
+  const kept = new Set<string>();
+  const first = keepsFor(accountId => {
+    if (kept.size === 0) {
+      kept.add(accountId);
+    }
+    return kept.has(accountId);
+  });
+  expect(await faultsOf(fullBooks, first)).toEqual([]);
+  expect(kept.size).toBe(1);
+});
+
+test('finds a refusal of an account that does not say which one', async () => {
+  const reason = 'account_not_allowed';
+  const unnamed: Break = ({ bills }) => ({
+    bills: records(bills, {
+      create: async () =>
+        await Promise.resolve(err(createError('rejected', { reason }))),
+    }),
+  });
+  expect(await faultsOf(fullBooks, unnamed)).toContain(
+    'bill.create: It must work, and it gives rejected.',
+  );
+});
+
+test('finds a system that refuses every account', async () => {
+  const faults = await faultsOf(
+    fullBooks,
+    keepsFor(() => true),
+  );
+  expect(faults.join()).toContain('bill.create.lines.accountId: It was never');
+});
+
 test('takes a refusal to archive a record in use as a right answer', async () => {
   const faults = await faultsOf(fullBooks, ({ contacts }) => ({
     contacts: records(contacts, {

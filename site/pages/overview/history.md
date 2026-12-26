@@ -1,3 +1,7 @@
+## 0.0.56 - 2026-12-26
+
+- Fixed: the client suite gave up on bills when the first account it tried was one that the system keeps for itself.
+
 ## 0.0.55 - 2026-12-26
 
 - Fixed: the client suite looked for a deleted record on the first page only.
