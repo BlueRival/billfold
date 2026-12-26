@@ -88,6 +88,45 @@ test('an invoice that cannot be created is a fault, and the run goes on', async 
   );
 });
 
+/** The rate that charges something for purchases, and the other, newer one for sales. */
+const split = <T extends { ratePercent: string }>(rate: T) => ({
+  ...rate,
+  appliesTo: [
+    Number(rate.ratePercent) > 0 ? ('purchases' as const) : ('sales' as const),
+  ],
+});
+
+test('an account gets a tax rate that fits its type, or none', async () => {
+  const rates = new Map<string, Set<string>>();
+  const faults = await faultsOf(fullBooks, ({ accounts, taxRates }) => ({
+    taxRates: records(taxRates, {
+      all: async function* all(query) {
+        for await (const rate of taxRates.all(query)) {
+          yield map(rate, split);
+        }
+      },
+      get: async id => map(await taxRates.get(id), split),
+    }),
+    accounts: records(accounts, {
+      create: async (input, options) => {
+        const { taxRateId } = input;
+        const rate =
+          taxRateId === undefined ? undefined : await taxRates.get(taxRateId);
+        const name = rate?.ok === true ? rate.value.name : 'none';
+        rates.set(
+          input.type,
+          new Set([...(rates.get(input.type) ?? []), name]),
+        );
+        return await accounts.create(input, options);
+      },
+    }),
+  }));
+  expect(faults).toEqual([]);
+  expect(rates.get('income')).toEqual(new Set(['Exempt']));
+  expect(rates.get('expense')).not.toContain('Exempt');
+  expect(rates.get('bank')).toEqual(new Set(['none']));
+});
+
 // Many systems let only some accounts have sub-accounts, and a client cannot tell which.
 test('accounts are put only under an account that the suite made', async () => {
   const made = new Set<string>();
