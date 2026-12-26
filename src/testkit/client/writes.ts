@@ -336,9 +336,38 @@ async function checkVoid(subject: Subject): Promise<void> {
   }
 }
 
+type DeletedPage = Awaited<ReturnType<Subject['part']['listDeleted']>>;
+
+interface DeletedQuery {
+  readonly since: string;
+  readonly cursor?: string;
+}
+
+/** Reads the deleted records page by page, until one of them is the record or there is no more. */
+async function isListed(
+  { session, type, part }: Subject,
+  id: string,
+  since: string,
+): Promise<boolean | undefined> {
+  let query: DeletedQuery | undefined = { since };
+  while (query !== undefined) {
+    const answer: DeletedPage = await part.listDeleted(query);
+    const page = session.findings.expectOk(`${type}.list_deleted`, answer);
+    if (page === undefined) {
+      return undefined;
+    }
+    if (page.items.some(one => one.id === id)) {
+      return true;
+    }
+    const { nextCursor: cursor } = page;
+    query = cursor === undefined ? undefined : { since, cursor };
+  }
+  return false;
+}
+
 /** Checks that a deleted record is listed as one. */
 async function checkDeleted(subject: Subject, spare: Fields): Promise<void> {
-  const { session, type, part } = subject;
+  const { session, type } = subject;
   const { findings } = session;
   const path = `${type}.list_deleted`;
   const times = [textIn(spare, 'updatedAt'), textIn(spare, 'createdAt')];
@@ -347,8 +376,7 @@ async function checkDeleted(subject: Subject, spare: Fields): Promise<void> {
     findings.add(path, 'The records have no time to list the deleted ones by.');
     return;
   }
-  const page = findings.expectOk(path, await part.listDeleted({ since }));
-  if (page?.items.some(({ id }) => id === idOf(spare)) === false) {
+  if ((await isListed(subject, idOf(spare), since)) === false) {
     findings.add(path, 'A record that was deleted is not listed.');
   }
 }
