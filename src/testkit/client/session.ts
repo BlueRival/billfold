@@ -45,6 +45,7 @@ export class Session {
   readonly #used = new Set<string>();
 
   #run = 1;
+  #lastTime: string | undefined;
 
   constructor({ books, home, findings }: SessionSetup) {
     this.findings = findings;
@@ -96,8 +97,14 @@ export class Session {
 
   /** Remembers a record that this run wrote. */
   rememberMade(type: RecordType, record: Fields): void {
+    this.#lastTime = timeOf(record) ?? this.#lastTime;
     this.remember(type, [record]);
     this.#made.set(type, [...(this.#made.get(type) ?? []), record]);
+  }
+
+  /** The time of the newest record of any type that this run wrote and that has one. */
+  get lastTime(): string | undefined {
+    return this.#lastTime;
   }
 
   use(write: Write, type: RecordType, sent: Fields): void {
@@ -158,6 +165,12 @@ export function textIn(record: Fields, name: string): string {
   const value = record[name];
   return typeof value === 'string' ? value : '';
 }
+
+/** When a record was last changed, or made where it does not say. */
+export const timeOf = (record: Fields): string | undefined =>
+  [textIn(record, 'updatedAt'), textIn(record, 'createdAt')].find(
+    time => time !== '',
+  );
 
 export const idOf = (record: Fields): string => textIn(record, 'id');
 

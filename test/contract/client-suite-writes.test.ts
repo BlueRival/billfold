@@ -2,7 +2,9 @@ import { beforeAll, expect, test } from 'vitest';
 import { createError } from '../../src/model/errors';
 import { BillCreate } from '../../src/model/documents';
 import { CurrencyCode } from '../../src/model/primitives';
+import type { ReadOf, RecordType } from '../../src/model/objects';
 import { err, ok } from '../../src/model/result';
+import type { Records } from '../../src/runtime/records';
 import { allocatedOnCreate, fullBooks } from '../fake/connectors';
 import {
   faultsOf,
@@ -16,6 +18,18 @@ import {
 import type { Break } from '../fake/breaks';
 
 beforeAll(warmUp);
+
+/** The answers to writes, as a system gives them that keeps no time. */
+const strip = <K extends RecordType>(
+  part: Records<K>,
+  to: (record: ReadOf<K>) => ReadOf<K>,
+): Records<K> =>
+  records(part, {
+    create: async (input, options) =>
+      map(await part.create(input, options), to),
+    update: async (id, changes, options) =>
+      map(await part.update(id, changes, options), to),
+  });
 
 const inUse = err(createError('rejected', { reason: 'record_in_use' }));
 
@@ -193,10 +207,11 @@ test.each<readonly [string, Break, string]>([
   ],
   [
     'deleted records without a time',
-    ({ items }) => ({
-      items: records(items, {
-        create: async input => map(await items.create(input), untimed),
-      }),
+    ({ accounts, contacts, items, taxRates }) => ({
+      accounts: strip(accounts, untimed),
+      contacts: strip(contacts, untimed),
+      items: strip(items, untimed),
+      taxRates: strip(taxRates, untimed),
     }),
     'item.list_deleted: The records have no time to list the deleted ones by.',
   ],
@@ -234,6 +249,21 @@ test.each<readonly [string, Break, string]>([
     faults.filter(one => one.startsWith(fault)),
     faults.join('\n'),
   ).not.toEqual([]);
+});
+
+const untimedNewItems: Break = ({ items }) => ({
+  items: records(items, {
+    create: async (input, options) =>
+      map(await items.create(input, options), untimed),
+  }),
+});
+
+test('takes the time of another record where one has none', async () => {
+  const faults = await faultsOf(fullBooks, untimedNewItems);
+  // Such a list by time is a fault of its own, which this break also makes.
+  expect(faults).toEqual([
+    'item.list.modifiedSince: The records have no time of their last change.',
+  ]);
 });
 
 const pagedDeletions: Break = ({ items }) => ({

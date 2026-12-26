@@ -1,3 +1,7 @@
+## 0.0.57 - 2026-12-26
+
+- Fixed: the client suite reported a connection whose deleted records have no time.
+
 ## 0.0.56 - 2026-12-26
 
 - Fixed: the client suite gave up on bills when the first account it tried was one that the system keeps for itself.

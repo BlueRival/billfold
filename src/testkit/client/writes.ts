@@ -11,7 +11,7 @@ import { canWrite, findDifferences, isInUse, keep, toFields } from './record';
 import type { Fields } from './record';
 import { PAID, SAMPLES } from './samples';
 import type { Kit, Make } from './samples';
-import { can, idOf, subjectOf, textIn, versionOf } from './session';
+import { can, idOf, subjectOf, textIn, timeOf, versionOf } from './session';
 import type { Subject } from './session';
 
 interface Wanted {
@@ -401,8 +401,8 @@ async function checkDeleted(subject: Subject, spare: Fields): Promise<void> {
   const { session, type } = subject;
   const { findings } = session;
   const path = `${type}.list_deleted`;
-  const times = [textIn(spare, 'updatedAt'), textIn(spare, 'createdAt')];
-  const since = times.find(time => time !== '');
+  // Where its own type has no time, that of a record the run made before does as well.
+  const since = timeOf(spare) ?? session.lastTime;
   if (since === undefined) {
     findings.add(path, 'The records have no time to list the deleted ones by.');
     return;
