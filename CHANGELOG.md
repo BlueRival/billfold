@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.50 - 2026-12-26
+
+- Fixed: the client suite no longer reports `item.update.id` for a connector that cannot write every type of item.
+
 ## 0.0.49 - 2026-12-26
 
 - The description of `unitPrice` says that it includes tax exactly when the amount of its line does.
