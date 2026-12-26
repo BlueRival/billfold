@@ -3,7 +3,8 @@
 
 import { z } from 'zod';
 import type { JsonValue } from '../../contract/http';
-import { AccountType } from '../../model/accounts';
+import { AccountType, classificationOf } from '../../model/accounts';
+import type { AccountClassification } from '../../model/accounts';
 import { ItemType } from '../../model/items';
 import { toMinorUnits } from '../../model/money';
 import type { RecordType } from '../../model/objects';
@@ -52,38 +53,6 @@ const JANUARY = '2026-01';
 const FEBRUARY = '2026-02';
 
 export const nameOf = (label: string): string => `Billfold test ${label}`;
-
-function accountOf(kit: Kit, type: AccountType): object {
-  const label = kit.label();
-  return {
-    code: label,
-    name: nameOf(label),
-    description: `Description ${label}`,
-    type,
-    currency: kit.home,
-    taxRateId: kit.find('tax_rate')?.['id'],
-  };
-}
-
-/**
- * An account under the newest account that this run made, of the same type. Many systems let only
- * some of their own accounts have sub-accounts, and a client cannot tell which, so the parent is
- * always one the suite made.
- */
-const subAccount: Make = kit => {
-  const parent = kit.made('account');
-  const type = AccountType.catch('expense').parse(parent?.['type']);
-  return { ...accountOf(kit, type), parentId: parent?.['id'] };
-};
-
-const accounts: readonly Make[] = [
-  ...AccountType.options.map(
-    (type): Make =>
-      kit =>
-        accountOf(kit, type),
-  ),
-  subAccount,
-];
 
 const ROLES = [
   { isCustomer: true, isVendor: false },
@@ -144,6 +113,10 @@ const DEALS = {
 } as const;
 type Deal = keyof typeof DEALS;
 
+/** Whether a tax rate is for this kind of deal. One that does not say is for both. */
+const appliesTo = ({ appliesTo: deals }: Fields, deal: Deal): boolean =>
+  Array.isArray(deals) ? deals.includes(deal) : true;
+
 const isTaxed = (rate: Fields): boolean => Number(rate['ratePercent']) > 0;
 
 /**
@@ -151,13 +124,61 @@ const isTaxed = (rate: Fields): boolean => Number(rate['ratePercent']) > 0;
  * because a sample with a rate of zero writes no tax.
  */
 function rateFor(kit: Kit, deal: Deal): Fields | undefined {
-  const applies = ({ appliesTo }: Fields) =>
-    Array.isArray(appliesTo) ? appliesTo.includes(deal) : true;
+  const applies = (one: Fields) => appliesTo(one, deal);
   return (
     kit.find('tax_rate', one => applies(one) && isTaxed(one)) ??
     kit.find('tax_rate', applies)
   );
 }
+
+/** What the accounts of a part of the books are taxed for. */
+const TAXED: Readonly<Partial<Record<AccountClassification, Deal>>> = {
+  revenue: 'sales',
+  expense: 'purchases',
+};
+
+/** A tax rate that fits an account. Any other than these two parts takes one that is for both. */
+function rateForAccount(kit: Kit, type: AccountType): Fields | undefined {
+  const deal = TAXED[classificationOf(type)];
+  return deal === undefined
+    ? kit.find(
+        'tax_rate',
+        one => appliesTo(one, 'sales') && appliesTo(one, 'purchases'),
+      )
+    : rateFor(kit, deal);
+}
+
+function accountOf(kit: Kit, type: AccountType): object {
+  const label = kit.label();
+  return {
+    code: label,
+    name: nameOf(label),
+    description: `Description ${label}`,
+    type,
+    currency: kit.home,
+    taxRateId: rateForAccount(kit, type)?.['id'],
+  };
+}
+
+/**
+ * An account under the newest account that this run made, of the same type. Many systems let only
+ * some of their own accounts have sub-accounts, and a client cannot tell which, so the parent is
+ * always one the suite made.
+ */
+const subAccount: Make = kit => {
+  const parent = kit.made('account');
+  const type = AccountType.catch('expense').parse(parent?.['type']);
+  return { ...accountOf(kit, type), parentId: parent?.['id'] };
+};
+
+const accounts: readonly Make[] = [
+  ...AccountType.options.map(
+    (type): Make =>
+      kit =>
+        accountOf(kit, type),
+  ),
+  subAccount,
+];
 
 /** The tax rate and the account for something that is sold or bought. */
 function booksFor(kit: Kit, deal: Deal) {

@@ -1,3 +1,7 @@
+## 0.0.53 - 2026-12-26
+
+- The client suite writes each account with a tax rate that fits its type.
+
 ## 0.0.52 - 2026-12-26
 
 - Fixed: a request ends at its time limit, and when the host aborts, also when the `fetch` that the host supplies does not stop.
