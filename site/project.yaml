@@ -1,8 +1,7 @@
 schema: 2
 name: billfold
 type: npm-package
-released: false
-early_access: true
+released: true
 package: '@billfold/server'
 categories: [accounting, apis]
 mascot: emperor-penguin
