@@ -514,21 +514,25 @@ Default limits below are starting values in each adapter. The `limits` argument 
 
 ## 4. Zoho Books (`zoho-books`)
 
+- Built, in https://github.com/BlueRival/billfold-zoho-books-connector. Its `.agents/decisions.md` holds what is decided since,
+  and what a real organization has to settle.
 - Notes: `vendors/zoho-books-platform.md`, `vendors/zoho-books-objects.md`.
 - First adapter: `v3` (path `books/v3`).
 - Auth: Zoho OAuth 2.0 authorization code. Accounts live in data centers; the callback's `accounts-server` (or the
   location parameter) picks the accounts and API domain, stored in `credentials.attributes`. One token reaches every
   organization of the user: several companies per sign-in, tenant id = `organization_id`, sent on every call. Refresh
-  tokens do not rotate (`none`).
-- Contacts: one contact with `contact_type` customer or vendor; a contact is one or the other, so `contactRoles:
-  separate` in practice. Confirm in the milestone and record here.
+  tokens do not rotate (`none`). The token is sent as `Zoho-oauthtoken`. Only the 8 data centers whose two addresses the vendor
+  states are supported.
+- Contacts: a contact is a customer or a vendor: `contactRoles: separate`.
 - Objects: chart of accounts, contacts, items, taxes (read), reporting tags (tracking, read), invoices, credit notes,
   customer payments, bills, vendor credits, vendor payments, journals.
-- Sync: `last_modified_time` filter where the list endpoint supports it (`best_effort`). No deleted-record feed.
+- Writes: a change sends the whole record again. The manual does not say what happens to a field that is left out.
+- Reads: the lists leave out fields, so each contact, document, payment and journal takes one more call.
+- Sync: `last_modified_time` filter (`best_effort`), except for items, tax rates, tracking and customer payments, which have
+  none. No deleted-record feed.
 - Reports: computed. Ledger lines from the account transactions endpoint per account.
 - Limits: 100 per minute per organization, 5 concurrent, daily quota per plan (declared).
-- Unsettled: maximum `per_page` for each list; whether rate-limit responses carry a delay; which lists support the
-  modified filter.
+- Unsettled: the 17 points in the connector's `.agents/decisions.md`.
 
 ## 5. FreshBooks (`freshbooks`)
 
