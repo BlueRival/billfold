@@ -1,3 +1,7 @@
+## 0.0.64 - 2026-12-27
+
+- Fixed: a connector fixture can have an answer of status 204.
+
 ## 0.0.63 - 2026-12-27
 
 - Added: `signInLive`, `openLive` and `recordingFetch` in `@billfold/server/testkit`, for tests against a real test company.
