@@ -58,7 +58,10 @@ const LIST = { list: refuse };
 const ACCRUAL = { basis: ['accrual'] } as const;
 
 /** The faults of an aged report of payables that has no list of vendor credits and contacts. */
-const payables = (absent: readonly ObjectType[]) => {
+const payables = (
+  absent: readonly ObjectType[],
+  listed: { readonly anyDay?: boolean } = {},
+) => {
   const objects = {
     bill: entry('bill'),
     bill_payment: entry('bill_payment'),
@@ -66,7 +69,7 @@ const payables = (absent: readonly ObjectType[]) => {
   const one = adapter(
     objects,
     { objects: { bill: LIST, bill_payment: LIST } },
-    { aged_payables: ACCRUAL },
+    { aged_payables: { ...ACCRUAL, ...listed } },
   );
   return pathsOf({
     ...one,
@@ -294,6 +297,15 @@ describe('checkConnector', () => {
     expect(payables(['vendor_credit', 'bill'])).toEqual([
       report,
       'adapters.0.capabilities.absent.1',
+    ]);
+  });
+
+  it('needs the refunds for an aged report of a past day, unless the system has none', () => {
+    const report = 'adapters.0.capabilities.reports.aged_payables';
+    const past = { anyDay: true };
+    expect(payables(['vendor_credit'], past)).toEqual([report, report]);
+    expect(payables(['vendor_credit', 'vendor_refund'], past)).toEqual([
+      report,
     ]);
   });
 

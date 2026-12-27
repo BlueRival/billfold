@@ -73,7 +73,7 @@ describe('what an adapter can do', () => {
     });
   });
 
-  it('makes an aged report for any day only when the vendor computes it', () => {
+  it('makes an aged report for any day only when the vendor computes it or the records hold every change', () => {
     const accrual = { basis: ['accrual'] } as const;
     const listed = {
       ...adapter().capabilities,
@@ -90,6 +90,13 @@ describe('what an adapter can do', () => {
       trial_balance: { basis: ['accrual'], anyDay: true },
       aged_receivables: { basis: ['accrual'], anyDay: false },
       aged_payables: { basis: ['accrual'], anyDay: true },
+    });
+    const past = {
+      ...listed,
+      reports: { aged_receivables: { ...accrual, anyDay: true } },
+    };
+    expect(capabilitiesOf(adapter({ capabilities: past })).reports).toEqual({
+      aged_receivables: { basis: ['accrual'], anyDay: true },
     });
   });
 

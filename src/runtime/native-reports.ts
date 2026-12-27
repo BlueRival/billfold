@@ -5,7 +5,7 @@ import { NATIVE_REPORT } from '../contract/native-reports';
 import { ok } from '../model/result';
 import type { Result } from '../model/result';
 import type { Caller } from './call';
-import type { NativeReader } from './reports';
+import type { NativeReader } from './report-sources';
 import { validateAnswer } from './validate';
 
 // Reads the reports that the adapter serving the company reads from its vendor

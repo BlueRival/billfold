@@ -129,6 +129,10 @@ describe('the fake accounting systems', () => {
         total: 1000,
       },
     ]);
+    const before = unwrap(
+      await books.reports.agedReceivables({ asOf: '2025-01-01' }),
+    );
+    expect(before.contacts).toEqual([]);
   });
 
   it('move a company to the newer version when the old one ends', async () => {

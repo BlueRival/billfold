@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.88 - 2026-12-27
+
+- The aged reports can be made for a past day where core computes them and the accounting system's records allow it. `capabilities().reports` says so with `anyDay`.
+- An allocation of a payment has the day it was used, when that differs from the day of the payment.
+
 ## 0.0.87 - 2026-12-27
 
 - The README shows which connectors read and write refunds and tax rates.

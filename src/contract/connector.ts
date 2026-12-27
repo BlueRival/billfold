@@ -40,9 +40,14 @@ export interface AdapterCapabilities extends Omit<
   readonly objects: {
     readonly [K in ObjectType]?: Omit<ObjectCapabilities, 'operations'>;
   };
-  /** Core sets `anyDay` from the handlers. */
   readonly reports: {
-    readonly [K in ReportKind]?: Omit<ReportCapabilities, 'anyDay'>;
+    readonly [K in ReportKind]?: Omit<ReportCapabilities, 'anyDay'> & {
+      /**
+       * For an aged report without a handler: the records name everything that changed a balance,
+       * with its day. Core then makes the report for past days too. Core sets it for the others.
+       */
+      readonly anyDay?: boolean;
+    };
   };
 }
 

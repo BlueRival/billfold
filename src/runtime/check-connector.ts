@@ -28,8 +28,19 @@ const REPORT_NEEDS: Readonly<Record<ReportKind, readonly ObjectType[]>> = {
   aged_payables: ['bill', 'vendor_credit', 'bill_payment', 'contact'],
 };
 
+/** What an aged report of a past day needs too. */
+const PAST_NEEDS: Readonly<Partial<Record<ReportKind, ObjectType>>> = {
+  aged_receivables: 'refund',
+  aged_payables: 'vendor_refund',
+};
+
 /** What a system can be without: core then makes the aged reports from the rest. */
-const CAN_BE_ABSENT: readonly ObjectType[] = ['credit_note', 'vendor_credit'];
+const CAN_BE_ABSENT: readonly ObjectType[] = [
+  'credit_note',
+  'vendor_credit',
+  'refund',
+  'vendor_refund',
+];
 
 /** What core needs to lay out a report that the vendor computes. */
 const NATIVE_NEEDS: Readonly<Record<ReportKind, readonly ObjectType[]>> = {
@@ -158,16 +169,25 @@ function checkObject(adapter: Adapter, type: ObjectType): Faults {
   ];
 }
 
+/** The types of record whose lists a report is made from. */
+function needsOf(adapter: Adapter, kind: ReportKind): readonly ObjectType[] {
+  const { absent = [], reports } = adapter.capabilities;
+  if (isNative(adapter, kind)) {
+    return NATIVE_NEEDS[kind];
+  }
+  const refund = PAST_NEEDS[kind];
+  const isPast = reports[kind]?.anyDay === true && refund !== undefined;
+  return [...REPORT_NEEDS[kind], ...(isPast ? [refund] : [])].filter(
+    type => !(absent.includes(type) && CAN_BE_ABSENT.includes(type)),
+  );
+}
+
 function checkReport(adapter: Adapter, kind: ReportKind): Faults {
   const listed = adapter.capabilities.reports[kind];
   if (listed === undefined) {
     return [];
   }
   const native = isNative(adapter, kind);
-  const { absent = [] } = adapter.capabilities;
-  const needs = (native ? NATIVE_NEEDS : REPORT_NEEDS)[kind].filter(
-    type => !(absent.includes(type) && CAN_BE_ABSENT.includes(type)),
-  );
   const computedOnly = listed.basis.flatMap((basis, index) =>
     native || basis === 'accrual'
       ? []
@@ -179,7 +199,7 @@ function checkReport(adapter: Adapter, kind: ReportKind): Faults {
         ],
   );
   return [
-    ...needs
+    ...needsOf(adapter, kind)
       .filter(type => !operationsOf(adapter, type).includes('list'))
       .map(type => ({ path: '', message: `It needs a list of "${type}".` })),
     ...computedOnly,
