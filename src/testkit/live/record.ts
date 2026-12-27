@@ -35,6 +35,10 @@ export interface RecordingSetup extends Pick<
 
 const timeOf = (ms: number): string => new Date(ms).toISOString();
 
+/** The body as a field, or no field when there is none. */
+const bodyOf = (body: string): Pick<Exchange['request'], 'body'> =>
+  body === '' ? {} : { body };
+
 /**
  * A `fetch` that adds each exchange to a file. Every other body is kept whole: remove the data of
  * the company before you make it a fixture.
@@ -46,22 +50,22 @@ export function recordingFetch({
 }: RecordingSetup): typeof globalThis.fetch {
   const { fetch, clock } = resolveServices(options);
   return async (input, init) => {
+    // Each body is read once. A clone is not safe: Node.js up to 22.18 can lose the body of the
+    // first one when the clone is collected as garbage.
     const request = new Request(input, init);
-    const { method, url } = request;
+    const { method, url, headers, signal } = request;
     const isSecret = signInUrls.some(start => url.startsWith(start));
-    const body = isSecret ? '' : await request.clone().text();
+    const body = bodyOf(await request.text());
     const sentAt = timeOf(clock.now());
-    const response = await fetch(request);
+    const response = await fetch(url, { method, headers, signal, ...body });
     const answeredAt = timeOf(clock.now());
+    const text = await response.text();
+    const { status } = response;
     const exchange: Exchange = {
-      request: { at: sentAt, method, url, ...(body === '' ? {} : { body }) },
-      response: {
-        at: answeredAt,
-        status: response.status,
-        body: isSecret ? '' : await response.clone().text(),
-      },
+      request: { at: sentAt, method, url, ...(isSecret ? {} : body) },
+      response: { at: answeredAt, status, body: isSecret ? '' : text },
     };
     await appendFile(path, `${JSON.stringify(exchange)}\n`, { mode: 0o600 });
-    return response;
+    return new Response(text === '' ? null : text, response);
   };
 }

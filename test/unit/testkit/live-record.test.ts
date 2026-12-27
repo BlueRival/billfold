@@ -69,3 +69,26 @@ test('a request without a body is kept without one', async () => {
     url: API,
   });
 });
+
+// Node.js up to 22.18 can lose the body of a request or an answer whose clone is collected.
+test('each body is read once, and nothing is cloned', async () => {
+  const bodies: string[] = [];
+  const fetch = recordingFetch({
+    path: join(folder, 'exchanges.jsonl'),
+    signInUrls: [],
+    fetch: async (input, init) => {
+      bodies.push(await new Request(input, init).text());
+      return Object.assign(
+        new Response(null, { status: 204, headers: { 'x-page': '2' } }),
+        {
+          clone: () => {
+            throw new Error('It was cloned.');
+          },
+        },
+      );
+    },
+  });
+  const response = await fetch(new Request(API, { method: 'PUT', body: 'x' }));
+  expect(bodies).toEqual(['x']);
+  expect([response.status, response.headers.get('x-page')]).toEqual([204, '2']);
+});
