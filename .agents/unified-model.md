@@ -178,7 +178,13 @@ export const TaxRate = z.object({
   ratePercent: Decimal,                      // effective rate, "8.25" means 8.25 percent
   status: RecordStatus,
   appliesTo: z.array(z.enum(['sales', 'purchases'])).readonly().optional(),
-}).readonly();                               // read only in version 1
+}).readonly();
+export const TaxRateCreate = z.object({
+  name: z.string().min(1),
+  ratePercent: Decimal,                      // from 0 to 100
+  reportedLikeId: RemoteId.optional(),       // a tax rate whose place in the tax return the new one takes
+}).readonly();
+export const TaxRateUpdate = /* the same fields and status, each optional */;
 
 export const TrackingKind = z.enum(['class', 'department', 'location', 'project', 'custom']);
 export const TrackingCategory = z.object({
@@ -190,6 +196,11 @@ export const TrackingOption = z.object({
 }).readonly();
 export const TrackingOptionCreate = /* TrackingOption without RecordMeta and status */;
 ```
+
+Where a tax goes in the tax return depends on the tax authority and on a kind of tax that differs by country and by system. A new
+tax rate gets both from a rate that is there already, named by `reportedLikeId`, so no authority and no kind of tax is part of
+the model. A system without tax returns has the field as `unsupported`. A system that would leave a new rate out of the tax
+return without saying so does not offer `create`.
 
 Vendors that keep customers and vendors as separate records (QuickBooks Online, NetSuite, Sage Intacct,
 FreshBooks) return each as its own `Contact` with exactly one of `isCustomer` or `isVendor` true, and compose ids so

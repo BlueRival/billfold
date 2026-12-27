@@ -7,6 +7,9 @@ import { ObjectType } from '../../../src/model/operations';
 describe('the fields of a type of record', () => {
   it('are named by their path, with those of its lists', () => {
     expect(listFields('tax_rate')).toContain('ratePercent');
+    // A new rate is made with it, and never read with it.
+    expect(listFields('tax_rate')).toContain('reportedLikeId');
+    expect(listFields('invoice')).not.toContain('post');
     const fields = listFields('invoice');
     expect(fields).toEqual(
       expect.arrayContaining(['dueDate', 'lines', 'lines.tracking.optionId']),

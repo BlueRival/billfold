@@ -25,6 +25,21 @@ interface Place {
   readonly parent: string;
 }
 
+type Fields = z.infer<typeof Properties>;
+
+/** The fields that a new record can be given and that it is never read with. */
+function writeOnly(type: ObjectType, read: readonly string[]): Fields {
+  const { properties } = Part.parse(
+    type === 'ledger_line' ? {} : z.toJSONSchema(RECORD_SCHEMAS[type].create),
+  );
+  return Object.fromEntries(
+    Object.entries(properties).filter(
+      // `createModes` of the capabilities is about `post`.
+      ([name]) => !read.includes(name) && name !== 'post',
+    ),
+  );
+}
+
 /** Each field that a type of record has, by its path, with what its JSON Schema says of it. */
 function walkFields(
   type: ObjectType,
@@ -32,9 +47,12 @@ function walkFields(
   const schema =
     type === 'ledger_line' ? LedgerLine : RECORD_SCHEMAS[type].read;
   const found: (readonly [string, z.core.util.JSONType])[] = [];
-  const places: Place[] = [
-    { part: Part.parse(z.toJSONSchema(schema)), parent: '' },
-  ];
+  const read = Part.parse(z.toJSONSchema(schema));
+  const properties = {
+    ...read.properties,
+    ...writeOnly(type, Object.keys(read.properties)),
+  };
+  const places: Place[] = [{ part: { ...read, properties }, parent: '' }];
   // The list grows while it is walked, until every part has had its turn.
   for (const { part, parent } of places) {
     const fields = { ...part.properties, ...part.items.properties };
@@ -47,7 +65,7 @@ function walkFields(
   return found;
 }
 
-/** The path of each field that a type of record has, for example `lines.amount`. */
+/** The path of each field that a type of record is read or made with, for example `lines.amount`. */
 export const listFields = (type: ObjectType): readonly string[] =>
   walkFields(type).map(([path]) => path);
 

@@ -62,9 +62,18 @@ const ARCHIVED = new Set<ObjectType>([
   'account',
   'contact',
   'item',
+  'tax_rate',
   'tracking_category',
   'tracking_option',
 ]);
+
+// What the system works out for a tax rate from the one it is reported like.
+const NOT_WRITTEN = { create: 'unsupported', update: 'unsupported' } as const;
+const RATE_FIELDS: Readonly<Record<string, Partial<FieldCapability>>> = {
+  code: NOT_WRITTEN,
+  appliesTo: NOT_WRITTEN,
+  reportedLikeId: { read: false, update: 'unsupported' },
+};
 
 const isWithin = (field: string, parent: string): boolean =>
   field === parent || field.startsWith(`${parent}.`);
@@ -86,7 +95,8 @@ function entryOf(
       is && operations.includes(operation) ? 'optional' : 'unsupported';
     const update = can('update', isWritten || isArchive);
     const usual = { read, create: can('create'), update };
-    return [name, { ...usual, ...fields[name] }];
+    const own = type === 'tax_rate' ? RATE_FIELDS[name] : undefined;
+    return [name, { ...usual, ...own, ...fields[name] }];
   });
   return {
     fields: Object.fromEntries(table),
@@ -342,7 +352,7 @@ function systemOf({ connector, options, ...rest }: Setting): FakeSystem {
 }
 
 const FULL: Operations = {
-  tax_rate: READS,
+  tax_rate: [...READS, 'create', 'update', ...REMOVES],
   tracking_category: [...READS, 'create', 'update', ...REMOVES],
   tracking_option: [...READS, 'create', 'update', ...REMOVES],
   account: [...READS, 'create', 'update', ...REMOVES],

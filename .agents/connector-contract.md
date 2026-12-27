@@ -202,7 +202,7 @@ export type ObjectHandlers = {
   readonly account?: ObjectHandler<Account, AccountCreate, AccountUpdate>;
   readonly contact?: ObjectHandler<Contact, ContactCreate, ContactUpdate>;
   readonly item?: ObjectHandler<Item, ItemCreate, ItemUpdate>;
-  readonly tax_rate?: ObjectHandler<TaxRate, never, never>;
+  readonly tax_rate?: ObjectHandler<TaxRate, TaxRateCreate, TaxRateUpdate>;
   readonly tracking_category?: ObjectHandler<TrackingCategory, TrackingCategoryCreate, TrackingCategoryUpdate>;
   readonly tracking_option?: ObjectHandler<TrackingOption, TrackingOptionCreate, TrackingOptionUpdate>;
   readonly invoice?: ObjectHandler<Invoice, InvoiceCreate, InvoiceUpdate>;

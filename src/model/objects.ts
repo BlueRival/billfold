@@ -33,7 +33,7 @@ import {
   VendorRefund,
   VendorRefundCreate,
 } from './refunds';
-import { TaxRate } from './tax';
+import { TaxRate, TaxRateCreate, TaxRateUpdate } from './tax';
 import {
   TrackingCategory,
   TrackingCategoryCreate,
@@ -49,7 +49,7 @@ const SCHEMAS = {
   account: { read: Account, create: AccountCreate, update: AccountUpdate },
   contact: { read: Contact, create: ContactCreate, update: ContactUpdate },
   item: { read: Item, create: ItemCreate, update: ItemUpdate },
-  tax_rate: { read: TaxRate, create: NONE, update: NONE },
+  tax_rate: { read: TaxRate, create: TaxRateCreate, update: TaxRateUpdate },
   tracking_category: {
     read: TrackingCategory,
     create: TrackingCategoryCreate,
