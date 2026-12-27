@@ -28,7 +28,14 @@ import {
   PaymentCreate,
 } from './payments';
 import { TaxRate } from './tax';
-import { TrackingCategory, TrackingOption } from './tracking';
+import {
+  TrackingCategory,
+  TrackingCategoryCreate,
+  TrackingCategoryUpdate,
+  TrackingOption,
+  TrackingOptionCreate,
+  TrackingOptionUpdate,
+} from './tracking';
 
 const NONE = z.never();
 
@@ -37,8 +44,16 @@ const SCHEMAS = {
   contact: { read: Contact, create: ContactCreate, update: ContactUpdate },
   item: { read: Item, create: ItemCreate, update: ItemUpdate },
   tax_rate: { read: TaxRate, create: NONE, update: NONE },
-  tracking_category: { read: TrackingCategory, create: NONE, update: NONE },
-  tracking_option: { read: TrackingOption, create: NONE, update: NONE },
+  tracking_category: {
+    read: TrackingCategory,
+    create: TrackingCategoryCreate,
+    update: TrackingCategoryUpdate,
+  },
+  tracking_option: {
+    read: TrackingOption,
+    create: TrackingOptionCreate,
+    update: TrackingOptionUpdate,
+  },
   invoice: { read: Invoice, create: InvoiceCreate, update: InvoiceUpdate },
   credit_note: {
     read: CreditNote,

@@ -10,6 +10,7 @@ import { toMinorUnits } from '../../model/money';
 import type { RecordType } from '../../model/objects';
 import type { CurrencyCode } from '../../model/primitives';
 import { Address, TaxMode } from '../../model/shared';
+import { TrackingKind } from '../../model/tracking';
 import type { Fields } from './record';
 
 /** A field of a type of record, and what is known of the record when it matters, such as its roles. */
@@ -208,6 +209,32 @@ const items: readonly Make[] = ItemType.options.map(type => kit => {
     purchase: sideOf('purchases', 6),
   };
 });
+
+const categories: readonly Make[] = [
+  kit => {
+    const [kind] = kit.allowed(
+      { type: 'tracking_category', field: 'kind' },
+      TrackingKind.options,
+    );
+    return { name: nameOf(kit.label()), kind };
+  },
+];
+
+/** An option at the top of the newest category, and one under it. */
+const options: readonly Make[] = [
+  kit => ({
+    categoryId: kit.find('tracking_category')?.['id'],
+    name: nameOf(kit.label()),
+  }),
+  kit => {
+    const parent = kit.made('tracking_option');
+    return {
+      categoryId: parent?.['categoryId'],
+      name: nameOf(kit.label()),
+      parentId: parent?.['id'],
+    };
+  },
+];
 
 /** Every tracking option that is known, as a line names it. */
 function trackingOf(kit: Kit): readonly object[] {
@@ -452,8 +479,8 @@ export const SAMPLES: Readonly<Record<RecordType, readonly Make[]>> = {
   contact: contacts,
   item: items,
   tax_rate: [],
-  tracking_category: [],
-  tracking_option: [],
+  tracking_category: categories,
+  tracking_option: options,
   invoice: documents('invoice'),
   bill: documents('bill'),
   credit_note: documents('credit_note'),

@@ -160,7 +160,13 @@ test('a run leaves nothing that it made in use', async () => {
     .map(({ type, state }) => `${type} ${state}`);
   expect([issues, left.length > 0]).toEqual([[], true]);
   expect(new Set(left)).toEqual(
-    new Set(['account archived', 'contact archived', 'item archived']),
+    new Set([
+      'account archived',
+      'contact archived',
+      'item archived',
+      'tracking_category archived',
+      'tracking_option archived',
+    ]),
   );
 });
 

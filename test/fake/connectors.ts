@@ -58,7 +58,13 @@ const POSTED = new Set<ObjectType>([
 ]);
 
 // A setup record is archived, or brought back, by an update of its status.
-const ARCHIVED = new Set<ObjectType>(['account', 'contact', 'item']);
+const ARCHIVED = new Set<ObjectType>([
+  'account',
+  'contact',
+  'item',
+  'tracking_category',
+  'tracking_option',
+]);
 
 const isWithin = (field: string, parent: string): boolean =>
   field === parent || field.startsWith(`${parent}.`);
@@ -337,8 +343,8 @@ function systemOf({ connector, options, ...rest }: Setting): FakeSystem {
 
 const FULL: Operations = {
   tax_rate: READS,
-  tracking_category: READS,
-  tracking_option: READS,
+  tracking_category: [...READS, 'create', 'update', ...REMOVES],
+  tracking_option: [...READS, 'create', 'update', ...REMOVES],
   account: [...READS, 'create', 'update', ...REMOVES],
   contact: [...READS, 'create', 'update', ...REMOVES],
   item: [...READS, 'create', 'update', ...REMOVES],

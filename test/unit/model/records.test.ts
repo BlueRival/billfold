@@ -9,7 +9,13 @@ import {
 import { AccountCreate, AccountUpdate } from '../../../src/model/accounts';
 import { Item, ItemCreate, ItemUpdate } from '../../../src/model/items';
 import { TaxRate } from '../../../src/model/tax';
-import { TrackingOption } from '../../../src/model/tracking';
+import {
+  TrackingCategoryCreate,
+  TrackingCategoryUpdate,
+  TrackingOption,
+  TrackingOptionCreate,
+  TrackingOptionUpdate,
+} from '../../../src/model/tracking';
 
 const newContact = {
   name: 'Maple Garden Supply',
@@ -102,6 +108,21 @@ describe('setup records that are only read', () => {
     const option = { ...meta, categoryId: 'department' };
     expect(TrackingOption.parse(option)).toEqual(option);
     expect(TrackingOption.safeParse(meta).success).toBe(false);
+  });
+
+  it('is made without a status, and a change can archive it', () => {
+    const category = { name: 'Region', kind: 'custom' };
+    const option = { categoryId: 'c-1', name: 'East' };
+    const archived = { status: 'archived' };
+    expect(TrackingCategoryCreate.parse(category)).toEqual(category);
+    expect(TrackingOptionCreate.parse(option)).toEqual(option);
+    for (const [create, update] of [
+      [TrackingCategoryCreate, TrackingCategoryUpdate],
+      [TrackingOptionCreate, TrackingOptionUpdate],
+    ] as const) {
+      expect(create.safeParse(archived).success).toBe(false);
+      expect(update.parse(archived)).toEqual(archived);
+    }
   });
 });
 
