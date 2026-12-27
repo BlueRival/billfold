@@ -1,6 +1,6 @@
 {
   "name": "@billfold/server",
-  "version": "0.0.91",
+  "version": "0.0.92",
   "description": "One TypeScript interface for many online accounting systems.",
   "keywords": [
     "accounting",
