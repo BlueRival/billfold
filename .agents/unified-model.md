@@ -289,6 +289,7 @@ export const PaymentAllocation = z.object({
   documentType: z.enum(['invoice', 'credit_note', 'bill', 'vendor_credit', 'journal_entry']),
   documentId: RemoteId,
   amount: MinorAmount,                   // for journal_entry: negative when the entry is owed to the contact
+  date: LocalDate.optional(),            // read only: the day it was used, when that is not the later day of the two
 }).readonly();
 
 const PaymentBase = {
@@ -470,7 +471,7 @@ export const ReportKind = z.enum([
 ]);
 export const ReportCapabilities = z.object({
   basis: z.array(z.enum(['accrual', 'cash'])).readonly(),
-  anyDay: z.boolean(),                                        // false: made for today only. Core sets it
+  anyDay: z.boolean(),                                        // false: made for today only
 }).readonly();
 
 export const Capabilities = z.object({

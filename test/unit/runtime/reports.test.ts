@@ -12,18 +12,23 @@ import { balancesOf } from '../../../src/reports/balances';
 import { ledgerOf, until, within } from '../../../src/reports/ledger';
 import type { LedgerLine } from '../../../src/model/journals';
 import { createReports } from '../../../src/runtime/reports';
-import type { NativeReader, ReportSources } from '../../../src/runtime/reports';
+import type {
+  NativeReader,
+  ReportSources,
+} from '../../../src/runtime/report-sources';
 import { accounts, company, day, id, lines } from '../reports/books';
 
 const ACCRUAL = { basis: ['accrual'], anyDay: true } as const;
+const TODAY = { basis: ['accrual'], anyDay: false } as const;
 const ALL = {
   trial_balance: ACCRUAL,
   profit_and_loss: { basis: ['accrual', 'cash'], anyDay: true },
   balance_sheet: ACCRUAL,
   general_ledger: ACCRUAL,
-  aged_receivables: ACCRUAL,
-  aged_payables: ACCRUAL,
+  aged_receivables: TODAY,
+  aged_payables: TODAY,
 } as const;
+const PAST = { aged_receivables: ACCRUAL, aged_payables: ACCRUAL } as const;
 
 const capabilities = (
   reports: Capabilities['reports'],
@@ -105,6 +110,7 @@ interface Setup {
     | 'invoices'
     | 'creditNotes'
     | 'payments'
+    | 'refunds'
     | 'ledger';
   readonly reports?: Capabilities['reports'];
   readonly now?: string;
@@ -203,6 +209,10 @@ function sourcesFor(setup: Setup, asked: Recorder): ReportSources {
     billPayments: {
       all: listed(asked, 'billPayments', [ok(paymentFor('bob', 100))]),
     },
+    refunds: {
+      all: listed(asked, 'refunds', setup.fail === 'refunds' ? [failed] : []),
+    },
+    vendorRefunds: { all: listed(asked, 'vendorRefunds', []) },
     ledgerLines: {
       all: query => {
         asked.ledger({ from: query.from, to: query.to });
@@ -411,6 +421,42 @@ describe('the reports of a connection', () => {
     expect(owing.ok && owing.value.totals).toEqual([0, 800, 0, 0, 0]);
     expect(asked.lists).not.toContain('creditNotes:false');
     expect(asked.lists).not.toContain('vendorCredits:false');
+  });
+
+  it('ages a past day from all records and the refunds, when the connection can', async () => {
+    const past = { asOf: '2026-12-01' };
+    const setup = { reports: PAST };
+    const { reports, asked } = reportsFor(setup);
+    const owed = await reports.agedReceivables(past);
+    const owing = await reports.agedPayables(past);
+    expect(owed.ok && owed.value.totals).toEqual([500, 0, 0, 0, 0]);
+    expect(owing.ok && owing.value.totals).toEqual([800, 0, 0, 0, 0]);
+    expect(asked.lists.filter(one => one.includes('efunds'))).toEqual([
+      'refunds:false',
+      'vendorRefunds:false',
+    ]);
+    const before = await reports.agedPayables({ asOf: '2026-11-30' });
+    expect(before.ok && before.value.contacts).toEqual([]);
+    const without = reportsFor({ ...setup, absent: ['refund'] });
+    expect(codeOf(await without.reports.agedReceivables(past))).toBe('ok');
+    expect(without.asked.lists).not.toContain('refunds:false');
+  });
+
+  it('gives back the failure of a list for a past day, and refuses a day to come', async () => {
+    const codes = await Promise.all(
+      (['invoices', 'refunds'] as const).map(async fail =>
+        codeOf(
+          await reportsFor({ fail, reports: PAST }).reports.agedReceivables({
+            asOf: '2026-12-01',
+          }),
+        ),
+      ),
+    );
+    expect(codes).toEqual(['unavailable', 'unavailable']);
+    const { reports } = reportsFor({ reports: PAST });
+    expect(codeOf(await reports.agedReceivables({ asOf: '2027-01-01' }))).toBe(
+      'unsupported',
+    );
   });
 
   it('ages only as of today in the time zone of the company', async () => {

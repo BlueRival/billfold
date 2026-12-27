@@ -9,7 +9,8 @@ import { createNativeReader } from './native-reports';
 import { createLedger, createRecords } from './records';
 import type { LedgerLines, ReadHome, Records } from './records';
 import { createReports } from './reports';
-import type { ReportSources, Reports } from './reports';
+import type { ReportSources } from './report-sources';
+import type { Reports } from './reports';
 import { validateAnswer } from './validate';
 import { createWebhooks } from './webhook-setup';
 import type { Webhooks } from './webhook-setup';
@@ -94,6 +95,8 @@ type Read = Pick<
   | 'bills'
   | 'vendorCredits'
   | 'billPayments'
+  | 'refunds'
+  | 'vendorRefunds'
   | 'ledgerLines'
 >;
 
@@ -108,6 +111,8 @@ function readingOf(caller: Caller, records: Reader): Read {
     bills: records('bill'),
     vendorCredits: records('vendor_credit'),
     billPayments: records('bill_payment'),
+    refunds: records('refund'),
+    vendorRefunds: records('vendor_refund'),
     ledgerLines: createLedger(caller),
   };
 }
@@ -128,8 +133,6 @@ export function createConnection(caller: Caller): Connection {
     taxRates: records('tax_rate'),
     trackingCategories: records('tracking_category'),
     trackingOptions: records('tracking_option'),
-    refunds: records('refund'),
-    vendorRefunds: records('vendor_refund'),
     journalEntries: records('journal_entry'),
     company: { get: async (options = {}) => await getCompany(caller, options) },
     reports: createReports(sources, { capabilities, clock: services.clock }),

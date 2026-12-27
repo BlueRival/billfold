@@ -75,6 +75,12 @@ const RATE_FIELDS: Readonly<Record<string, Partial<FieldCapability>>> = {
   reportedLikeId: { read: false, update: 'unsupported' },
 };
 
+/** The fields that a type of record is only read with. */
+const isReadOnly = (type: ObjectType, name: string): boolean =>
+  READ_ONLY.has(name) ||
+  (name === 'allocations.date' &&
+    (type === 'payment' || type === 'bill_payment'));
+
 const isWithin = (field: string, parent: string): boolean =>
   field === parent || field.startsWith(`${parent}.`);
 
@@ -86,7 +92,7 @@ function entryOf(
 ): Entry {
   const table = listFields(type).map((name): [string, FieldCapability] => {
     const read = !without.some(parent => isWithin(name, parent));
-    const isWritten = read && !READ_ONLY.has(name);
+    const isWritten = read && !isReadOnly(type, name);
     const isArchive = name === 'status' && ARCHIVED.has(type);
     const can = (
       operation: Operation,
@@ -454,8 +460,8 @@ function everything(
         profit_and_loss: ACCRUAL,
         balance_sheet: ACCRUAL,
         general_ledger: ACCRUAL,
-        aged_receivables: ACCRUAL,
-        aged_payables: ACCRUAL,
+        aged_receivables: { ...ACCRUAL, anyDay: true },
+        aged_payables: { ...ACCRUAL, anyDay: true },
       },
     },
   } as const;

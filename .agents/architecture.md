@@ -299,14 +299,20 @@ Computation rules:
 - Balance sheet: asset, liability and equity accounts as of `asOf`, plus retained earnings (net income of all fiscal
   years before the one containing `asOf`) and current year earnings, using the company's fiscal year start.
 - General ledger: per account, opening balance before `from`, lines in range, closing balance.
-- Aging: from what is open for each contact, as of today only. Receivables age open invoices from their due date, less
+- Aging: from what is open for each contact on the day. Receivables age open invoices from their due date, less
   the balance of open credit notes from their issue date and the unallocated part of posted payments from their date.
   Payables do the same with bills, vendor credits and bill payments. A system without credit notes or vendor credits says so in
   `absent`, and the report is made without them. A contact with nothing in any bucket is left out;
   one with only credit shows negative amounts. Draft and void documents count for nothing. Today is the date in the company's time zone, or in UTC when the company has none or one the runtime does not
-  know. Another day gives `unsupported`, because a document gives only its current balance. An aged report with a
-  handler is made for any day. `capabilities().reports[kind].anyDay` says which: core sets it, false for an aged report
-  without a handler and true for every other report.
+  know. An aged report with a handler is made for any day. `capabilities().reports[kind].anyDay` says which reports are:
+  true for every report but an aged report without a handler, where the adapter says it, and false when it does not.
+- Aging of a past day: a record gives only its balance of today. So core takes the whole amount of each document, credit
+  and payment that was there on the day, less the uses of it up to that day. The uses are the allocations of credits and
+  payments, and the refunds. A use counts from its own day, and never before both of its records are there; without a day
+  of its own it counts from the later of the two. When the uses of a record do not add up to its balance of today,
+  something is missing whose day core cannot know, and the report is `response_invalid`. A void record counts for
+  nothing on any day. Balances are valued at the rate of their record, as they are for today. A day to come gives
+  `unsupported`, and so does a past day where `anyDay` is false.
 - A report that needs all history (trial balance, balance sheet, the opening balances of the general ledger) reads the
   ledger from 1900-01-01. QuickBooks Online accepts that date (sandbox, 2026-12-19). If a vendor refuses or slows down
   on dates that old, `Capabilities` gets a generic earliest ledger date, decided in this spec first.

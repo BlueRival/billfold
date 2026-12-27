@@ -60,15 +60,18 @@ export function isNative(adapter: Adapter, kind: ReportKind): boolean {
   return native.success && adapter.reports?.[native.data] !== undefined;
 }
 
-/** The reports that core computes for today only. */
+/** The reports that core computes for today only, unless the adapter says that its records hold more. */
 const TODAY_ONLY: readonly ReportKind[] = ['aged_receivables', 'aged_payables'];
 
-/** The reports, each made for any day unless core computes it for today only. */
+/** The reports, each with whether it is made for any day. */
 const withDays = (adapter: Adapter): Capabilities['reports'] =>
   Object.fromEntries(
     ReportKind.options.flatMap(kind => {
       const entry = adapter.capabilities.reports[kind];
-      const anyDay = !TODAY_ONLY.includes(kind) || isNative(adapter, kind);
+      const anyDay =
+        !TODAY_ONLY.includes(kind) ||
+        isNative(adapter, kind) ||
+        entry?.anyDay === true;
       return entry === undefined ? [] : [[kind, { ...entry, anyDay }]];
     }),
   );

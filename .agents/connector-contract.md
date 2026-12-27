@@ -74,6 +74,11 @@ export const ConnectorManifest = z.object({
 Operations are derived from which handler methods exist (section 5), so the two can never disagree. A report that the
 connector has no handler for, and for which core has the data, is computed by core.
 
+`anyDay` of a report is optional for an adapter, and says something only for an aged report without a handler: `true` when
+the records that the adapter reads name everything that changes the balance of a document, a credit or a payment, with its
+day. Core then makes the report for past days (`architecture.md` section 6). Each use of a credit is named once: in the
+allocations of the credit, or in those of the payment that used it, never in both.
+
 ## 3. Versions of a vendor's API
 
 Vendors keep several versions of an API live at once, and move companies or endpoints between them on their own
@@ -373,9 +378,10 @@ contract suite runs it, so a faulty connector does not ship, and hosts do not pa
 - an object has handlers but no entry in an adapter's `capabilities.objects`, or the reverse;
 - the `fields` of an object miss a field of the unified type, or name one it does not have;
 - a report is declared with neither a handler nor the data core needs to compute it (ledger handler and account list for
-  statements; for aging, the invoice, credit note and payment lists or the bill, vendor credit and bill payment lists, and the contact list). A statement with a handler needs only the account list, and an aged report with a handler only the contact list;
+  statements; for aging, the invoice, credit note and payment lists or the bill, vendor credit and bill payment lists, and the contact list). A statement with a handler needs only the account list, and an aged report with a handler only the contact list.
+  An aged report with `anyDay` needs the list of refunds or of vendor refunds too;
 - a type is in both `capabilities.absent` and `capabilities.objects`. An aged report needs no list of credit notes or vendor
-  credits when `absent` names them; without a list and without that, core cannot tell that something is missing;
+  credits, refunds or vendor refunds when `absent` names them; without a list and without that, core cannot tell that something is missing;
 - a report lists a basis other than `accrual` and has no handler, since core computes accrual only;
 - an adapter has a report handler for a report its capabilities do not list;
 - `optimisticConcurrency` is true for an object with no `update`.

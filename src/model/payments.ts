@@ -19,35 +19,41 @@ const PaidDocument = z.enum([
   'journal_entry',
 ]);
 
+const AllocationFields = {
+  documentType: PaidDocument,
+  documentId: RemoteId,
+  /** For a journal entry: negative when the entry is owed to the contact. */
+  amount: MinorAmount,
+};
+
 /** A part of a payment that is used for one document. */
 export const PaymentAllocation = z
   .strictObject({
-    documentType: PaidDocument,
-    documentId: RemoteId,
-    /** For a journal entry: negative when the entry is owed to the contact. */
-    amount: MinorAmount,
+    ...AllocationFields,
+    /** The day it was used. Absent when that is the day of the payment, or of the document if later. */
+    date: LocalDate.exactOptional(),
   })
   .readonly();
 export type PaymentAllocation = z.infer<typeof PaymentAllocation>;
+const NewAllocation = z.strictObject(AllocationFields).readonly();
+type NewAllocation = z.infer<typeof NewAllocation>;
 
 // The allocations of a payment that can be used only for documents of these kinds.
-function allocationsTo(
+function allocationsTo<T extends NewAllocation>(
+  allocation: z.ZodType<T>,
   kinds: readonly z.infer<typeof PaidDocument>[],
-): z.ZodType<readonly PaymentAllocation[]> {
+): z.ZodType<readonly T[]> {
   return z
     .array(
-      PaymentAllocation.refine(
-        ({ documentType }) => kinds.includes(documentType),
-        {
-          path: ['documentType'],
-          error: `The document must be one of: ${kinds.join(', ')}.`,
-        },
-      ),
+      allocation.refine(({ documentType }) => kinds.includes(documentType), {
+        path: ['documentType'],
+        error: `The document must be one of: ${kinds.join(', ')}.`,
+      }),
     )
     .readonly();
 }
-const FromCustomer = allocationsTo(['invoice', 'credit_note', 'journal_entry']);
-const ToVendor = allocationsTo(['bill', 'vendor_credit', 'journal_entry']);
+const FROM_CUSTOMER = ['invoice', 'credit_note', 'journal_entry'] as const;
+const TO_VENDOR = ['bill', 'vendor_credit', 'journal_entry'] as const;
 
 const PaymentFields = {
   contactId: RemoteId,
@@ -70,7 +76,7 @@ const ReadFields = {
 
 type Allocated = {
   readonly amount: MinorAmount;
-  readonly allocations: readonly PaymentAllocation[];
+  readonly allocations: readonly NewAllocation[];
 };
 
 const CREDITS: readonly z.infer<typeof PaidDocument>[] = [
@@ -95,22 +101,34 @@ const NOT_COVERED = {
 
 /** Money from a customer. */
 export const Payment = z
-  .strictObject({ ...ReadFields, allocations: FromCustomer })
+  .strictObject({
+    ...ReadFields,
+    allocations: allocationsTo(PaymentAllocation, FROM_CUSTOMER),
+  })
   .readonly();
 export type Payment = z.infer<typeof Payment>;
 export const PaymentCreate = z
-  .strictObject({ ...PaymentFields, allocations: FromCustomer })
+  .strictObject({
+    ...PaymentFields,
+    allocations: allocationsTo(NewAllocation, FROM_CUSTOMER),
+  })
   .readonly()
   .refine(isCovered, NOT_COVERED);
 export type PaymentCreate = z.infer<typeof PaymentCreate>;
 
 /** Money to a vendor. */
 export const BillPayment = z
-  .strictObject({ ...ReadFields, allocations: ToVendor })
+  .strictObject({
+    ...ReadFields,
+    allocations: allocationsTo(PaymentAllocation, TO_VENDOR),
+  })
   .readonly();
 export type BillPayment = z.infer<typeof BillPayment>;
 export const BillPaymentCreate = z
-  .strictObject({ ...PaymentFields, allocations: ToVendor })
+  .strictObject({
+    ...PaymentFields,
+    allocations: allocationsTo(NewAllocation, TO_VENDOR),
+  })
   .readonly()
   .refine(isCovered, NOT_COVERED);
 export type BillPaymentCreate = z.infer<typeof BillPaymentCreate>;
