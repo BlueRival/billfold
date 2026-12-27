@@ -1,3 +1,7 @@
+## 0.0.62 - 2026-12-27
+
+- Added: a guide to `@billfold/server/testkit`, for people who write a connector.
+
 ## 0.0.61 - 2026-12-27
 
 - Internal: the website shows the FreshBooks connector.
