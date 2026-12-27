@@ -1,3 +1,7 @@
+## 0.0.65 - 2026-12-27
+
+- The README says which connectors are on npm.
+
 ## 0.0.64 - 2026-12-27
 
 - Fixed: a connector fixture can have an answer of status 204.

@@ -504,8 +504,11 @@ Default limits below are starting values in each adapter. The `limits` argument 
 - Sync: filter on `audit.modifiedDateTime` if the query service allows it (unsettled); otherwise `best_effort`.
 - Reports: computed only.
 - Limits: concurrency 4 per company (plan tier dependent), monthly transaction quota declared.
-- Prerequisite: Intacct developer access and a sandbox company, which have cost and lead time. Milestone M7 is blocked
-  until the owner arranges them.
+- Prerequisite of the live tests and the first release: a Sender ID and a sandbox company, which have cost and lead time.
+  The developer console links an organization to Sage Intacct only with a Sender ID, and only customers and partners of
+  Sage Intacct get one (checked 2026-12-27). Until then the connector is built on mocked answers.
+- The decisions made while it was built, and the list of what only a real company can settle, are in `.agents/decisions.md`
+  of its repository.
 - Unsettled: refresh token rotation and lifetime; whether `modifiedDateTime` is filterable; deleted records; the ledger
   line source (journal entry lines or a GL detail export); classification mapping.
 
