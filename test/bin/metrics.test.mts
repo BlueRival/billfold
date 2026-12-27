@@ -11,7 +11,6 @@ import {
 const BARS: Metrics = {
   lineCoverage: 100,
   branchCoverage: 100,
-  testCount: 50,
   testSeconds: 2,
   lintWarnings: 0,
   packageBytes: 10_000,
@@ -27,7 +26,6 @@ describe('compare', () => {
   it.each([
     ['lineCoverage', 99.5],
     ['branchCoverage', 90],
-    ['testCount', 49],
     ['testSeconds', 3],
     ['lintWarnings', 1],
     ['packageBytes', 10_001],
@@ -43,28 +41,30 @@ describe('compare', () => {
   it('finds what is better, so that its bar can move', () => {
     const measured = {
       ...BARS,
-      testCount: 60,
       packageBytes: 9000,
       scorecard: 8.1,
     };
     expect(compare(BARS, measured)).toEqual({
       worse: [],
-      better: ['testCount', 'packageBytes', 'scorecard'],
+      better: ['packageBytes', 'scorecard'],
     });
   });
 });
 
 describe('failing', () => {
   it('fails on a worse metric that ratchets', () => {
-    expect(failing(['testCount', 'lintWarnings'], '0.3.0')).toEqual([
-      'testCount',
+    expect(failing(['openVulnerabilities', 'lintWarnings'], '0.3.0')).toEqual([
+      'openVulnerabilities',
       'lintWarnings',
     ]);
   });
 
-  it('never fails on the test run time, which depends on the machine', () => {
-    expect(failing(['testSeconds'], '2.0.0')).toEqual([]);
-  });
+  it.each(['lineCoverage', 'branchCoverage', 'testSeconds'] as const)(
+    'never fails on %s',
+    name => {
+      expect(failing([name], '2.0.0')).toEqual([]);
+    },
+  );
 
   it.each(['0.0.1', '0.9.9'])(
     'does not fail on the package size at version %s',

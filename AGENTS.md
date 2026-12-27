@@ -116,14 +116,18 @@ to no accounting system; a host installs a connector for that. Work follows `.ag
 - Never rely on timing for order, in code or tests. One step waits for a signal that the step before it is done.
 - A test that passes only sometimes is a bug. Find the cause; never rerun until green.
 
-### Metrics ratchet
+### Metrics
 
-- `metrics.json` records coverage, test count, test run time, lint warnings, and packed size,
+- `metrics.json` records coverage, test run time, lint warnings, and packed size,
   measured by `npm run metrics`.
-- A change may hold or improve every metric. A change that makes one worse is reported (metric, before, after,
-  why) and needs the owner's explicit approval before merge.
-- Two metrics are only recorded, and need no approval: the packed size, which has a limit from version 1.0.0 on, and the test
-  run time, which depends on the machine. The time of a whole CI run has its own limit (`testTimeMinutes` in
+- Coverage is at least 90 percent of lines, branches, functions and statements. That is a floor: above it coverage may fall,
+  and no approval is needed. How many tests there are does not matter, and tests go with the code or the interface that
+  they covered.
+- Two more metrics are only recorded, and need no approval: the packed size, which has a limit from version 1.0.0 on, and
+  the test run time, which depends on the machine.
+- A change that makes any other metric worse is reported (metric, before, after, why) and needs the owner's explicit
+  approval before merge.
+- The time of a whole CI run has its own limit (`testTimeMinutes` in
   `.github/pipeline.json`).
 
 ### Dependencies

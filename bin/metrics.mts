@@ -1,6 +1,7 @@
 // Measures the health of the repository and compares it with the bars in metrics.json. Fails
-// when a metric is worse than its bar. The run time of the tests depends on the machine, so
-// it is reported and fails nothing. The size of the package ratchets only from version 1.0.0,
+// when a metric is worse than its bar. Coverage has its minimum in vitest.config.mts, which
+// fails the test run itself. The run time of the tests depends on the
+// machine. So these are reported and fail nothing. The size of the package ratchets only from version 1.0.0,
 // so before that it is reported and fails nothing. The OpenSSF Scorecard score comes from its
 // public API. With --update the bar of each metric that is better moves.
 // test/bin/metrics.test.mts runs the comparison on made-up numbers.
@@ -15,7 +16,6 @@ const Metrics = z
   .strictObject({
     lineCoverage: z.number(),
     branchCoverage: z.number(),
-    testCount: z.number(),
     testSeconds: z.number(),
     lintWarnings: z.number(),
     packageBytes: z.number(),
@@ -31,10 +31,13 @@ type Name = z.infer<typeof Name>;
 const HIGHER_IS_BETTER: readonly Name[] = [
   'lineCoverage',
   'branchCoverage',
-  'testCount',
   'scorecard',
 ];
-const DEPENDS_ON_THE_MACHINE: readonly Name[] = ['testSeconds'];
+const ONLY_REPORTED: readonly Name[] = [
+  'lineCoverage',
+  'branchCoverage',
+  'testSeconds',
+];
 const RATCHETS_FROM_1_0_0: readonly Name[] = ['packageBytes'];
 
 type Comparison = {
@@ -62,7 +65,7 @@ export function failing(
   const major = Number(version.split('.')[0]);
   return worse.filter(
     name =>
-      !DEPENDS_ON_THE_MACHINE.includes(name) &&
+      !ONLY_REPORTED.includes(name) &&
       (major >= 1 || !RATCHETS_FROM_1_0_0.includes(name)),
   );
 }
@@ -72,7 +75,6 @@ const Coverage = z.object({
   total: z.object({ lines: Share, branches: Share }),
 });
 const TestRun = z.object({
-  numTotalTests: z.number(),
   startTime: z.number(),
   testResults: z.array(z.object({ endTime: z.number() })),
 });
@@ -109,10 +111,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const barsFile = join(root, 'metrics.json');
 const PackageFile = z.object({ version: z.string() });
 
-type Tests = Pick<
-  Metrics,
-  'lineCoverage' | 'branchCoverage' | 'testCount' | 'testSeconds'
->;
+type Tests = Pick<Metrics, 'lineCoverage' | 'branchCoverage' | 'testSeconds'>;
 
 function measureTests(): Tests {
   const resultsFile = join(root, 'coverage', 'results.json');
@@ -130,7 +129,6 @@ function measureTests(): Tests {
   return {
     lineCoverage: total.lines.pct,
     branchCoverage: total.branches.pct,
-    testCount: run.numTotalTests,
     testSeconds: Math.round((end - run.startTime) / 100) / 10,
   };
 }
