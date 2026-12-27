@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.79 - 2026-12-27
+
+- The client suite of the testkit no longer reports a list by time when only the answer to a create leaves the time out.
+
 ## 0.0.78 - 2026-12-27
 
 - Tracking categories and tracking options can be created, changed and archived, where the connector supports it.
