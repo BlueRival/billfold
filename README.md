@@ -26,8 +26,9 @@ and writes accounts, contacts, invoices, bills, payments, journals and financial
 - **The plumbing once:** retries, rate limits, token refresh and paging live in Billfold, the same for every system.
 
 The connectors for QuickBooks Online, Xero and FreshBooks are on npm as `@billfold/quickbooks`, `@billfold/xero` and
-`@billfold/freshbooks`, in test releases. The connector for Sage Intacct is written and not released, because it has not
-been tried on a real company yet. More are planned. Billfold is not affiliated with or endorsed by any of these vendors.
+`@billfold/freshbooks`, in test releases. The connectors for Sage Intacct and Sage Accounting are written and not
+released, because they have not been tried on a real company yet. More are planned. Billfold is not affiliated with or
+endorsed by any of these vendors.
 
 <br clear="right">
 
