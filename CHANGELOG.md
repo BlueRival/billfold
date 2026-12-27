@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.71 - 2026-12-27
+
+- Internal: notes on four candidate systems.
+
 ## 0.0.70 - 2026-12-27
 
 - The README says that a connector for Zoho Books is written, and is not released yet.

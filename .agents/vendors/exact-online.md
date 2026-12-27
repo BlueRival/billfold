@@ -2,6 +2,37 @@
 
 Legend. [R] = read on an official resource page (start.exactonline.nl/docs). [KB-x] = Exact support knowledge base text seen only as an excerpt in a web search result; the KB page itself did not render for automated fetch (shows "Loading" and "CSS Error"), so not confirmed on the page. Resource page base for [R]: https://start.exactonline.nl/docs/HlpRestAPIResourcesDetails.aspx?name=<Name>
 
+## Read in the knowledge base on 2026-12-27
+
+These articles render only in a browser. They replace what the notes below mark as `[KB-x]` or as not stated.
+
+- Auth, `https://support.exactonline.com/community/s/knowledge-base#All-All-DNO-Content-oauth-eol-oauth-devstep2` (and `devstep3`, `devstep4`): `GET /api/oauth2/auth` with
+  `client_id`, `redirect_uri`, `response_type=code` and `force_login`; the example host is `https://start.exactonline.nl`. The
+  redirect address must be public and `https`. A code lasts three minutes and works once, and is decoded first (`%21` is
+  `!`). `POST /api/oauth2/token`, form encoded, with the client id and secret in the body, gives `access_token`,
+  `token_type`, `expires_in` (600; shown both as text and as a number) and `refresh_token`. A refresh gives a new refresh
+  token, and the old one stops working. Refresh tokens last 30 days.
+- A refresh within 570 seconds of the last is refused with "access_token not expired": status 401 in the articles on tokens
+  and the table of codes, 400 in the list of examples.
+- Limits, `https://support.exactonline.com/community/s/knowledge-base#All-All-DNO-Simulation-gen-apilimits`: 60 calls a minute and 5,000 a day, per app and company; 429 when
+  over. Headers `X-RateLimit-Minutely-Limit`, `X-RateLimit-Minutely-Remaining`, `X-RateLimit-Limit`,
+  `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (UTC, epoch milliseconds, for the day). Calls without a company in the
+  address do not count for the day. More than 10 errors (400, 401, 403, 404) per key, user, company, endpoint and hour
+  block the key for an hour.
+- Restrictions, `https://support.exactonline.com/community/s/knowledge-base#All-All-DNO-Content-rest-restrictions`: "Parallel API calls are not allowed." A page of 60 records names
+  the next one in `__next`, with a `$skiptoken`. An address has at most 6000 characters. A body has at most 38 MB in the
+  Netherlands and Belgium, and 9.5 MB elsewhere.
+- OData version 3, no batches: `https://support.exactonline.com/community/s/knowledge-base#All-All-DNO-Content-restintro`.
+- Status codes, `https://support.exactonline.com/community/s/knowledge-base#All-All-DNO-Content-respcodeserrorhandling`: 200, 201 (POST), 204 (PUT, DELETE), 400, 401, 403, 404, 408,
+  429, 500 ("Most of the time these are validation errors"), 503. A GET without the right to read gives 200 and an empty
+  list. The shape of the error body is not stated.
+- Webhooks, `https://support.exactonline.com/community/s/knowledge-base#All-All-DNO-Content-webhooksc`: HMAC SHA256 over the JSON of the `Content` node, brackets included, with the
+  app's webhook secret. 10 retries over 34 hours.
+- The API is not available from 4:00 to 4:30 in the morning, local time (same article).
+- Matching a payment with an invoice: none of the 437 resources of the index does it. `Cashflow/Receivables` and
+  `Cashflow/Payments` say whether an item is matched (status 50), and `YourRef` names the invoice when a line is matched with
+  exactly one.
+
 ## Still not stated in official sources
 
 - NOT STATED IN DOCS (pages checked: HlpRestAPIResources.aspx, 40+ resource pages): base URL per country (nl, be, de, co.uk, com), markets.

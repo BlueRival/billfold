@@ -613,7 +613,22 @@ far, to be confirmed in that research:
   account sub-category values; payment application to credit memos and partial application; the HTTP status of a
   stale `If-Match`; the error body shape; whether bank transactions are reachable through the standard API.
 
+- What the standard API cannot do (read in its source, https://github.com/microsoft/BCApps, 2026-12-27): payments and
+  journal lines are lines of an unposted journal, and no endpoint shows them once they are posted; `post` posts every
+  line of the journal, so each write needs a journal of its own; purchase invoices and credit memos have no remaining
+  amount; tax groups have no percentage.
+- What fills the gap: two read-only APIs in the same source that the manual does not describe,
+  `microsoft/reportsFinance/beta` (customer, vendor and general ledger entries) and `microsoft/analytics/v1.0` (customer
+  and vendor ledger entries with what each payment settled and what is open). A trial tenant must show that both are there
+  and what the date filter of the second does. Without them the `balance` of a bill cannot be filled, so nothing is built
+  before that (#277).
+
 ### 7.2 MYOB Business (`myob`)
+
+- Not started: its terms need the owner's decision (#278). The terms of the developer program
+  (https://developer.myob.com/program/terms-conditions/business-api-tandcs/, read 2026-12-27) forbid using the platform
+  "for the purpose of attempting to move customers off MYOB", an "API-brokering layer" for applications outside the
+  member's own, and sublicensing. Whether a library that each host runs with its own key falls under these is not stated.
 
 - Notes: `vendors/myob.md`.
 - First adapter: `v2`, chosen by the `x-myobapi-version` header. Cloud host `https://api.myob.com/accountright`; the
@@ -648,6 +663,9 @@ far, to be confirmed in that research:
 
 ### 7.3 FreeAgent (`freeagent`)
 
+- Not started: its terms need the owner's decision (#279). Clause 3.8.6 of https://dev.freeagent.com/docs/api_terms (read
+  2026-12-27) forbids "functionality allowing the migration of data from FreeAgent to a competing service". Whether it
+  covers a library is not stated.
 - Notes: `vendors/freeagent.md`.
 - First adapter: `v2`, the path version, with the `X-Api-Version` date header pinned to the date the adapter was
   written. A new header date that breaks the mapping is a new adapter.
@@ -683,9 +701,14 @@ far, to be confirmed in that research:
 
 ### 7.4 Exact Online (`exact-online`)
 
-- Notes: `vendors/exact-online.md`. The resource pages at `start.exactonline.nl/docs` were read directly. Exact's
-  support knowledge base, which holds auth, limits and app registration, renders only with a browser; facts from it
-  are marked `[KB-x]` in the notes and are unconfirmed.
+- Notes: `vendors/exact-online.md`. The resource pages at `start.exactonline.nl/docs` were read directly, and the articles
+  of the support knowledge base on auth, limits, errors, paging and webhooks in a browser on 2026-12-27.
+- Not started: no documented call matches a payment with an invoice (#280). A payment is a line of a bank or cash entry,
+  and the REST API only shows the open items and whether one is fully paid. A test administration has to show how a
+  payment names what it settles, and how one is matched, before the connector can read or write allocations.
+- Auth: OAuth 2.0 authorization code, at `/api/oauth2/auth` and `/api/oauth2/token` of the country's host. An access token
+  lasts 600 seconds and cannot be refreshed before 570. A refresh token lasts 30 days, works once, and each refresh gives a
+  new one. The redirect address must be a public `https` address.
 - First adapter: `v1`, the `/api/v1/` path.
 - Tenancy: every object path names a division (`/api/v1/{division}/...`). One sign-in can reach several divisions;
   the current one comes from `/api/v1/current/Me`. The connector treats the division as a tenant attribute, one company
@@ -700,15 +723,15 @@ far, to be confirmed in that research:
   move resets timestamps and needs a full resync.
 - Reports: native profit and loss overview, balance by classification, aged receivables and payables lists. Trial
   balance from `FinancialReportingBalance`. General ledger from transaction lines.
-- Limits: page size 60 on ordinary endpoints, 1000 on Bulk and Sync. Minutely and daily limits per company with
-  `X-RateLimit-*` headers and HTTP 429 are in the knowledge base only; the numbers are not confirmed.
-- Sandbox access, for the owner: needs app registration in the Exact App Center. Exact's pages read state no test
-  company, cost or lead time. The candidate list noted earlier that registration needs a paid developer
-  subscription; that page was not re-read for this note.
-- Unsettled: OAuth authorize and token URLs and the host per country; token lifetimes (the knowledge base excerpt
-  says 600 seconds access, 30 days refresh, with rotation); rate limit numbers; the error body; the date format; how
-  a payment is applied to an invoice; webhook topics and payload; attachment size limit; sandbox cost and lead time.
-  These need the knowledge base read in a browser, or a sandbox call.
+- Limits: 60 calls a minute and 5,000 a day, per app and company, and no calls at the same time: `concurrent` is 1. More
+  than 10 answers of 400, 401, 403 or 404 in an hour from one endpoint block the app for that company for an hour. Page
+  size 60 on ordinary endpoints, 1000 on Bulk and Sync. Some endpoints refuse a read without a filter.
+- Sandbox access, for the owner: a developer subscription of 15 euro a month includes test administrations
+  (https://www.exact.com/nl/app-store/developer, read 2026-12-27).
+- Terms: the App Center terms of October 2018 have no clause found against competing products or moving data. Whether they
+  are the current ones is not confirmed.
+- Unsettled: how a payment is matched with an invoice; the shape of the error body; the date format; the host of each
+  country; the attachment size limit. A sandbox call settles these.
 
 ### 7.5 Sage Accounting (`sage-accounting`)
 
