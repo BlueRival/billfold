@@ -24,6 +24,10 @@ export const Fields = z.record(z.string(), z.json()).readonly();
 export const isInUse = (answer: Result<Fields>): boolean =>
   !answer.ok && answer.error.reason === 'record_in_use';
 
+/** Whether a record cannot be archived yet: it is in use, or it was never used. */
+export const isKept = (answer: Result<Fields>): boolean =>
+  isInUse(answer) || (!answer.ok && answer.error.reason === 'record_unused');
+
 /** A record without the fields that are undefined, at any depth. */
 export const toFields = (record: object): Fields =>
   Fields.parse(JSON.parse(JSON.stringify(record)));

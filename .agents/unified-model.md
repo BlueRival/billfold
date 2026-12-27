@@ -520,6 +520,7 @@ export const ErrorCode = z.enum([
 // Why a write was rejected, in accounting terms.
 export const RejectionReason = z.enum([
   'period_closed', 'duplicate_number', 'duplicate_name', 'account_not_allowed', 'record_inactive', 'record_in_use',
+  'record_unused',                            // the change is only for a record that has been used
   'record_locked', 'already_paid', 'over_allocated', 'tax_not_allowed', 'other',
 ]);
 
