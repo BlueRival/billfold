@@ -1,3 +1,7 @@
+## 0.0.87 - 2026-12-27
+
+- The README shows which connectors read and write refunds and tax rates.
+
 ## 0.0.86 - 2026-12-27
 
 - Added: create and change tax rates, where the accounting system allows it.
