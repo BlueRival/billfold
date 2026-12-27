@@ -486,6 +486,8 @@ A system may lock a record once it has been used, such as a credit allocated to 
 updated has allocations, the suite takes `rejected` with reason `record_in_use` as a right answer, as well as success.
 Each type that lists `update` still needs one update that works: when every update of a type is refused as in use, the
 suite reports it.
+At its end the suite archives what it made. It takes `rejected` with reason `record_in_use` or `record_unused` as a right
+answer there, since some systems keep a record in use out of the archive, and others archive only what has been used.
 The record the suite makes to void or to delete carries no allocations when the system takes a sample without them, so
 a void or a delete is never refused because the record is in use. A record that must have allocations, such as a
 payment in some systems, keeps them.

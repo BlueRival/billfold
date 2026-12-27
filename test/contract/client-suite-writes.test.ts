@@ -386,6 +386,19 @@ test('voids a credit that nothing uses, so a system that locks used credits pass
   expect(faults).toEqual([]);
 });
 
+test('takes a refusal to archive what was never used', async () => {
+  const unused = err(createError('rejected', { reason: 'record_unused' }));
+  const faults = await faultsOf(fullBooks, ({ trackingOptions }) => ({
+    trackingOptions: records(trackingOptions, {
+      update: async (id, changes, options) =>
+        changes.status === 'archived'
+          ? await Promise.resolve(unused)
+          : await trackingOptions.update(id, changes, options),
+    }),
+  }));
+  expect(faults).toEqual([]);
+});
+
 test('it finds a key that makes a second record, and one that does not work', async () => {
   const forgetful: Break = ({ contacts, items }) => ({
     contacts: records(contacts, {

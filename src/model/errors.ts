@@ -45,6 +45,8 @@ export const RejectionReason = z.enum([
   'account_not_allowed',
   'record_inactive',
   'record_in_use',
+  /** The change is only for a record that has been used, such as archiving in some systems. */
+  'record_unused',
   'record_locked',
   'already_paid',
   'over_allocated',

@@ -1,7 +1,7 @@
 // Takes what a run made out of use at its end, so that many runs do not fill the company.
 
 import type { RecordType } from '../../model/objects';
-import { isInUse } from './record';
+import { isKept } from './record';
 import type { Fields } from './record';
 import { can, idOf, subjectOf, versionOf } from './session';
 import type { Session, Subject } from './session';
@@ -34,7 +34,8 @@ async function archive(subject: Subject, record: Fields): Promise<void> {
   const options = versionOf(subject, current);
   const answer = await part.update(idOf(current), ARCHIVED, options);
   // A system may keep a record in use, such as a contact with an open balance, out of the archive.
-  if (isInUse(answer)) {
+  // Another archives only what has been used.
+  if (isKept(answer)) {
     return;
   }
   const archived = findings.expectOk(`${type}.archive`, answer);
