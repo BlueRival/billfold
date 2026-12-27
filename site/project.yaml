@@ -11,7 +11,7 @@ repository: https://github.com/BlueRival/billfold
 license: MIT
 requirements:
   Node.js: 22.18 or newer
-pages: [quickbooks, xero, freshbooks]
+pages: [quickbooks, xero, freshbooks, testkit]
 needs_package: true
 packages:
   - package: '@billfold/quickbooks'
