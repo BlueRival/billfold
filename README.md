@@ -12,8 +12,8 @@
 
 [Documentation and examples](https://bluerival.com/oss/billfold) | [Change log](https://github.com/BlueRival/billfold/blob/main/CHANGELOG.md)
 
-**Status: test release.** This version does not connect to any accounting system yet, and anything in it may change
-before 1.0.0. Do not build on it yet.
+**Status: test release.** It connects to QuickBooks Online, Xero and FreshBooks. Anything in it may change before 1.0.0. Do
+not build on it yet.
 
 An application links its customers' accounting companies, each through the system that customer uses, then reads
 and writes accounts, contacts, invoices, bills, payments, journals and financial reports through one set of types.
@@ -25,22 +25,91 @@ and writes accounts, contacts, invoices, bills, payments, journals and financial
 - **Keeps nothing:** no storage. Your application holds each sign-in, and Billfold tells it when to save a new one.
 - **The plumbing once:** retries, rate limits, token refresh and paging live in Billfold, the same for every system.
 
-The connectors for QuickBooks Online, Xero and FreshBooks are on npm as `@billfold/quickbooks`, `@billfold/xero` and
-`@billfold/freshbooks`, in test releases. The connectors for Sage Intacct, Sage Accounting and Zoho Books are
-written and not released, because they have not been tried on a real company yet. More are planned. Billfold is not affiliated with or
-endorsed by any of these vendors.
-
 <br clear="right">
 
 ## Install
 
+Install the core, and the connector of each accounting system that you want to reach:
+
 ```sh
-npm install @billfold/server
+npm install @billfold/server @billfold/xero
 ```
 
 Node.js 22.18.0 or newer. Works with `import` and with `require`.
 
+## Connectors
+
+| Accounting system | Package                                                                                        | State                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| QuickBooks Online | [`@billfold/quickbooks`](https://github.com/BlueRival/billfold-quickbooks-connector)           | On npm                                                 |
+| Xero              | [`@billfold/xero`](https://github.com/BlueRival/billfold-xero-connector)                       | On npm                                                 |
+| FreshBooks        | [`@billfold/freshbooks`](https://github.com/BlueRival/billfold-freshbooks-connector)           | On npm                                                 |
+| Sage Intacct      | [`@billfold/sage-intacct`](https://github.com/BlueRival/billfold-sage-intacct-connector)       | Written, not released: not tried on a real company yet |
+| Sage Accounting   | [`@billfold/sage-accounting`](https://github.com/BlueRival/billfold-sage-accounting-connector) | Written, not released: not tried on a real company yet |
+| Zoho Books        | [`@billfold/zoho-books`](https://github.com/BlueRival/billfold-zoho-books-connector)           | Written, not released: not tried on a real company yet |
+
+More are planned. Billfold is not affiliated with or endorsed by any of these vendors. The README of each connector says
+how to register an app with the vendor, and what the connector cannot do.
+
 ## Quick start
+
+Send a user to their accounting system to link a company. Save what comes back, and use it to open a handle to the books:
+
+```typescript
+import { connect, finishSignIn, startSignIn } from '@billfold/server';
+import { xero } from '@billfold/xero';
+
+const app = {
+  connector: xero,
+  options: { clientId: 'your client ID', clientSecret: 'your client secret' },
+  redirectUri: 'https://app.test/callback',
+};
+
+// 1. In the route that starts the sign-in.
+const started = await startSignIn({
+  ...app,
+  access: 'read_write',
+  state: 'a value that ties the answer to this user',
+});
+if (!started.ok) throw new Error(started.error.message);
+// Keep started.value.session on your server, and send the user to started.value.url.
+
+// 2. In the route that they come back to.
+const finished = await finishSignIn({
+  ...app,
+  session: started.value.session,
+  callbackParams: { code: 'from the address', state: 'from the address' },
+});
+if (!finished.ok) throw new Error(finished.error.message);
+let { credentials } = finished.value; // Save this text, encrypted.
+
+// 3. Whenever you need the books.
+const books = await connect({
+  ...app,
+  credentials,
+  companyId: finished.value.companies[0].companyId,
+  // Billfold calls this when the sign-in is renewed. In your database, do it under a lock.
+  updateCredentials: async refresh => {
+    credentials = await refresh(credentials);
+    return credentials;
+  },
+});
+if (!books.ok) throw new Error(books.error.message);
+
+const invoices = await books.value.invoices.list({ pageSize: 50 });
+if (invoices.ok) {
+  for (const { number, balance, currency } of invoices.value.items) {
+    console.log(number, balance, currency);
+  }
+}
+```
+
+In plain JavaScript the same code works, with `import` or with `require`:
+
+```javascript
+const { connect } = require('@billfold/server');
+const { xero } = require('@billfold/xero');
+```
 
 Amounts are whole numbers of the currency's smallest unit, so totals never drift by a cent:
 
@@ -51,6 +120,38 @@ toMinorUnits('19.99', 'USD'); // { ok: true, value: 1999 }
 fromMinorUnits(1999, 'USD'); // { ok: true, value: '19.99' }
 toMinorUnits('19.99', 'JPY').ok; // false: yen have no cents
 ```
+
+## What each connector can do
+
+What the released connectors do with each type of record, and the basis of each report. "no" means not offered yet.
+`capabilities` gives the same for a connected company, down to each field.
+
+<!-- capabilities: written by npm run docs:capabilities -->
+
+|                     | QuickBooks Online            | Xero                               | FreshBooks                   |
+| ------------------- | ---------------------------- | ---------------------------------- | ---------------------------- |
+| Accounts            | read, create, update         | read, create, update               | read                         |
+| Contacts            | read, create, update         | read, create, update               | read, create, update         |
+| Items               | read, create, update         | read, create, update               | read, create, update         |
+| Tax rates           | read                         | read                               | read                         |
+| Tracking categories | read                         | read                               | no                           |
+| Tracking options    | read                         | read                               | no                           |
+| Invoices            | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
+| Credit notes        | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
+| Payments            | read, create, delete         | read, create, void                 | read, create, delete         |
+| Bills               | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
+| Vendor credits      | read, create, update, delete | read, create, update, void, delete | not in this system           |
+| Bill payments       | read, create, delete         | read, create, void                 | read, create, delete         |
+| Journal entries     | read, create, update, delete | read, create, update, void, delete | read, create, update         |
+| Ledger lines        | read                         | no                                 | read                         |
+| Trial balance       | accrual, cash                | accrual, cash                      | accrual                      |
+| Profit and loss     | accrual, cash                | accrual, cash                      | accrual                      |
+| Balance sheet       | accrual, cash                | accrual, cash                      | accrual                      |
+| General ledger      | accrual                      | no                                 | accrual                      |
+| Aged receivables    | accrual                      | accrual, for today only            | accrual, for today only      |
+| Aged payables       | accrual                      | accrual, for today only            | accrual, for today only      |
+
+<!-- end of capabilities -->
 
 ## Keep a copy in sync
 

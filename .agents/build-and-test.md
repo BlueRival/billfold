@@ -194,7 +194,8 @@ needs no release of its own until the minor version of core changes. The shared 
 ## 10. Documentation
 
 - Root `README.md`: what Billfold is, a short host example in TypeScript and in plain JavaScript, the connector list with
-  a capability table generated from the adapters by a script (`npm run docs:capabilities`), and the license.
+  a capability table, and the license. `npm run docs:capabilities -- <folder>...` writes the table from the built
+  connector packages in those folders, one column each. Run it when a connector's release changes what it can do.
 - Each connector's `README.md`: app registration steps at the vendor, config fields, scopes, limits, known gaps.
 - TSDoc on every public export.
 

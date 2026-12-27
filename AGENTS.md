@@ -183,4 +183,5 @@ to no accounting system; a host installs a connector for that. Work follows `.ag
 | `npm run typecheck` | Type check of the library, its tests and the scripts. |
 | `npm run typecheck:package` | Builds, then checks the package as a user sees it: types and loading, with import and with require. |
 | `npm run format` | Prettier over the repo. |
+| `npm run docs:capabilities -- <folder>...` | Writes the table in `README.md` of what each connector can do, from built connector packages. |
 | `npm run metrics` | Measures the metrics and compares them with `metrics.json`. |
