@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.72 - 2026-12-27
+
+- Internal: newer release workflow.
+
 ## 0.0.71 - 2026-12-27
 
 - Internal: notes on four candidate systems.
