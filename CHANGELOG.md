@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.68 - 2026-12-27
+
+- Added: `credentialAttributes` of `runConnectorContract`, for a connector that keeps attributes with its credentials.
+
 ## 0.0.67 - 2026-12-27
 
 - A connector can name the word in front of the access token, for a system that does not take `Bearer`.
