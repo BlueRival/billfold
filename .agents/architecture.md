@@ -315,7 +315,8 @@ Computation rules:
   the balance of open credit notes from their issue date and the unallocated part of posted payments from their date.
   Payables do the same with bills, vendor credits and bill payments. A system without credit notes or vendor credits says so in
   `absent`, and the report is made without them. A contact with nothing in any bucket is left out;
-  one with only credit shows negative amounts. Draft and void documents count for nothing. Today is the date in the company's time zone, or in UTC when the company has none or one the runtime does not
+  one with only credit shows negative amounts. Where `ledgerCurrencies` is `home_only`, records in another currency are
+  left out; elsewhere one without an exchange rate makes the report `response_invalid`. Draft and void documents count for nothing. Today is the date in the company's time zone, or in UTC when the company has none or one the runtime does not
   know. An aged report with a handler is made for any day. `capabilities().reports[kind].anyDay` says which reports are:
   true for every report but an aged report without a handler, where the adapter says it, and false when it does not.
 - Aging of a past day: a record gives only its balance of today. So core takes the whole amount of each document, credit

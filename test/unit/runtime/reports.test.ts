@@ -456,6 +456,37 @@ describe('the reports of a connection', () => {
     expect(without.asked.lists).not.toContain('refunds:false');
   });
 
+  it('leaves out records in another currency only when the books hold the home currency alone', async () => {
+    const abroad = ok({
+      ...company,
+      homeCurrency: CurrencyCode.parse('EUR'),
+    });
+    const totals = await Promise.all(
+      (
+        [
+          ['home_only', '2026-12-31'],
+          ['home_only', '2026-12-15'],
+          [undefined, '2026-12-31'],
+          [undefined, '2026-12-15'],
+        ] as const
+      ).map(async ([ledgerCurrencies, asOf]) => {
+        const { reports } = reportsFor({
+          ledgerCurrencies,
+          company: abroad,
+          reports: PAST,
+        });
+        const aged = await reports.agedReceivables({ asOf });
+        return aged.ok ? aged.value.totals : aged.error.code;
+      }),
+    );
+    expect(totals).toEqual([
+      [0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0],
+      'response_invalid',
+      'response_invalid',
+    ]);
+  });
+
   it('gives back the failure of a list for a past day, and refuses a day to come', async () => {
     const codes = await Promise.all(
       (['invoices', 'refunds'] as const).map(async fail =>
