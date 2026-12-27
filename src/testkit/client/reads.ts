@@ -137,7 +137,12 @@ async function checkList(subject: Subject): Promise<void> {
     `${path}.cursor`,
     async query => await part.list({ ...query, pageSize: 1 }),
   );
-  const last = session.known(type).at(-1) ?? found.at(-1);
+  // The answer to a write may leave the times out, so the record is taken as the list has it.
+  const newest = session.known(type).at(-1);
+  const last =
+    newest === undefined
+      ? found.at(-1)
+      : (found.find(one => idOf(one) === idOf(newest)) ?? newest);
   if (last !== undefined && table.modifiedSince !== 'none') {
     await checkModified(subject, last);
   }

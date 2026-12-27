@@ -267,11 +267,7 @@ const untimedNewItems: Break = ({ items }) => ({
 });
 
 test('takes the time of another record where one has none', async () => {
-  const faults = await faultsOf(fullBooks, untimedNewItems);
-  // Such a list by time is a fault of its own, which this break also makes.
-  expect(faults).toEqual([
-    'item.list.modifiedSince: The records have no time of their last change.',
-  ]);
+  expect(await faultsOf(fullBooks, untimedNewItems)).toEqual([]);
 });
 
 const pagedDeletions: Break = ({ items }) => ({
