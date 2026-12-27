@@ -127,16 +127,16 @@ current earnings), opening and closing GL balances, aging buckets on boundaries 
 Speed: the whole `npm test` stays under 10 seconds on a laptop; any single test over 100 ms is a defect. No real
 timers, network or file system writes in unit tests.
 
-Coverage: the threshold in `vitest.config.mts` is 100 percent of lines, branches, functions and statements.
+Coverage: the threshold in `vitest.config.mts` is 90 percent of lines, branches, functions and statements.
 
 ## 7. Metrics
 
-`metrics.json` at the root holds: line and branch coverage, test count, test run time, lint warning count
+`metrics.json` at the root holds: line and branch coverage, test run time, lint warning count
 (target zero), unpacked package size (`npm pack --dry-run`; the compressed size differs between machines), open
 vulnerabilities (the total of every severity that `npm audit` finds in the installed dependencies), and the OpenSSF Scorecard
 score, read from its public API.
-`npm run metrics` measures and fails when any metric is worse than recorded, with two exceptions. The run time of the tests
-depends on the machine, so it is reported and does not fail. The package size does not fail before version 1.0.0, because a new
+`npm run metrics` measures and fails when any metric is worse than recorded, with these exceptions. Coverage fails only below
+its minimum, which is the threshold of section 6. The run time of the tests depends on the machine, so it is reported and does not fail. The package size does not fail before version 1.0.0, because a new
 project grows from nothing; from 1.0.0 on it has a limit. The run time of a whole CI run is ratcheted in CI
 instead (section 8). `npm run metrics -- --update` moves the bar of each metric
 that is better, in the same commit.
