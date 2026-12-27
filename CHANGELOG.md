@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.61 - 2026-12-27
+
+- Internal: the website shows the FreshBooks connector.
+
 ## 0.0.60 - 2026-12-26
 
 - Added: `ledgerCurrencies` in the capabilities says when the ledger and the reports leave out records in other currencies.
