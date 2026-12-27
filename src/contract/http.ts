@@ -26,6 +26,11 @@ export type HttpAuth =
   | 'bearer'
   | 'none'
   | {
+      /** The access token, after another word than Bearer. */
+      readonly kind: 'token';
+      readonly scheme: string;
+    }
+  | {
       readonly kind: 'basic';
       readonly user: string;
       readonly password: string;

@@ -295,7 +295,9 @@ export interface HttpRequest {
               | { readonly kind: 'text'; readonly value: string; readonly contentType: string };
   readonly operation: string;              // "invoice.list", used in logs, metrics and errors
   readonly retrySafe: boolean;             // true for reads, and for writes with a vendor-honored idempotency key
-  readonly auth?: 'bearer' | 'none' | { readonly kind: 'basic'; readonly user: string; readonly password: string };
+  // 'token' is the access token after another word than Bearer. Core refreshes it as it does for 'bearer'.
+  readonly auth?: 'bearer' | 'none' | { readonly kind: 'token'; readonly scheme: string }
+              | { readonly kind: 'basic'; readonly user: string; readonly password: string };
   readonly timeoutMs?: number;
 }
 

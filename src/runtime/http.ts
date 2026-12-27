@@ -57,6 +57,10 @@ type Refusal = Omit<Extract<Meaning, { readonly kind: 'error' }>, 'kind'>;
 
 const NO_TOKEN: Result<string> = ok('');
 
+/** Whether a request carries the access token, after whatever word. */
+const sendsToken = ({ auth = 'bearer' }: HttpRequest): boolean =>
+  auth === 'bearer' || (typeof auth === 'object' && auth.kind === 'token');
+
 function toMeaning(
   answer: HttpResponse | Failure,
   classify: Classifier,
@@ -141,7 +145,7 @@ class Client implements HttpClient {
     classify: Classifier,
   ): Promise<Result<HttpResponse>> {
     const { tokens } = this.#settings;
-    const usesToken = (request.auth ?? 'bearer') === 'bearer';
+    const usesToken = sendsToken(request);
     let token = usesToken ? await tokens.current() : NO_TOKEN;
     let mayReplace = usesToken;
     for (let attempt = 1; token.ok; attempt += 1) {

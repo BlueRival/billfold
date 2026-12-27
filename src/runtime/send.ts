@@ -62,6 +62,9 @@ function toAuthorization(auth: HttpAuth, token: string): string | undefined {
   if (auth === 'bearer') {
     return `Bearer ${token}`;
   }
+  if (auth.kind === 'token') {
+    return `${auth.scheme} ${token}`;
+  }
   const pair = Buffer.from(`${auth.user}:${auth.password}`, 'utf8');
   return `Basic ${pair.toString('base64')}`;
 }

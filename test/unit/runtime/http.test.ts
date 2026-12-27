@@ -166,6 +166,18 @@ describe('what the HTTP client sends', () => {
 });
 
 describe('when the HTTP client tries again', () => {
+  it('replaces a token that is sent after another word than Bearer', async () => {
+    const { send, vendor } = setup([{ status: 401 }, {}]);
+    const auth = { kind: 'token', scheme: 'Own-token' } as const;
+    expect(await send({ ...READ, auth })).toMatchObject({ ok: true });
+    const sent = vendor.sent.map(({ headers }) => headers['authorization']);
+    expect(sent).toEqual([
+      expect.stringMatching(/^Own-token \S+$/),
+      expect.stringMatching(/^Own-token \S+$/),
+    ]);
+    expect(sent[0]).not.toBe(sent[1]);
+  });
+
   it('waits longer each time and gives up after four tries', async () => {
     const { send, times, events } = setup([{ status: 503 }]);
     expect(await send(READ)).toMatchObject(
