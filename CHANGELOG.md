@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.66 - 2026-12-27
+
+- The README says that a connector for Sage Accounting is written, and is not released yet.
+
 ## 0.0.65 - 2026-12-27
 
 - The README says which connectors are on npm.
