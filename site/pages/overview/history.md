@@ -1,3 +1,7 @@
+## 0.0.63 - 2026-12-27
+
+- Added: `signInLive`, `openLive` and `recordingFetch` in `@billfold/server/testkit`, for tests against a real test company.
+
 ## 0.0.62 - 2026-12-27
 
 - Added: a guide to `@billfold/server/testkit`, for people who write a connector.

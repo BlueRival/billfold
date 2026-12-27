@@ -10,7 +10,7 @@ import type {
 } from '@billfold/server';
 import { z } from 'zod';
 import { xero } from '../../../connectors/xero/src/index';
-import { recordingFetch } from '../record';
+import { recordingFetch } from '../../../src/testkit/live/record';
 import { readTokens, savedFrom, writeTokens } from './tokens';
 
 export const Env = z.object({
@@ -19,13 +19,12 @@ export const Env = z.object({
   // Live tests may write records, so they run against the demo company only.
   XERO_TENANT_ID: z.string().min(1),
   XERO_TOKENS_FILE: z.string().min(1),
-  // Optional: a file to append each exchange to. See ../record.ts.
+  // Optional: a file to append each exchange to. See src/testkit/live/record.ts.
   XERO_RECORD_TO: z.string().min(1).optional(),
 });
 
 // The token and revoke endpoints that connectors/xero/src/auth.ts calls. Both carry tokens.
-const isSignIn = (url: string): boolean =>
-  url.startsWith('https://identity.xero.com/');
+const signInUrls = ['https://identity.xero.com/'];
 
 // Core logs operations, outcomes and field paths, never a vendor's text. Requests that were
 // answered are left out, because there are many.
@@ -37,7 +36,9 @@ const print: Logger['debug'] = (event, fields) => {
 const logger: Logger = { debug: print, info: print, warn: print, error: print };
 
 const fetchFor = (record: string | undefined) =>
-  record === undefined ? {} : { fetch: recordingFetch(record, isSignIn) };
+  record === undefined
+    ? {}
+    : { fetch: recordingFetch({ path: record, signInUrls }) };
 
 export async function open(env: z.infer<typeof Env>): Promise<Connection> {
   const path = env.XERO_TOKENS_FILE;

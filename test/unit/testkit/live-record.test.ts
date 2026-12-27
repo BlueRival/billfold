@@ -2,7 +2,8 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { recordingFetch } from '../../live/record';
+import { FakeClock } from '../../../src/testkit/clock';
+import { recordingFetch } from '../../../src/testkit/live/record';
 
 const API = 'https://api.example.com/items';
 const SIGN_IN = 'https://sign-in.example.com/token';
@@ -19,12 +20,14 @@ afterEach(async () => {
 
 // A recorder with a mock network that takes 250 ms to answer, by a mock clock.
 function recorder(path: string): typeof globalThis.fetch {
-  let now = Date.parse('2026-01-15T09:00:00.000Z');
-  return recordingFetch(path, url => url === SIGN_IN, {
-    now: () => now,
+  const clock = new FakeClock('2026-01-15T09:00:00.000Z');
+  return recordingFetch({
+    path,
+    signInUrls: [SIGN_IN],
+    clock,
     fetch: async () => {
-      now += 250;
-      return await Promise.resolve(new Response('{"id":"1"}'));
+      await clock.advance(250);
+      return new Response('{"id":"1"}');
     },
   });
 }
@@ -54,5 +57,15 @@ test('both bodies of an exchange with a sign-in endpoint are left out', async ()
   expect(JSON.parse(await readFile(path, 'utf8'))).toEqual({
     request: { at: '2026-01-15T09:00:00.000Z', method: 'POST', url: SIGN_IN },
     response: { at: '2026-01-15T09:00:00.250Z', status: 200, body: '' },
+  });
+});
+
+test('a request without a body is kept without one', async () => {
+  const path = join(folder, 'exchanges.jsonl');
+  await recorder(path)(API);
+  expect(JSON.parse(await readFile(path, 'utf8'))).toHaveProperty('request', {
+    at: '2026-01-15T09:00:00.000Z',
+    method: 'GET',
+    url: API,
   });
 });
