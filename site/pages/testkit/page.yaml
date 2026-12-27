@@ -5,4 +5,4 @@ title: Testing a billfold Connector - BlueRival
 description: Use the billfold testkit to test your connector with mocked answers from an accounting system.
 hero:
   title: Testing a billfold Connector
-  lead: You can test your connector without sending a request to the accounting system. Then you can run one more suite against a real test company.
+  lead: You can test your connector without sending a request to the accounting system. Every answer in the tests is a mock.
