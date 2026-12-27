@@ -9,7 +9,7 @@ import type {
 import type { ConnectorAuth } from '../../contract/auth';
 import type { JsonValue } from '../../contract/http';
 import type { Answer } from '../fetch';
-import type { Tenant } from '../../model/credentials';
+import type { Credentials, Tenant } from '../../model/credentials';
 import type { Options } from '../../model/options';
 import { ok } from '../../model/result';
 import type { Issue } from '../../runtime/enforce';
@@ -25,6 +25,8 @@ export interface Subject {
   readonly configured: ConfiguredConnector;
   /** What the connector keeps of the company beside its id. */
   readonly tenantAttributes: Tenant['attributes'];
+  /** What the connector keeps with the tokens. */
+  readonly credentialAttributes: Credentials['attributes'];
   readonly adapter: Adapter;
 }
 

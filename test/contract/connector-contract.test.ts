@@ -397,39 +397,47 @@ const renumbered = (adapter: Adapter): Adapter => {
       };
 };
 
-/** Lists contacts only for a company that has this attribute. */
-const attributed = (adapter: Adapter): Adapter => {
-  const { contact } = adapter.objects;
-  return {
-    ...adapter,
-    objects: {
-      ...adapter.objects,
-      contact: {
-        ...contact,
-        list: async (ctx, query) =>
-          ctx.tenant.attributes['ledger'] === 'ledger-1' &&
-          contact?.list !== undefined
-            ? await contact.list(ctx, query)
-            : err(createError('auth_required')),
+/** Lists contacts only when the company, or the sign-in, has this attribute. */
+const attributed =
+  (of: 'tenant' | 'credentials') =>
+  (adapter: Adapter): Adapter => {
+    const { contact } = adapter.objects;
+    return {
+      ...adapter,
+      objects: {
+        ...adapter.objects,
+        contact: {
+          ...contact,
+          list: async (ctx, query) =>
+            ctx[of].attributes['ledger'] === 'ledger-1' &&
+            contact?.list !== undefined
+              ? await contact.list(ctx, query)
+              : err(createError('auth_required')),
+        },
       },
-    },
-  };
-};
-
-describe('the attributes of the test company', () => {
-  it('are those the connector gives, and none without them', async () => {
-    const setup = {
-      module: { smallBooks: changed(attributed) },
-      options,
-      fixtures: FIXTURES,
     };
-    const given = await runConnectorContract({
-      ...setup,
-      tenantAttributes: { ledger: 'ledger-1' },
-    });
-    expect(given).toEqual([]);
-    expect(await runConnectorContract(setup)).not.toEqual([]);
-  });
+  };
+
+describe('the attributes of the test sign-in', () => {
+  it.each([
+    ['tenant', 'tenantAttributes'],
+    ['credentials', 'credentialAttributes'],
+  ] as const)(
+    'of the %s are those the connector gives, and none without them',
+    async (of, name) => {
+      const setup = {
+        module: { smallBooks: changed(attributed(of)) },
+        options,
+        fixtures: FIXTURES,
+      };
+      const given = await runConnectorContract({
+        ...setup,
+        [name]: { ledger: 'ledger-1' },
+      });
+      expect(given).toEqual([]);
+      expect(await runConnectorContract(setup)).not.toEqual([]);
+    },
+  );
 });
 
 describe('the connector contract suite', () => {
