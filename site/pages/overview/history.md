@@ -1,3 +1,7 @@
+## 0.0.70 - 2026-12-27
+
+- The README says that a connector for Zoho Books is written, and is not released yet.
+
 ## 0.0.69 - 2026-12-27
 
 - Fixed: a recorded live run no longer fails now and then with "Body is unusable" on Node.js up to 22.18.
