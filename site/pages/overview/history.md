@@ -1,3 +1,7 @@
+## 0.0.84 - 2026-12-27
+
+- Fixed: a void refund with the amount 0 can be read.
+
 ## 0.0.83 - 2026-12-27
 
 - Added: `refunds` and `vendorRefunds` on a connection, for money that is paid back. No connector offers them yet, and `capabilities()` says when one does.
