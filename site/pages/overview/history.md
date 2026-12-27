@@ -1,3 +1,7 @@
+## 0.0.73 - 2026-12-27
+
+- The README shows how to link a company and read its invoices, and what each connector can do.
+
 ## 0.0.72 - 2026-12-27
 
 - Internal: newer release workflow.
