@@ -7,7 +7,7 @@ import type {
 } from '../contract/native-reports';
 import type { Account } from '../model/accounts';
 import type { CompanyInfo } from '../model/company';
-import { createError } from '../model/errors';
+import type { LedgerLine } from '../model/journals';
 import { LocalDate } from '../model/primitives';
 import { ReportRequest } from '../model/reports';
 import type {
@@ -18,7 +18,7 @@ import type {
   ReportKind,
   TrialBalance,
 } from '../model/reports';
-import { err, ok } from '../model/result';
+import { ok } from '../model/result';
 import type { Result } from '../model/result';
 import { balanceSheet, balanceSheetOf } from '../reports/balance-sheet';
 import { balancesFrom } from '../reports/balances';
@@ -28,6 +28,8 @@ import { fiscalYearStart, ledgerOf } from '../reports/ledger';
 import type { Ledger } from '../reports/ledger';
 import { profitAndLoss, profitAndLossOf } from '../reports/profit-and-loss';
 import { trialBalance, trialBalanceOf } from '../reports/trial-balance';
+import { cashLines } from '../reports/cash-ledger';
+import { everythingOf, payable, receivable } from './open-lists';
 import { agedReports } from './aged-reports';
 import type { AgedReports } from './aged-reports';
 import { COMPUTED, collect, permit } from './report-sources';
@@ -40,7 +42,7 @@ import type {
 
 // The reports of a connection (architecture.md sections 3.4 and 6). A report that the adapter
 // reads from its vendor is laid out from what the vendor gives. Every other report is computed
-// on the accrual basis from the records of the connection.
+// from the records of the connection.
 
 const [PL, SHEET, TRIAL, GL] = ReportRequest.options;
 
@@ -78,13 +80,48 @@ async function readChart(sources: ReportSources): Promise<Result<Chart>> {
     : accounts;
 }
 
-/** The chart and its lines from `from` to `to`, grouped by account. */
+/**
+ * The lines on the cash basis. A document can be paid long after its day, so every line up to the
+ * end is read, and everything that lowers what is owed.
+ */
+async function readCashLines(
+  { sources, settings }: Context,
+  { homeCurrency }: CompanyInfo,
+  to: LocalDate,
+): Promise<Result<readonly LedgerLine[]>> {
+  const { absent = [], ledgerCurrencies } = settings.capabilities;
+  const lines = await collect(sources.ledgerLines.all({ from: EARLIEST, to }));
+  if (!lines.ok) {
+    return lines;
+  }
+  const received = await everythingOf(receivable(sources), absent);
+  if (!received.ok) {
+    return received;
+  }
+  const paid = await everythingOf(payable(sources), absent);
+  return paid.ok
+    ? cashLines(
+        lines.value,
+        {
+          receivable: received.value,
+          payable: paid.value,
+          ...(ledgerCurrencies === 'home_only' ? { onlyIn: homeCurrency } : {}),
+        },
+        to,
+      )
+    : paid;
+}
+
+/** The chart and its lines in the period, on the basis that is asked for, grouped by account. */
 async function readLedger(
-  sources: ReportSources,
+  context: Context,
   chart: Chart,
-  { from, to }: { readonly from: LocalDate; readonly to: LocalDate },
+  { from, to, basis }: Period & { readonly basis: ReportBasis },
 ): Promise<Result<Ledger>> {
-  const lines = await collect(sources.ledgerLines.all({ from, to }));
+  const lines =
+    basis === 'cash'
+      ? await readCashLines(context, chart.company, to)
+      : await collect(context.sources.ledgerLines.all({ from, to }));
   return lines.ok ? ledgerOf({ ...chart, lines: lines.value }) : lines;
 }
 
@@ -106,19 +143,15 @@ type NativePlan<T, R, N> = Plan<T, R> & {
 };
 
 /**
- * Reads the report from the vendor when the adapter can, and computes it from the ledger when
- * the basis is the one core computes.
+ * Reads the report from the vendor when the adapter can, and computes it from the ledger when it
+ * cannot.
  */
 async function served<
   T extends { readonly basis: ReportBasis },
   R,
   N extends NativeBalances,
->(
-  sources: ReportSources,
-  request: T,
-  plan: NativePlan<T, R, N>,
-): Promise<Result<R>> {
-  const chart = await readChart(sources);
+>(context: Context, request: T, plan: NativePlan<T, R, N>): Promise<Result<R>> {
+  const chart = await readChart(context.sources);
   if (!chart.ok) {
     return chart;
   }
@@ -130,9 +163,7 @@ async function served<
     const given = { native: native.value, request };
     return fromNative(chart.value, given, plan.layout);
   }
-  return request.basis === COMPUTED
-    ? await computed(sources, { chart: chart.value, request }, plan)
-    : err(createError('unsupported'));
+  return await computed(context, { chart: chart.value, request }, plan);
 }
 
 /** Checks the request, then reads or computes the report. */
@@ -142,30 +173,39 @@ async function statement<
   R,
   N extends NativeBalances,
 >(
-  { sources, settings }: Context,
+  context: Context,
   asked: { readonly schema: z.ZodType<T, I>; readonly value: I },
   plan: NativePlan<T, R, N>,
 ): Promise<Result<R>> {
-  const request = permit(asked.schema, asked.value, settings.capabilities);
-  return request.ok ? await served(sources, request.value, plan) : request;
+  const request = permit(
+    asked.schema,
+    asked.value,
+    context.settings.capabilities,
+  );
+  return request.ok ? await served(context, request.value, plan) : request;
+}
+
+interface Period {
+  readonly from: LocalDate;
+  readonly to: LocalDate;
 }
 
 /** How a report is computed from the ledger. */
 interface Plan<T, R> {
-  readonly period: (request: T) => {
-    readonly from: LocalDate;
-    readonly to: LocalDate;
-  };
+  readonly period: (request: T) => Period;
   readonly compute: (ledger: Ledger, request: T) => R;
 }
 
 /** Reads the ledger the request needs, and computes the report from it. */
-async function computed<T, R>(
-  sources: ReportSources,
+async function computed<T extends { readonly basis?: ReportBasis }, R>(
+  context: Context,
   { chart, request }: { readonly chart: Chart; readonly request: T },
   plan: Plan<T, R>,
 ): Promise<Result<R>> {
-  const ledger = await readLedger(sources, chart, plan.period(request));
+  const ledger = await readLedger(context, chart, {
+    ...plan.period(request),
+    basis: request.basis ?? COMPUTED,
+  });
   return ledger.ok ? ok(plan.compute(ledger.value, request)) : ledger;
 }
 
@@ -190,7 +230,7 @@ async function fromLedger<
   const chart = await readChart(context.sources);
   return chart.ok
     ? await computed(
-        context.sources,
+        context,
         { chart: chart.value, request: request.value },
         plan,
       )

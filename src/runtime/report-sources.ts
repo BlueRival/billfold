@@ -59,7 +59,7 @@ export interface Context {
   readonly settings: ReportSettings;
 }
 
-/** The one basis that version 1 computes. */
+/** The basis of a report whose request names none. */
 export const COMPUTED: ReportBasis = 'accrual';
 
 /** Every item, or the first failure. */

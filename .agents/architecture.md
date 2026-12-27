@@ -285,8 +285,8 @@ trial balance, profit and loss and balance sheet out from it, so the host gets t
 source made it. The host does not choose and is not told.
 
 Core uses the native source when the adapter has a handler for the report, for every basis the adapter lists for it.
-Without a handler, core computes, on the accrual basis only. So cash basis is in `capabilities()` only where it is
-native, and `checkConnector` finds a listed basis other than accrual that no handler serves. Native handlers exist for
+Without a handler, core computes: every report on the accrual basis, and the trial balance, the profit and loss and the
+balance sheet on the cash basis too, where the adapter lists it. Native handlers exist for
 the trial balance, the profit and loss, the balance sheet and the two aged reports. The general ledger is always
 computed. An aged report from a handler is laid out by core the same way as a computed one: the default buckets, a row
 per contact named from the contact list, in name order, and totals that core adds up.
@@ -299,6 +299,18 @@ Computation rules:
 - Balance sheet: asset, liability and equity accounts as of `asOf`, plus retained earnings (net income of all fiscal
   years before the one containing `asOf`) and current year earnings, using the company's fiscal year start.
 - General ledger: per account, opening balance before `from`, lines in range, closing balance.
+- Cash basis: the same computation, from another ledger. The ledger lines of an invoice, a bill, a credit note or a vendor
+  credit count only in the share of its total that was used, on the day of each use; every other line stays as it is.
+  - The uses are those of the aging of a past day (below). A document paid by half counts by half, its tax too.
+  - A payment takes from the receivable what it pays, and the share of the document puts the same there. So nothing that is
+    still owed is left, and money paid in advance stays as an amount below zero on the receivable or payable account.
+  - A journal entry counts in full on its own day, whatever its accounts are.
+  - Shares are rounded so that the whole document is reached with the last use. The cents of the rounding go on the largest
+    line, so the ledger balances after every use.
+  - A document of nothing counts on its own day. A void document never counts.
+  - The ledger is read from 1900-01-01, since a document can be paid long after its day.
+  - The report is `response_invalid` when a line of a document names no document that is there, when the lines of a document
+    are not all there or do not balance, and when the uses do not explain its balance of today.
 - Aging: from what is open for each contact on the day. Receivables age open invoices from their due date, less
   the balance of open credit notes from their issue date and the unallocated part of posted payments from their date.
   Payables do the same with bills, vendor credits and bill payments. A system without credit notes or vendor credits says so in
