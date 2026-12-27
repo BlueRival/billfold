@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.89 - 2026-12-27
+
+- The trial balance, the profit and loss and the balance sheet can be computed on the cash basis where the accounting system does not make them. `capabilities().reports` says where.
+
 ## 0.0.88 - 2026-12-27
 
 - The aged reports can be made for a past day where core computes them and the accounting system's records allow it. `capabilities().reports` says so with `anyDay`.
