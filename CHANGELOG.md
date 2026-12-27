@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.86 - 2026-12-27
+
+- Added: create and change tax rates, where the accounting system allows it.
+
 ## 0.0.85 - 2026-12-27
 
 - Added: `connection.webhooks` turns webhooks on and off, where the accounting system has an API for it.
