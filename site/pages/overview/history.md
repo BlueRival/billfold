@@ -1,3 +1,7 @@
+## 0.0.77 - 2026-12-27
+
+- Internal: a library is approved once for core and all connectors.
+
 ## 0.0.76 - 2026-12-27
 
 - Internal: coverage has a floor of 90 percent, and the number of tests is no longer a metric.

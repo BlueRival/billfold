@@ -133,7 +133,8 @@ to no accounting system; a host installs a connector for that. Work follows `.ag
 ### Dependencies
 
 - The approved dependency list is in `.agents/build-and-test.md`. Adding, replacing or upgrading across a major
-  version of any dependency needs the owner's approval first.
+  version of any dependency needs the owner's approval first. A library approved for core or for one connector is approved
+  for core and for every connector.
 - Everything installs into the repo (`node_modules`). Nothing is installed globally.
 
 ### Generic, public, safe
