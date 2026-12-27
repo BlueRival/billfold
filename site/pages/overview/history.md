@@ -1,3 +1,7 @@
+## 0.0.90 - 2026-12-27
+
+- Fixed: aged reports were refused while a record in another currency was open, in a system whose books hold the home currency only.
+
 ## 0.0.89 - 2026-12-27
 
 - The trial balance, the profit and loss and the balance sheet can be computed on the cash basis where the accounting system does not make them. `capabilities().reports` says where.
