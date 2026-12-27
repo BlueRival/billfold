@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.80 - 2026-12-27
+
+- A refused change can have the reason `record_unused`, for systems that archive a record only once it has been used.
+
 ## 0.0.79 - 2026-12-27
 
 - The client suite of the testkit no longer reports a list by time when only the answer to a create leaves the time out.
