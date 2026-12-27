@@ -61,7 +61,8 @@ It works with `import` and with `require`, and brings its own TypeScript types.
 ## runConnectorContract
 
 It takes the namespace of the package, options that the connector accepts, and the folder of the fixtures. When the sign-in
-of your connector keeps attributes of a company that its calls need, give them as `tenantAttributes`.
+of your connector keeps attributes of a company that its calls need, give them as `tenantAttributes`. When it
+keeps attributes of the credentials, give those as `credentialAttributes`.
 
 It checks what the connector says of itself first. Then it runs each fixture the way an application would make the call, and
 checks what comes back, the request that was sent, paging, retries and token refresh, and that no name or message of the

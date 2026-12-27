@@ -9,7 +9,7 @@ import type {
   Connector,
 } from '../../contract/connector';
 import { CredentialsPayload } from '../../model/credentials';
-import type { Tenant } from '../../model/credentials';
+import type { Credentials, Tenant } from '../../model/credentials';
 import type { UpdateCredentials } from '../../contract/update-credentials';
 import type { Options, SavedCredentials } from '../../model/options';
 import { ok } from '../../model/result';
@@ -35,6 +35,8 @@ export interface Drive {
   readonly configured: ConfiguredConnector;
   /** What the connector keeps of the company beside its id. */
   readonly tenantAttributes: Tenant['attributes'];
+  /** What the connector keeps with the tokens. */
+  readonly credentialAttributes: Credentials['attributes'];
   readonly adapter: Adapter;
   /** How the vendor answers each request, sent at `now` on the fake clock. */
   readonly answer: (request: SentRequest, now: number) => Answer;
@@ -42,7 +44,11 @@ export interface Drive {
   readonly refresh: ConnectorAuth['refresh'];
 }
 
-const credentialsFor = ({ connector: { manifest }, tenantAttributes }: Drive) =>
+const credentialsFor = ({
+  connector: { manifest },
+  tenantAttributes,
+  credentialAttributes,
+}: Drive) =>
   packCredentials(
     CredentialsPayload.parse({
       layout: 1,
@@ -53,7 +59,7 @@ const credentialsFor = ({ connector: { manifest }, tenantAttributes }: Drive) =>
         accessToken: 'access-1',
         accessTokenExpiresAt: EXPIRES,
         refreshToken: 'refresh-1',
-        attributes: {},
+        attributes: credentialAttributes,
       },
       tenants: [{ tenantId: COMPANY_ID, attributes: tenantAttributes }],
     }),

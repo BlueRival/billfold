@@ -1,7 +1,7 @@
 // The connector contract suite (.agents/connector-contract.md section 10.1).
 
 import type { ConfiguredConnector, Connector } from '../../contract/connector';
-import type { Tenant } from '../../model/credentials';
+import type { Credentials, Tenant } from '../../model/credentials';
 import type { Options } from '../../model/options';
 import { checkConnector } from '../../runtime/check-connector';
 import type { Issue } from '../../runtime/enforce';
@@ -31,6 +31,8 @@ export interface ConnectorContractSetup {
   readonly fixtures: Readonly<URL> | string;
   /** What `exchange` keeps in the attributes of a company, when a call needs it. */
   readonly tenantAttributes?: Tenant['attributes'];
+  /** What `exchange` keeps in the attributes of the credentials, when a call or a refresh needs it. */
+  readonly credentialAttributes?: Credentials['attributes'];
 }
 
 interface Configured {
@@ -38,6 +40,7 @@ interface Configured {
   readonly options: Options;
   readonly configured: ConfiguredConnector;
   readonly tenantAttributes: Tenant['attributes'];
+  readonly credentialAttributes: Credentials['attributes'];
 }
 
 type CaseCheck = (subject: Subject, one: Case) => Promise<readonly Issue[]>;
@@ -165,14 +168,14 @@ async function checkCases(
 /** Runs every check of the connector contract on a connector package, and gives its faults. */
 export async function runConnectorContract({
   module,
-  options,
   fixtures,
-  tenantAttributes = {},
+  ...setup
 }: ConnectorContractSetup): Promise<readonly Issue[]> {
   const { connector, issues } = connectorOf(module);
   if (connector === undefined) {
     return issues;
   }
+  const { options } = setup;
   const loaded = await loadFixtures(fixtures);
   const configured = connector.configure(options);
   const found = [
@@ -185,10 +188,11 @@ export async function runConnectorContract({
     return found;
   }
   const subject = {
+    tenantAttributes: {},
+    credentialAttributes: {},
+    ...setup,
     connector,
-    options,
     configured: configured.value,
-    tenantAttributes,
   };
   return [...found, ...(await checkCases(subject, loaded))];
 }
