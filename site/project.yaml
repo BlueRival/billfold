@@ -5,13 +5,13 @@ released: false
 package: '@billfold/server'
 categories: [accounting, apis]
 mascot: emperor-penguin
-tag_line: billfold is a TypeScript library that unifies access to accounting system providers, such as QuickBooks Online and Xero.
+tag_line: billfold is a TypeScript library that unifies access to accounting system providers, such as QuickBooks Online, Xero and FreshBooks.
 summary: Say one customer uses QuickBooks Online and another uses Xero. With billfold, you'll use one TypeScript interface to read invoices from both.
 repository: https://github.com/BlueRival/billfold
 license: MIT
 requirements:
   Node.js: 22.18 or newer
-pages: [quickbooks, xero]
+pages: [quickbooks, xero, freshbooks]
 needs_package: true
 packages:
   - package: '@billfold/quickbooks'
@@ -22,6 +22,10 @@ packages:
     use: This package connects billfold to Xero.
     page: xero
     repository: https://github.com/BlueRival/billfold-xero-connector
+  - package: '@billfold/freshbooks'
+    use: This package connects billfold to FreshBooks.
+    page: freshbooks
+    repository: https://github.com/BlueRival/billfold-freshbooks-connector
 badges:
   - text: 'Release'
     picture: https://github.com/BlueRival/billfold/actions/workflows/release.yml/badge.svg

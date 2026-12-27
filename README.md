@@ -25,7 +25,8 @@ and writes accounts, contacts, invoices, bills, payments, journals and financial
 - **Keeps nothing:** no storage. Your application holds each sign-in, and Billfold tells it when to save a new one.
 - **The plumbing once:** retries, rate limits, token refresh and paging live in Billfold, the same for every system.
 
-Connectors are planned for QuickBooks Online, Sage Intacct, Xero and FreshBooks first, then more. Billfold is not
+The connectors for QuickBooks Online, Xero and FreshBooks are written and not on npm yet. Sage Intacct is planned next,
+then more. Billfold is not
 affiliated with or endorsed by any of these vendors.
 
 <br clear="right">
