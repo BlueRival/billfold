@@ -1,3 +1,8 @@
+## 0.0.85 - 2026-12-27
+
+- Added: `connection.webhooks` turns webhooks on and off, where the accounting system has an API for it.
+- Added: `readWebhook` takes several secrets, and gives `confirm` for a request that asks whether an address is yours.
+
 ## 0.0.84 - 2026-12-27
 
 - Fixed: a void refund with the amount 0 can be read.
