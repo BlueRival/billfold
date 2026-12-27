@@ -708,6 +708,8 @@ far, to be confirmed in that research:
 
 ### 7.5 Sage Accounting (`sage-accounting`)
 
+- Built, in https://github.com/BlueRival/billfold-sage-accounting-connector. Its `.agents/decisions.md` holds what is decided since,
+  and what a trial business has to settle.
 - Notes: `vendors/sage-accounting.md`. A different product from Sage Intacct (section 3).
 - First adapter: `v3.1`, the path version. Host `https://api.accounting.sage.com/v3.1`.
 - Markets: Canada, United Kingdom and Ireland. Not the US.
@@ -715,10 +717,12 @@ far, to be confirmed in that research:
   refresh (`every_refresh`). Scope `full_access`, or `readonly`.
 - Tenancy: one sign-in reaches every business of the user. The business id is a tenant attribute and is sent in the
   `X-Business` header on every call; without it the vendor picks a business.
-- Contacts: one record with customer and vendor types: `contactRoles: combined`.
+- Contacts: a contact is a customer or a vendor, since only one type can be assigned: `contactRoles: separate`.
 - Objects: ledger accounts, contacts, sales invoices, sales credit notes, purchase invoices, purchase credit notes,
   contact payments and refunds, allocations, journals (create and delete, no update), tax rates, financial settings.
   A line's tax amount is computed by the caller, so the connector computes it from the tax rate.
+- Writes: a change of a document sends the whole document again. Records are made in the home currency only, until a trial
+  business shows which way around the exchange rate is.
 - Sync: `updated_or_created_since` on every list. `deleted_since` covers contacts, documents, payments and journals, not
   accounts and tax rates. `best_effort` until a trial business shows it is complete.
 - Reports: native trial balance. General ledger from ledger entries. Core computes the others.
