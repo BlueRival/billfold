@@ -133,17 +133,17 @@ What the released connectors do with each type of record, and the basis of each 
 | Accounts            | read, create, update         | read, create, update               | read                         |
 | Contacts            | read, create, update         | read, create, update               | read, create, update         |
 | Items               | read, create, update         | read, create, update               | read, create, update         |
-| Tax rates           | read                         | read                               | read                         |
+| Tax rates           | read, create                 | read                               | read, create, update, delete |
 | Tracking categories | read                         | read, create, update               | no                           |
 | Tracking options    | read, create, update         | read, create, update               | no                           |
 | Invoices            | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
 | Credit notes        | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
 | Payments            | read, create, delete         | read, create, void                 | read, create, delete         |
-| Refunds             | no                           | no                                 | no                           |
+| Refunds             | read, create, delete         | read, create, void                 | not in this system           |
 | Bills               | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
 | Vendor credits      | read, create, update, delete | read, create, update, void, delete | not in this system           |
 | Bill payments       | read, create, delete         | read, create, void                 | read, create, delete         |
-| Vendor refunds      | no                           | no                                 | no                           |
+| Vendor refunds      | read, create, delete         | read, create, void                 | not in this system           |
 | Journal entries     | read, create, update, delete | read, create, update, void, delete | read, create, update         |
 | Ledger lines        | read                         | no                                 | read                         |
 | Trial balance       | accrual, cash                | accrual, cash                      | accrual                      |
