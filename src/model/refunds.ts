@@ -60,6 +60,8 @@ const ReadFields = {
   ...RecordMeta,
   ...RefundFields,
   status: PaymentStatus,
+  /** Zero when the accounting system empties a refund that is voided. */
+  amount: MinorAmount.nonnegative(),
   /** What is left of the amount after the allocations. */
   unallocated: MinorAmount,
 };

@@ -315,8 +315,9 @@ export const RefundAllocation = z.object({
   documentId: RemoteId,
   amount: MinorAmount.positive(),
 }).readonly();
-// Refund and VendorRefund have the fields of a payment. `amount` is above zero. `accountId` is the account that the money
-// comes out of, or for a vendor refund goes into. `unallocated` is what is left of the amount after its allocations.
+// Refund and VendorRefund have the fields of a payment. `amount` is above zero, or zero for a
+// void refund that the system emptied. `accountId` is the account that the money comes out of, or for a vendor refund
+// goes into. `unallocated` is what is left of the amount after its allocations.
 export const Refund = z.object({ ... }).readonly();        // to a customer; allocations to credit_note or payment
 export const VendorRefund = z.object({ ... }).readonly();  // from a vendor; allocations to vendor_credit or bill_payment
 // RefundCreate and VendorRefundCreate: no RecordMeta, status, unallocated. The allocations do not exceed the amount.
