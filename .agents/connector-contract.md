@@ -495,3 +495,16 @@ two happy-path tests through `connect` stand in front of it, each on mocked vend
 
 The swap test runs in core with the testkit's two fake connectors: one client that signs in, connects and uses the handle,
 run twice with nothing changed but the connector and its options.
+
+### 10.3 Live runs
+
+`@billfold/server/testkit` exports what a run against a vendor's test company needs, so no connector has a copy of it:
+
+- `signInLive({ connector, options, redirectUri, credentialsFile, ask? })` signs in once, writes the saved credentials to
+  a file, and gives the companies. `ask` gets the address to sign in at, and gives the address that the browser ended
+  on. Left out, it asks in the terminal, so it works with every `redirectUri` that a vendor accepts.
+- `openLive({ connector, options, companyId, credentialsFile, record? })` opens the company with the file, and writes the
+  file again after each refresh. One process at a time uses a file. It prints what core logs, apart from
+  `request_answered`. It throws when the company cannot be opened.
+- `recordingFetch({ path, signInUrls })` adds each request and its answer to a file. It keeps no header, and no body of
+  an exchange whose address starts with one of `signInUrls`. `openLive` uses it when `record` is given.

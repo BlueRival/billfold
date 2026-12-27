@@ -45,13 +45,16 @@ Each fault says where it is and what is wrong:
 
 ## Functions
 
-| Export                                          | What it does                                                            |
-| ----------------------------------------------- | ----------------------------------------------------------------------- |
-| [`runConnectorContract`](#runconnectorcontract) | Checks a connector against the connector contract, on fixture files.    |
-| [`runClientSuite`](#runclientsuite)             | Uses a real test company through a connection, and checks every answer. |
-| [`mockFetch`](#mockfetch)                       | A `fetch` that answers with what you give it, and keeps every request.  |
-| [`FakeClock`](#fakeclock)                       | A mock clock that moves only when the test moves it.                    |
-| [`mockLogger`](#mocklogger)                     | A logger that keeps every entry.                                        |
+| Export                                          | What it does                                                               |
+| ----------------------------------------------- | -------------------------------------------------------------------------- |
+| [`runConnectorContract`](#runconnectorcontract) | Checks a connector against the connector contract, on fixture files.       |
+| [`runClientSuite`](#runclientsuite)             | Uses a real test company through a connection, and checks every answer.    |
+| [`mockFetch`](#mockfetch)                       | A `fetch` that answers with what you give it, and keeps every request.     |
+| [`FakeClock`](#fakeclock)                       | A mock clock that moves only when the test moves it.                       |
+| [`mockLogger`](#mocklogger)                     | A logger that keeps every entry.                                           |
+| [`signInLive`](#signinlive-and-openlive)        | Signs in to a real test company once, and saves the credentials to a file. |
+| [`openLive`](#signinlive-and-openlive)          | Opens that company, and keeps the file up to date.                         |
+| [`recordingFetch`](#recordingfetch)             | A `fetch` that adds each request and its answer to a file.                 |
 
 It works with `import` and with `require`, and brings its own TypeScript types.
 
@@ -97,17 +100,13 @@ One call, `v1/invoice/not-found.json`:
 
 ```javascript
 const faults = await runClientSuite({
-  open: async () => {
-    const connection = await connect({
+  open: () =>
+    openLive({
       connector,
       options,
-      credentials,
       companyId,
-      updateCredentials,
-    });
-    if (!connection.ok) throw new Error(connection.error.code);
-    return connection.value;
-  },
+      credentialsFile: 'credentials.txt',
+    }),
 });
 ```
 
@@ -156,3 +155,53 @@ logger.entries; // [{ level: 'warn', event: 'adapter_retiring', fields: { adapte
 ```
 
 Pass it as the `logger` of `connect`.
+
+## signInLive and openLive
+
+Sign in once, for example in a script of your own:
+
+```javascript
+const companies = await signInLive({
+  connector,
+  options: {
+    clientId: process.env.CLIENT_ID,
+    clientSecret: process.env.CLIENT_SECRET,
+  },
+  redirectUri: 'https://example.com/callback',
+  credentialsFile: 'credentials.txt',
+});
+console.log(companies); // [{ companyId: '...', name: '...' }]
+```
+
+It prints an address. Open it, sign in to the test company, and paste the address that the browser ends on. The page there
+may be an error, because nothing has to answer at `redirectUri`. The vendor must know that address as one of your app. Pass
+`ask` to do this step without the terminal.
+
+After that, `openLive` opens a company of the sign-in as often as you like:
+
+```javascript
+const connection = await openLive({
+  connector,
+  options,
+  companyId,
+  credentialsFile: 'credentials.txt',
+});
+```
+
+It writes the file again after each token refresh, so let only one process use it at a time. It prints what Billfold logs, and
+throws when the company cannot be opened. The file holds tokens: keep it out of your repository.
+
+## recordingFetch
+
+```javascript
+const fetch = recordingFetch({
+  path: 'exchanges.jsonl',
+  signInUrls: ['https://auth.example.com/'],
+});
+```
+
+It adds each request and its answer to the file, one JSON line each, with their times. It keeps no headers, and no body of an
+address that starts with one of `signInUrls`, because those hold tokens. Name every address of the sign-in there. All other
+bodies are kept whole: remove the data of the company before you make a fixture of them.
+
+`openLive` records in the same way when you pass `record: { path, signInUrls }`.

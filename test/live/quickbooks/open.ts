@@ -11,7 +11,7 @@ import type {
 } from '@billfold/server';
 import { z } from 'zod';
 import { quickbooks } from '../../../connectors/quickbooks/src/index';
-import { recordingFetch } from '../record';
+import { recordingFetch } from '../../../src/testkit/live/record';
 import { readTokens, savedFrom, writeTokens } from './tokens';
 
 export const Env = z.object({
@@ -20,17 +20,15 @@ export const Env = z.object({
   // Live tests write records, so they never run against a real company.
   QUICKBOOKS_ENVIRONMENT: z.literal('sandbox'),
   QUICKBOOKS_TOKENS_FILE: z.string().min(1),
-  // Optional: a file to append each exchange to. See ../record.ts.
+  // Optional: a file to append each exchange to. See src/testkit/live/record.ts.
   QUICKBOOKS_RECORD_TO: z.string().min(1).optional(),
 });
 
 // The token and revoke endpoints that connectors/quickbooks/src/auth.ts calls. Both carry tokens.
-const SIGN_IN_HOSTS = [
+const signInUrls = [
   'https://oauth.platform.intuit.com/',
   'https://developer.api.intuit.com/',
 ];
-const isSignIn = (url: string): boolean =>
-  SIGN_IN_HOSTS.some(host => url.startsWith(host));
 
 // Core logs operations, outcomes and field paths, never a vendor's text. Requests that were
 // answered are left out, because there are hundreds.
@@ -42,7 +40,9 @@ const print: Logger['debug'] = (event, fields) => {
 const logger: Logger = { debug: print, info: print, warn: print, error: print };
 
 const fetchFor = (record: string | undefined) =>
-  record === undefined ? {} : { fetch: recordingFetch(record, isSignIn) };
+  record === undefined
+    ? {}
+    : { fetch: recordingFetch({ path: record, signInUrls }) };
 
 export async function open(
   env: z.infer<typeof Env>,
