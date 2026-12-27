@@ -2,8 +2,8 @@ import type { Clock } from '../contract/clock';
 import type { NativeAging, ReportRequestOf } from '../contract/native-reports';
 import type { CompanyInfo } from '../model/company';
 import { createError } from '../model/errors';
-import type { ObjectType } from '../model/operations';
-import type { LocalDate, RemoteId } from '../model/primitives';
+import type { Capabilities } from '../model/operations';
+import type { CurrencyCode, LocalDate, RemoteId } from '../model/primitives';
 import { ReportRequest } from '../model/reports';
 import type { AgedReport } from '../model/reports';
 import { err, ok } from '../model/result';
@@ -70,14 +70,23 @@ interface AgingSources<K extends AgedKind> extends OpenLists {
 
 type OpenItems = Pick<AgingSource, 'documents' | 'credits' | 'payments'>;
 
-/** What was open on a day in the past. */
-async function openBefore(
-  lists: OpenLists,
-  absent: readonly ObjectType[],
-  day: LocalDate,
-): Promise<Result<OpenItems>> {
-  const all = await everythingOf(lists, absent);
-  return all.ok ? openOn(all.value, day) : all;
+/** The records that the books hold: all, or those in the home currency when the books hold no other. */
+function heldOf<T extends OpenItems>(
+  { ledgerCurrencies }: Capabilities,
+  home: CurrencyCode,
+  records: T,
+): T {
+  if (ledgerCurrencies !== 'home_only') {
+    return records;
+  }
+  const isHome = ({ currency }: { readonly currency: CurrencyCode }): boolean =>
+    currency === home;
+  return {
+    ...records,
+    documents: records.documents.filter(isHome),
+    credits: records.credits.filter(isHome),
+    payments: records.payments.filter(isHome),
+  };
 }
 
 /** What is open today, or was open on a day before when the records of the connection say so. */
@@ -91,13 +100,19 @@ async function openAt(
 ): Promise<Result<OpenItems>> {
   const { asOf, kind } = request;
   const { absent = [], reports } = capabilities;
+  const { homeCurrency } = company;
   const now = today(company, clock);
   if (asOf === now) {
-    return await recordsOf(lists, absent);
+    const open = await recordsOf(lists, absent);
+    return open.ok ? ok(heldOf(capabilities, homeCurrency, open.value)) : open;
   }
-  return asOf < now && reports[kind]?.anyDay === true
-    ? await openBefore(lists, absent, asOf)
-    : err(createError('unsupported'));
+  if (asOf > now || reports[kind]?.anyDay !== true) {
+    return err(createError('unsupported'));
+  }
+  const all = await everythingOf(lists, absent);
+  return all.ok
+    ? openOn(heldOf(capabilities, homeCurrency, all.value), asOf)
+    : all;
 }
 
 /** Ages what is open on the day. */
