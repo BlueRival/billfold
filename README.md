@@ -39,14 +39,14 @@ Node.js 22.18.0 or newer. Works with `import` and with `require`.
 
 ## Connectors
 
-| Accounting system | Package                                                                                        | State                                                  |
-| ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| QuickBooks Online | [`@billfold/quickbooks`](https://github.com/BlueRival/billfold-quickbooks-connector)           | On npm                                                 |
-| Xero              | [`@billfold/xero`](https://github.com/BlueRival/billfold-xero-connector)                       | On npm                                                 |
-| FreshBooks        | [`@billfold/freshbooks`](https://github.com/BlueRival/billfold-freshbooks-connector)           | On npm                                                 |
-| Sage Intacct      | [`@billfold/sage-intacct`](https://github.com/BlueRival/billfold-sage-intacct-connector)       | Written, not released: not tried on a real company yet |
-| Sage Accounting   | [`@billfold/sage-accounting`](https://github.com/BlueRival/billfold-sage-accounting-connector) | Written, not released: not tried on a real company yet |
-| Zoho Books        | [`@billfold/zoho-books`](https://github.com/BlueRival/billfold-zoho-books-connector)           | Written, not released: not tried on a real company yet |
+| Accounting system | Package                                                                                        | State                                                          |
+| ----------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| QuickBooks Online | [`@billfold/quickbooks`](https://github.com/BlueRival/billfold-quickbooks-connector)           | On npm                                                         |
+| Xero              | [`@billfold/xero`](https://github.com/BlueRival/billfold-xero-connector)                       | On npm                                                         |
+| FreshBooks        | [`@billfold/freshbooks`](https://github.com/BlueRival/billfold-freshbooks-connector)           | On npm                                                         |
+| Sage Intacct      | [`@billfold/sage-intacct`](https://github.com/BlueRival/billfold-sage-intacct-connector)       | Written, not released: its documentation leaves questions open |
+| Sage Accounting   | [`@billfold/sage-accounting`](https://github.com/BlueRival/billfold-sage-accounting-connector) | Written, not released: its documentation leaves questions open |
+| Zoho Books        | [`@billfold/zoho-books`](https://github.com/BlueRival/billfold-zoho-books-connector)           | Written, not released: its documentation leaves questions open |
 
 More are planned. Billfold is not affiliated with or endorsed by any of these vendors. The README of each connector says
 how to register an app with the vendor, and what the connector cannot do.

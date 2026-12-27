@@ -22,8 +22,8 @@ of which spec file to read for which work.
 Built: the scaffold (M0), the unified model (M1, `src/model/`), the core runtime (M2, `src/runtime/`), the testkit
 (M3, `src/testkit/`), the computed reports (M4), and the connectors for QuickBooks Online (M5), Xero (M6) and FreshBooks
 (M8), which are released from their own repositories (M6b).
-The Sage Intacct connector (M7) is built in its own repository on mocked answers, and waits for a sandbox company. The
-Sage Accounting and Zoho Books (M9) connectors are built the same way, and wait for a trial business. Core alone connects
+The Sage Intacct connector (M7) is built in its own repository, and waits for a sandbox company that can answer what the
+documentation leaves out. The Sage Accounting and Zoho Books (M9) connectors wait for the same in a trial business. Core alone connects
 to no accounting system; a host installs a connector for that. Work follows `.agents/roadmap.md`.
 
 ## Manifest: read before acting
@@ -93,8 +93,8 @@ to no accounting system; a host installs a connector for that. Work follows `.ag
   (`.agents/connector-contract.md` section 1).
 - Nothing that a function or a handle returns carries a connector's id or a vendor's own names, codes, messages, versions or behavior. What differs between
   systems is a value in `Capabilities`, in accounting terms (`.agents/architecture.md` section 3.5).
-- A connector ships only when it passes the one client suite, unchanged, for every adapter
-  (`.agents/connector-contract.md` section 10.2).
+- A connector ships only when every adapter passes the connector contract suite, on mocked answers
+  (`.agents/connector-contract.md` section 10.1).
 - Each live version of a vendor's API is its own adapter inside the connector (`.agents/connector-contract.md`
   section 3).
 - Connectors never implement what core already does: retries, rate limiting, token refresh coordination,
@@ -111,6 +111,9 @@ to no accounting system; a host installs a connector for that. Work follows `.ag
 - Tests focus on one component. Core's tests never import a real connector. A connector's tests are mostly unit
   tests of the connector, plus one or two happy-path tests through `connect`; every vendor call in them is a mock
   (`.agents/build-and-test.md` section 11).
+- No test calls a vendor. Every vendor call in every test is a mock. A sandbox or developer environment is used only
+  to find out what the vendor's API documentation leaves out: a few calls by hand, outside the tests, whose result is
+  written down in the connector's notes and mocked from then on.
 - Tests are fast: no network, no real timers, no sleeps. The clock and the network are injected mocks. A slow test
   is a defect.
 - Never rely on timing for order, in code or tests. One step waits for a signal that the step before it is done.

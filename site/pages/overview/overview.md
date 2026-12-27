@@ -2,7 +2,7 @@ Test releases of billfold are on [npm](https://www.npmjs.com/package/@billfold/s
 
 Don't build on them yet. Anything in them can change before 1.0.0.
 
-Connectors for Sage Intacct, Sage Accounting and Zoho Books are written. They aren't on npm, because we haven't run them against a real company yet.
+Connectors for Sage Intacct, Sage Accounting and Zoho Books are written. They aren't on npm yet, because the vendors' documentation leaves questions that need a trial company to answer.
 
 ## Overview {#points}
 

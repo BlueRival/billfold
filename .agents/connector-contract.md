@@ -492,23 +492,10 @@ The record the suite makes to void or to delete carries no allocations when the 
 a void or a delete is never refused because the record is in use. A record that must have allocations, such as a
 payment in some systems, keeps them.
 
-For a real connector it runs in `npm run test:live` of its repository, against the vendor's sandbox, and a connector release needs it to
-pass for every adapter. It is not part of `npm test`: there the connector's own unit tests, the contract suite and one or
-two happy-path tests through `connect` stand in front of it, each on mocked vendor calls (`build-and-test.md` section
-11). In core it runs in `npm test` against the testkit's fake connectors.
+It never runs against an accounting system. In core it runs in `npm test` against the testkit's fake connectors. A
+connector may run it on a mock of its vendor. What a connector release needs is the contract suite of section 10.1, for
+every adapter, with the connector's own unit tests and one or two happy-path tests through `connect`, each on mocked
+vendor calls (`build-and-test.md` section 11).
 
 The swap test runs in core with the testkit's two fake connectors: one client that signs in, connects and uses the handle,
 run twice with nothing changed but the connector and its options.
-
-### 10.3 Live runs
-
-`@billfold/server/testkit` exports what a run against a vendor's test company needs, so no connector has a copy of it:
-
-- `signInLive({ connector, options, redirectUri, credentialsFile, ask? })` signs in once, writes the saved credentials to
-  a file, and gives the companies. `ask` gets the address to sign in at, and gives the address that the browser ended
-  on. Left out, it asks in the terminal, so it works with every `redirectUri` that a vendor accepts.
-- `openLive({ connector, options, companyId, credentialsFile, record? })` opens the company with the file, and writes the
-  file again after each refresh. One process at a time uses a file. It prints what core logs, apart from
-  `request_answered`. It throws when the company cannot be opened.
-- `recordingFetch({ path, signInUrls })` adds each request and its answer to a file. It keeps no header, and no body of
-  an exchange whose address starts with one of `signInUrls`. `openLive` uses it when `record` is given.

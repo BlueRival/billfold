@@ -312,8 +312,8 @@ Computation rules:
   on dates that old, `Capabilities` gets a generic earliest ledger date, decided in this spec first.
 - All computed amounts are in the company's home currency, from the ledger lines' home amounts.
 
-Correctness check: for connectors with both native and computed reports available (QuickBooks Online and Xero
-where the plan allows ledger lines), a live test compares computed and native results on the same sandbox data.
+Correctness check: the required cases of the computed reports (`build-and-test.md`) have amounts worked out by hand, and
+run on mocked ledger lines.
 
 ## 7. Errors
 
