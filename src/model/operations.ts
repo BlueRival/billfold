@@ -12,9 +12,11 @@ export const ObjectType = z.enum([
   'invoice',
   'credit_note',
   'payment',
+  'refund',
   'bill',
   'vendor_credit',
   'bill_payment',
+  'vendor_refund',
   'journal_entry',
   'ledger_line',
 ]);

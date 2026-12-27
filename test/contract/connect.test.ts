@@ -227,9 +227,11 @@ describe('connect', () => {
       invoices: 'invoice.list',
       creditNotes: 'credit_note.list',
       payments: 'payment.list',
+      refunds: 'refund.list',
       bills: 'bill.list',
       vendorCredits: 'vendor_credit.list',
       billPayments: 'bill_payment.list',
+      vendorRefunds: 'vendor_refund.list',
       journalEntries: 'journal_entry.list',
       ledgerLines: 'ledger_line.list',
     });

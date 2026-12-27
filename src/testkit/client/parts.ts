@@ -32,9 +32,11 @@ export function partOf(books: Connection, type: RecordType): Part {
     invoice: books.invoices,
     credit_note: books.creditNotes,
     payment: books.payments,
+    refund: books.refunds,
     bill: books.bills,
     vendor_credit: books.vendorCredits,
     bill_payment: books.billPayments,
+    vendor_refund: books.vendorRefunds,
     journal_entry: books.journalEntries,
   };
   return parts[type];

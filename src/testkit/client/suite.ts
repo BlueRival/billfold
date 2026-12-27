@@ -23,6 +23,8 @@ const TYPES: readonly RecordType[] = [
   'vendor_credit',
   'payment',
   'bill_payment',
+  'refund',
+  'vendor_refund',
   'journal_entry',
 ];
 const SETUP = TYPES.slice(0, 6);

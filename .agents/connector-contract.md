@@ -196,6 +196,8 @@ export type ObjectHandlers = {
   readonly bill?: ObjectHandler<Bill, BillCreate, BillUpdate>;
   readonly vendor_credit?: ObjectHandler<VendorCredit, VendorCreditCreate, VendorCreditUpdate>;
   readonly bill_payment?: ObjectHandler<BillPayment, BillPaymentCreate, never>;
+  readonly refund?: ObjectHandler<Refund, RefundCreate, never>;
+  readonly vendor_refund?: ObjectHandler<VendorRefund, VendorRefundCreate, never>;
   readonly journal_entry?: ObjectHandler<JournalEntry, JournalEntryCreate, JournalEntryUpdate>;
 };
 // A create with `options.key` sends the vendor's own key, made from the host's key, and never a new one. A vendor key

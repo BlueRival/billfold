@@ -27,6 +27,12 @@ import {
   Payment,
   PaymentCreate,
 } from './payments';
+import {
+  Refund,
+  RefundCreate,
+  VendorRefund,
+  VendorRefundCreate,
+} from './refunds';
 import { TaxRate } from './tax';
 import {
   TrackingCategory,
@@ -61,6 +67,7 @@ const SCHEMAS = {
     update: CreditNoteUpdate,
   },
   payment: { read: Payment, create: PaymentCreate, update: NONE },
+  refund: { read: Refund, create: RefundCreate, update: NONE },
   bill: { read: Bill, create: BillCreate, update: BillUpdate },
   vendor_credit: {
     read: VendorCredit,
@@ -68,6 +75,11 @@ const SCHEMAS = {
     update: VendorCreditUpdate,
   },
   bill_payment: { read: BillPayment, create: BillPaymentCreate, update: NONE },
+  vendor_refund: {
+    read: VendorRefund,
+    create: VendorRefundCreate,
+    update: NONE,
+  },
   journal_entry: {
     read: JournalEntry,
     create: JournalEntryCreate,

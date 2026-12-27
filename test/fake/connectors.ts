@@ -355,6 +355,8 @@ const FULL: Operations = {
   journal_entry: [...READS, ...CHANGES],
   payment: [...READS, 'create', 'void', ...REMOVES],
   bill_payment: [...READS, 'create', 'void', ...REMOVES],
+  refund: [...READS, 'create', 'void', ...REMOVES],
+  vendor_refund: [...READS, 'create', 'void', ...REMOVES],
 };
 
 const ACCRUAL = { basis: ['accrual'] } as const;
