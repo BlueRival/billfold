@@ -262,7 +262,7 @@ Rules for handlers:
 - Exception: a record whose kind has no unified equivalent (for example an account type or an item type that the
   unified model lacks, and that never posts to the ledger) is left out of lists, and `get` of it returns `not_found`.
   A list counts it when it decides whether a page was full. A write whose answer is such a record returns
-  `response_invalid`. Each connector names these kinds in `.agents/connectors.md`.
+  `response_invalid`. Each connector names these kinds in its own `.agents/decisions.md`.
 - A handler never ignores part of its input. What the vendor cannot take is `unsupported` in the adapter's `fields`,
   and core refuses it before the handler is called.
 - Core validates every handler result against the unified read schema before returning it to the host.
@@ -490,7 +490,7 @@ The record the suite makes to void or to delete carries no allocations when the 
 a void or a delete is never refused because the record is in use. A record that must have allocations, such as a
 payment in some systems, keeps them.
 
-For a real connector it runs in `npm run test:live`, against the vendor's sandbox, and a connector release needs it to
+For a real connector it runs in `npm run test:live` of its repository, against the vendor's sandbox, and a connector release needs it to
 pass for every adapter. It is not part of `npm test`: there the connector's own unit tests, the contract suite and one or
 two happy-path tests through `connect` stand in front of it, each on mocked vendor calls (`build-and-test.md` section
 11). In core it runs in `npm test` against the testkit's fake connectors.

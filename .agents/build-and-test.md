@@ -9,8 +9,7 @@
   and 27 is added from 2027-04-22.
 - If Node.js makes a breaking change to an API Billfold uses, Billfold keeps at most one line from before the change,
   and drops it as soon as the two newest lines both have the API after the change.
-- Core is the package at the root of the repo. Each connector has its own repository (section 11). Until a connector
-  has moved there, it is an npm workspace in `connectors/<id>/`.
+- Core is the package at the root of the repo. Each connector has its own repository (section 11).
 - TypeScript, compiled by `tsc` only. No bundler. Node.js runs the development scripts (`.mts`) as they are.
 
 ## 2. Dependencies
@@ -48,7 +47,6 @@ tsconfig.build.json      the build
 src/
   index.ts, index.mts    entry point for require, and for import
   testkit/
-connectors/<id>/         a connector that has not moved to its own repository yet (section 11)
 lint/                    our own lint rules and checks
 bin/                     build, metrics, pack test and CI scripts
 test/
@@ -112,9 +110,6 @@ Layers:
    point there with `import` and with `require`. Then it runs there each `javascript` code block of
    `site/pages/overview/examples/`, the examples of the website's overview page, and fails when one does not print
    exactly its lines that start with `// ` (`bin/example-rules.mts`).
-4. Live tests (`test/live/`, `npm run test:live`): opt-in, against vendor sandboxes, need env vars named in each
-   connector's README. They settle unsettled specifics and record new fixtures (scrubbed). Never run in `npm test` or
-   in CI by default.
 
 Required cases for credential refresh (core), each with a fake clock and a mock `updateCredentials` over one saved text:
 

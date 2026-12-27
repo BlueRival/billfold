@@ -1,6 +1,4 @@
-// The pack test: packs core, billfold (pointer/) and each connector in connectors/ exactly as they
-// would be published,
-// checks the files of each against its own allow list (bin/pack-rules.mts), installs the packed
+// The pack test: packs core and billfold (pointer/) exactly as they would be published, checks the files of each against its own allow list (bin/pack-rules.mts), installs the packed
 // files together into an empty project, and loads each entry point of each package there with
 // import and with require (test/consumer/load.mjs). It checks that billfold gives the same values
 // and the same types as core, from one copy of core. Then it runs there the examples of the
@@ -36,7 +34,6 @@ const Packed = z.tuple([
 ]);
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const connectors = join(root, 'connectors');
 
 const Named = z.object({ name: z.string() });
 const examples = join(root, 'site', 'pages', 'overview', 'examples');
@@ -58,14 +55,8 @@ interface Packed {
   readonly problems: readonly string[];
 }
 
-/** The folders of the packages, core first: its "prepack" builds the connectors too. */
-function packageFolders(): readonly string[] {
-  const ids = readdirSync(connectors, { withFileTypes: true })
-    .filter(entry => entry.isDirectory())
-    .map(entry => entry.name)
-    .toSorted((one, other) => one.localeCompare(other));
-  return [root, join(root, 'pointer'), ...ids.map(id => join(connectors, id))];
-}
+/** The folders of the packages. */
+const FOLDERS: readonly string[] = [root, join(root, 'pointer')];
 
 // Packs the package in the source folder into the folder. Returns the packed file's path and
 // the paths of the files in it.
@@ -223,7 +214,7 @@ function main(): number {
   const folder = join(scratch, 'project');
   mkdirSync(folder);
   try {
-    const packed = packageFolders().map(source => packChecked(source, folder));
+    const packed = FOLDERS.map(source => packChecked(source, folder));
     if (!report(packed.flatMap(one => one.problems))) {
       return 1;
     }

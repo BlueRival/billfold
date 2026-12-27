@@ -1,3 +1,7 @@
+## 0.0.75 - 2026-12-27
+
+- Internal: the repository no longer holds copies of the connectors.
+
 ## 0.0.74 - 2026-12-27
 
 - The website says which connectors can be tried now.
