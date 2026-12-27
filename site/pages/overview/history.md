@@ -1,3 +1,7 @@
+## 0.0.92 - 2026-12-27
+
+- Internal: Codecov checks the coverage floor of 90 percent.
+
 ## 0.0.91 - 2026-12-27
 
 - Internal: the README and the page of the testkit are up to date.
