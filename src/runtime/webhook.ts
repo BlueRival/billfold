@@ -3,13 +3,19 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import type { Connector } from '../contract/connector';
 import type { Logger } from '../contract/logger';
-import type { WebhookContent, WebhookRequest } from '../contract/webhook';
+import type {
+  WebhookCode,
+  WebhookContent,
+  WebhookReader,
+  WebhookRequest,
+} from '../contract/webhook';
 import { createError } from '../model/errors';
 import { ObjectType } from '../model/operations';
 import type { Options } from '../model/options';
 import { TenantId } from '../model/primitives';
 import { err, ok } from '../model/result';
 import type { Result } from '../model/result';
+import { WebhookConfirm } from '../model/webhooks';
 import type { Webhook } from '../model/webhooks';
 import { guard } from './guard';
 import { resolveServices } from './services';
@@ -25,7 +31,8 @@ const Values = z
   .readonly();
 
 const Input = z.object({
-  secret: z.string().min(1),
+  // One for each registration, where the system has several. None before the first is confirmed.
+  secret: z.union([z.string().min(1), z.array(z.string().min(1)).readonly()]),
   headers: Values,
   query: Values.default({}),
   // Text that was parsed and written again has another signature, so an object is refused.
@@ -127,6 +134,42 @@ function toWebhook(
     : content;
 }
 
+/** What the host gets when the system asks whether the address is the host's. */
+function toConfirm(
+  { tenantId, code }: WebhookCode,
+  logger: Logger,
+): Result<Webhook> {
+  const told = { logger, operation: 'webhook' };
+  const asked = validateAnswer(
+    WebhookConfirm,
+    { companyId: tenantId, code },
+    told,
+  );
+  return asked.ok
+    ? ok({
+        reply: { status: 200, body: '' },
+        changes: [],
+        confirm: asked.value,
+      })
+    : asked;
+}
+
+/** Reads it with the first secret that it was signed with. */
+function readWith(
+  webhooks: WebhookReader,
+  request: WebhookRequest,
+  secrets: readonly string[],
+): Result<WebhookContent> {
+  let read: Result<WebhookContent> = err(createError('permission_denied'));
+  for (const secret of secrets) {
+    read = webhooks.read(request, secret);
+    if (read.ok || read.error.code !== 'permission_denied') {
+      return read;
+    }
+  }
+  return read;
+}
+
 /**
  * Reads a webhook: whether the accounting system sent it, what to answer, and what changed. It
  * sends nothing. `unsupported` when the connector reads no webhooks.
@@ -154,6 +197,9 @@ export async function readWebhook(
       query: flatten(query),
       ...readBody(body),
     };
-    return toWebhook(webhooks.read(request, secret), logger);
+    const asked = webhooks.confirmOf?.(request);
+    return asked === undefined
+      ? toWebhook(readWith(webhooks, request, [secret].flat()), logger)
+      : toConfirm(asked, logger);
   });
 }

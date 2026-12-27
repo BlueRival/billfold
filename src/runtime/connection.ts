@@ -11,6 +11,8 @@ import type { LedgerLines, ReadHome, Records } from './records';
 import { createReports } from './reports';
 import type { ReportSources, Reports } from './reports';
 import { validateAnswer } from './validate';
+import { createWebhooks } from './webhook-setup';
+import type { Webhooks } from './webhook-setup';
 
 /** A handle to the books of one company. */
 export interface Connection {
@@ -35,6 +37,8 @@ export interface Connection {
   };
   /** The financial reports. Each one this connection cannot make gives `unsupported`. */
   readonly reports: Reports;
+  /** Turns the webhooks of the company on and off. `readWebhook` reads them. */
+  readonly webhooks: Webhooks;
   /** Says what this connection can do, down to the field. The rest gives `unsupported`. */
   readonly capabilities: () => Capabilities;
 }
@@ -129,6 +133,7 @@ export function createConnection(caller: Caller): Connection {
     journalEntries: records('journal_entry'),
     company: { get: async (options = {}) => await getCompany(caller, options) },
     reports: createReports(sources, { capabilities, clock: services.clock }),
+    webhooks: createWebhooks(caller),
     capabilities: () => capabilities,
   };
 }

@@ -16,7 +16,7 @@ import type { CallContext } from './context';
 import type { CompanyHandler, LedgerHandler, ObjectHandlers } from './handlers';
 import type { Classifier } from './http';
 import type { ReportHandlers } from './native-reports';
-import type { WebhookReader } from './webhook';
+import type { WebhookReader, WebhookSetup } from './webhook';
 
 /** What is true of an accounting system whichever version of its API is used. */
 export const ConnectorManifest = z
@@ -35,7 +35,7 @@ export type ConnectorManifest = z.infer<typeof ConnectorManifest>;
 /** `Capabilities` without the operations, which follow from the handlers. */
 export interface AdapterCapabilities extends Omit<
   Capabilities,
-  'objects' | 'reports'
+  'objects' | 'reports' | 'webhookSetup'
 > {
   readonly objects: {
     readonly [K in ObjectType]?: Omit<ObjectCapabilities, 'operations'>;
@@ -59,6 +59,8 @@ export interface Adapter {
   readonly ledger?: LedgerHandler;
   /** The reports the adapter reads from its vendor. Core computes the others. */
   readonly reports?: ReportHandlers;
+  /** Absent when webhooks are turned on in the vendor's portal, or there are none. */
+  readonly webhookSetup?: WebhookSetup;
 }
 
 /** Which adapter serves a company, and what that company can do with it. */

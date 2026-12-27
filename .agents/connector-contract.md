@@ -47,6 +47,7 @@ export interface Adapter {
   readonly objects: ObjectHandlers;
   readonly reports?: ReportHandlers;
   readonly ledger?: LedgerHandler;          // needed for any computed report except aging
+  readonly webhookSetup?: WebhookSetup;     // absent: webhooks are turned on in the vendor's portal (section 4.1)
 }
 ```
 
@@ -152,6 +153,14 @@ export interface WebhookReader {
     changes: readonly { tenantId: TenantId; types: readonly ObjectType[] }[];
     answer?: string;                          // what the vendor wants back in the body
   }>;
+  // The code in a request that asks whether the address is the host's. Core asks this first.
+  confirmOf?(request: WebhookRequest): { tenantId: TenantId; code: string } | undefined;
+}
+// On an adapter, as `webhookSetup`, when the vendor has an API that turns webhooks on.
+export interface WebhookSetup {
+  turnOn(ctx: CallContext, input: { address: string; types: readonly ObjectType[] }): Promise<Result<void>>;
+  confirm(ctx: CallContext, code: string): Promise<Result<{ secret: string }>>;
+  turnOff(ctx: CallContext, address: string): Promise<Result<void>>;
 }
 export interface WebhookRequest {
   readonly headers: Readonly<Record<string, string>>;        // names in small letters
@@ -168,6 +177,12 @@ export interface WebhookRequest {
 - `types` holds every type that the record can be. A record of a type the unified model lacks gets an empty list, and core
   leaves it out. Core puts the changes of one company together.
 - The types that the vendor sends webhooks for have `webhooks: true` in the adapter's capabilities.
+- `turnOn` gets the types of the connection that have it. It first reads what is registered for the address, asks for what is
+  missing, and has the vendor send its code again for what is not confirmed. So the same call can be sent twice.
+- `code` is a text of the connector's own, which holds all that `confirm` needs. `confirm` gives `validation_failed` for a text
+  that is no such code.
+- Core sets `webhookSetup` in the capabilities from the handler. The fixtures of the contract suite do not cover it: the
+  connector's unit tests do.
 
 ## 5. Object handlers
 

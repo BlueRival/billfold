@@ -369,6 +369,31 @@ const read = await billfold.readWebhook({
   can send any.
 - One webhook can be about several companies, and about companies that the host no longer keeps.
 - `secret` is not one of the connector's options, because some systems have one for each address or each company.
-- Turning webhooks on at the system is up to the host for now: in the system's developer portal, or through its API. An
-  operation that does it is designed with the first connector whose system needs its API for it.
-- `readWebhook` sends nothing and keeps nothing. A system that asks for a proof of the address gets it in `reply.body`.
+- `secret` can be a list, for a system that has one for each registration: a webhook is read with the one that it was signed
+  with. The list can be empty as long as nothing is confirmed.
+- `readWebhook` sends nothing and keeps nothing. A system that asks for a proof of the address gets it in `reply.body`, or
+  through `confirm` (below).
+
+Webhooks are turned on in the developer portal of the system, or through the connection when `capabilities().webhookSetup`
+is true:
+
+```ts
+await connection.webhooks.turnOn({ address: 'https://example.com/webhooks/company-1' });
+
+// In the handler of that address, after `readWebhook` and after the answer with `reply`:
+if (read.value.confirm) {
+  const { companyId, code } = read.value.confirm;
+  const confirmed = await connectionTo(companyId).webhooks.confirm({ code });
+  // Add confirmed.value.secret to the secrets that are stored for this address.
+}
+
+await connection.webhooks.turnOff({ address: 'https://example.com/webhooks/company-1' });
+```
+
+- `turnOn` asks for a webhook of every type that has `webhooks` in the capabilities. Called again, it asks for what is
+  missing, and has the system send the code again for what was not confirmed. So a call that failed halfway is repeated.
+- `confirm` in what `readWebhook` gives is a question of the system, whether the address is the host's. There can be several
+  for one `turnOn`, each with a secret of its own. Nobody signs that request. A false code is refused by the system when
+  `webhooks.confirm` sends it, so its secret is never stored. The code can hold the secret, so the host does not log it.
+- A secret that was lost is replaced by `turnOff` and then `turnOn`.
+- None of the three changes the books, so a connection that may only read has them too.

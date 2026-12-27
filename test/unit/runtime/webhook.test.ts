@@ -129,6 +129,83 @@ describe('reading a webhook', () => {
   });
 });
 
+/** The system signs with one secret. */
+function signedWith(right: string) {
+  const tried: string[] = [];
+  const connector = fakeConnector({
+    webhooks: {
+      read: (_request, secret) => {
+        tried.push(secret);
+        return secret === right
+          ? ok({ changes: [{ tenantId: ACME, types: ['bill'] }] })
+          : err(createError('permission_denied'));
+      },
+    },
+  });
+  const read = async (secret: readonly string[]) =>
+    await readWebhook({
+      connector,
+      options: {},
+      logger: mockLogger(),
+      secret,
+      headers: {},
+      body: 'x',
+    });
+  return { read, tried };
+}
+
+describe('a webhook with several secrets', () => {
+  it('is read with the one that it was signed with', async () => {
+    const { read, tried } = signedWith('b');
+    expect(await read(['a', 'b', 'c'])).toMatchObject({
+      value: { changes: [{ companyId: 't1', types: ['bill'] }] },
+    });
+    expect(tried).toEqual(['a', 'b']);
+  });
+
+  it('is refused when none is right, or there is none yet', async () => {
+    const { read, tried } = signedWith('b');
+    const refused = ok({ reply: { status: 401, body: '' }, changes: [] });
+    expect(await read(['a', 'c'])).toEqual(refused);
+    expect(await read([])).toEqual(refused);
+    expect(tried).toEqual(['a', 'c']);
+  });
+});
+
+const asking = (code: string) =>
+  fakeConnector({
+    webhooks: {
+      read: () => err(createError('permission_denied')),
+      confirmOf: ({ body }) =>
+        body === 'ask' ? { tenantId: ACME, code } : undefined,
+    },
+  });
+
+describe('a request that asks whether the address is right', () => {
+  it('gives the code to confirm it with, before there is a secret', async () => {
+    const { read } = says({ changes: [] });
+    expect(
+      await read({ connector: asking('1 abc'), secret: [], body: 'ask' }),
+    ).toEqual(
+      ok({
+        reply: { status: 200, body: '' },
+        changes: [],
+        confirm: { companyId: 't1', code: '1 abc' },
+      }),
+    );
+  });
+
+  it('is not taken for a webhook, and no webhook for it', async () => {
+    const { read } = says({ changes: [] });
+    expect(await read({ connector: asking('1 abc') })).toMatchObject({
+      value: { reply: { status: 401 } },
+    });
+    expect(await read({ connector: asking(''), body: 'ask' })).toMatchObject({
+      error: { code: 'response_invalid' },
+    });
+  });
+});
+
 describe('the signature of a webhook', () => {
   // These bytes are not text, so a body that was made into text has another signature.
   const bytes = new Uint8Array([0xff, 0x00, 0x7b]);

@@ -82,6 +82,7 @@ export function capabilitiesOf(adapter: Adapter): Capabilities {
       operationsOf(adapter, type),
     ),
     reports: withDays(adapter),
+    ...(adapter.webhookSetup === undefined ? {} : { webhookSetup: true }),
   };
 }
 

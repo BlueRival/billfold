@@ -200,6 +200,11 @@ export const Capabilities = z
      */
     absent: z.array(ObjectType).readonly().exactOptional(),
     reports: z.partialRecord(ReportKind, ReportCapabilities).readonly(),
+    /**
+     * `webhooks` of the connection can turn webhooks on and off. Left out when that is done in the
+     * developer portal of the accounting system, or when it sends none.
+     */
+    webhookSetup: z.literal(true).exactOptional(),
   })
   .readonly();
 export type Capabilities = z.infer<typeof Capabilities>;
