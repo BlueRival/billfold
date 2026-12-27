@@ -5,7 +5,7 @@
 Core is the npm package `@billfold/server`, with `package.json` at the root of this repository. The npm package `billfold`,
 in `pointer/`, holds no code: it depends on `@billfold/server` and hands on its three entry points, so there is one copy of
 core whichever name a host imports. Nothing in this project imports `billfold`. Each connector is its own npm package, `@billfold/<id>`, in its own repository, `BlueRival/billfold-<id>-connector` (`build-and-test.md` section 11).
-A connector that has not moved yet is in `connectors/<id>/`, an npm workspace of the root. A host installs core and only
+A host installs core and only
 the connectors it uses.
 
 | Import | Where | Contents |

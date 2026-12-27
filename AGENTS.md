@@ -9,7 +9,7 @@ and financial reports through one set of types, whichever system is behind the h
 - The npm package `billfold`, in `pointer/`, only points to `@billfold/server`. Nothing here imports it.
 - Core holds everything that is the same for every accounting system.
 - Each connector is its own npm package, `@billfold/<id>` (for example `@billfold/xero`), in its own repository,
-  `BlueRival/billfold-<id>-connector`; until it moves there, in `connectors/<id>/`. It is
+  `BlueRival/billfold-<id>-connector`. It is
   the only code that knows one vendor's API. It translates between that vendor's language and the unified model.
 - Every package ships ESM, CommonJS and type declarations, so TypeScript and plain JavaScript (`import` or
   `require`) projects use the same packages.
@@ -21,7 +21,7 @@ of which spec file to read for which work.
 
 Built: the scaffold (M0), the unified model (M1, `src/model/`), the core runtime (M2, `src/runtime/`), the testkit
 (M3, `src/testkit/`), the computed reports (M4), and the connectors for QuickBooks Online (M5), Xero (M6) and FreshBooks
-(M8), which are released from their own repositories (M6b). The copies in `connectors/` are old and wait for their removal.
+(M8), which are released from their own repositories (M6b).
 The Sage Intacct connector (M7) is built in its own repository on mocked answers, and waits for a sandbox company. The
 Sage Accounting and Zoho Books (M9) connectors are built the same way, and wait for a trial business. Core alone connects
 to no accounting system; a host installs a connector for that. Work follows `.agents/roadmap.md`.
@@ -34,7 +34,7 @@ to no accounting system; a host installs a connector for that. Work follows `.ag
 | `.agents/unified-model.md` | Before writing or changing a unified schema, a type, a mapping to or from a vendor, or a report. |
 | `.agents/connector-contract.md` | Before writing or changing a connector, the connector interface, or the testkit. |
 | `.agents/auth.md` | Before any work on the optional auth, transport or storage packages, or on `refreshSignIn` and `signInEndsAt` in core. |
-| `.agents/connectors.md` | Before working on one specific connector: the decisions already made for that vendor. |
+| `.agents/connectors.md` | Before working on one specific connector: the decisions already made for that vendor, or where they are. |
 | `.agents/vendors/<vendor>.md` | Before writing code against a vendor's API: research notes with a source URL per fact. |
 | `.agents/build-and-test.md` | Before changing packaging, build, lint, test setup, CI, dependencies, or the metrics. |
 | `.agents/roadmap.md` | Choosing the next piece of work, or deciding whether a milestone is done. |
@@ -177,8 +177,6 @@ to no accounting system; a host installs a connector for that. Work follows `.ag
 |---|---|
 | `npm run build` | Builds the package into `dist`: CommonJS, the ESM entries and declarations. |
 | `npm test` | All unit and contract tests. |
-| `npm test -- test/connectors/<id>` | Tests of one connector. |
-| `npm run test:live -- test/live/<id>` | Live tests against a vendor sandbox. Needs sandbox credentials in env vars. Never part of `npm test`. |
 | `npm run lint` | oxlint with the type-aware rules, the search for suppression comments, and the ASCII check. |
 | `npm run typecheck` | Type check of the library, its tests and the scripts. |
 | `npm run typecheck:package` | Builds, then checks the package as a user sees it: types and loading, with import and with require. |
