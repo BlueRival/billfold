@@ -57,6 +57,14 @@ describe('RefundCreate', () => {
     },
   );
 
+  it('is above zero when it is made, and can be zero once it is void', () => {
+    const none = { ...recorded(), amount: 0, status: 'void' };
+    expect(RefundCreate.safeParse({ ...refund(), amount: 0 }).success).toBe(
+      false,
+    );
+    expect(Refund.parse(none)).toEqual(none);
+  });
+
   it('refuses an allocation below zero', () => {
     const input = refund(of('credit_note', -1));
     expect(RefundCreate.safeParse(input).error?.issues).toMatchObject([
