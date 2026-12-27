@@ -64,7 +64,7 @@ const ReadFields = {
   ...RecordMeta,
   ...PaymentFields,
   status: PaymentStatus,
-  /** What is left of the amount after the allocations. */
+  /** What can still be used: the amount without the allocations and without what was paid back. */
   unallocated: MinorAmount,
 };
 

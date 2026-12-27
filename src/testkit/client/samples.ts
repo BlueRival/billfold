@@ -266,14 +266,18 @@ type DocumentType = keyof typeof DOCUMENTS;
 const PAYMENTS = {
   payment: { pays: 'invoice' },
   bill_payment: { pays: 'bill' },
+  refund: { pays: 'credit_note' },
+  vendor_refund: { pays: 'vendor_credit' },
 } as const;
 
-/** The type of document that a payment or a credit pays. */
+/** The type of document that a payment, a credit or a refund is for. */
 export const PAID: Readonly<Partial<Record<RecordType, RecordType>>> = {
   credit_note: DOCUMENTS.credit_note.pays,
   vendor_credit: DOCUMENTS.vendor_credit.pays,
   payment: PAYMENTS.payment.pays,
   bill_payment: PAYMENTS.bill_payment.pays,
+  refund: PAYMENTS.refund.pays,
+  vendor_refund: PAYMENTS.vendor_refund.pays,
 };
 
 /** A document that something can still be paid on. */
@@ -487,5 +491,7 @@ export const SAMPLES: Readonly<Record<RecordType, readonly Make[]>> = {
   vendor_credit: documents('vendor_credit'),
   payment: payments('payment'),
   bill_payment: payments('bill_payment'),
+  refund: payments('refund'),
+  vendor_refund: payments('vendor_refund'),
   journal_entry: entries,
 };

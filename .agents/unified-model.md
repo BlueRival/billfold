@@ -292,7 +292,7 @@ const PaymentBase = {
   reference: z.string().optional(),
   memo: z.string().optional(),
   allocations: z.array(PaymentAllocation).readonly(),
-  unallocated: MinorAmount,
+  unallocated: MinorAmount,              // what can still be used: without the allocations and what was paid back
 };
 export const Payment = z.object(PaymentBase).readonly();       // from a customer; allocations to invoice, credit_note or journal_entry
 export const BillPayment = z.object(PaymentBase).readonly();   // to a vendor; allocations to bill, vendor_credit or journal_entry
@@ -303,6 +303,33 @@ export const BillPayment = z.object(PaymentBase).readonly();   // to a vendor; a
 // entry is owed by the contact, like an invoice or a bill, and negative when it is owed to the contact, like a
 // credit; it counts with its own sign.
 ```
+
+### 6.1 Refunds
+
+A refund is money that moves the other way: back to a customer, or back from a vendor. It is a record of its own and not a
+payment, because a host that adds up payments would count it with the wrong sign.
+
+```ts
+export const RefundAllocation = z.object({
+  documentType: z.enum(['credit_note', 'payment', 'vendor_credit', 'bill_payment']),
+  documentId: RemoteId,
+  amount: MinorAmount.positive(),
+}).readonly();
+// Refund and VendorRefund have the fields of a payment. `amount` is above zero. `accountId` is the account that the money
+// comes out of, or for a vendor refund goes into. `unallocated` is what is left of the amount after its allocations.
+export const Refund = z.object({ ... }).readonly();        // to a customer; allocations to credit_note or payment
+export const VendorRefund = z.object({ ... }).readonly();  // from a vendor; allocations to vendor_credit or bill_payment
+// RefundCreate and VendorRefundCreate: no RecordMeta, status, unallocated. The allocations do not exceed the amount.
+```
+
+- A refund of a credit note lowers its `balance`, and a refund of a payment lowers its `unallocated`. So both always say
+  what can still be used. After an overpayment of 100, of which 30 was used and 20 was paid back, the payment has `amount`
+  100, allocations of 30 and `unallocated` 50, and a refund of 20 names it.
+- A system that keeps a refund on the payment or the credit, and has no record of its own for it, gives it an id that the
+  connector makes from the id of that record.
+- A refund cannot be updated, like a payment.
+- The aged reports that core computes use what is left of documents, credits and payments. They do not count the
+  `unallocated` part of a refund.
 
 ## 7. Journals and ledger lines
 
@@ -336,8 +363,8 @@ export const JournalEntry = z.object({
 // Read only. One posting to one account, from any source transaction. Used for computed reports and the general
 // ledger. A connector synthesizes a stable id when the vendor has none (source id plus line index).
 export const LedgerSource = z.enum([
-  'invoice', 'credit_note', 'payment', 'bill', 'vendor_credit', 'bill_payment', 'journal_entry', 'bank_transaction',
-  'other',
+  'invoice', 'credit_note', 'payment', 'refund', 'bill', 'vendor_credit', 'bill_payment', 'vendor_refund',
+  'journal_entry', 'bank_transaction', 'other',
 ]);
 export const LedgerLine = z.object({
   id: RemoteId,
@@ -360,7 +387,8 @@ export const LedgerLine = z.object({
 ```ts
 export const ObjectType = z.enum([
   'account', 'contact', 'item', 'tax_rate', 'tracking_category', 'tracking_option',
-  'invoice', 'credit_note', 'payment', 'bill', 'vendor_credit', 'bill_payment', 'journal_entry', 'ledger_line',
+  'invoice', 'credit_note', 'payment', 'refund', 'bill', 'vendor_credit', 'bill_payment', 'vendor_refund',
+  'journal_entry', 'ledger_line',
 ]);
 // Company info is a single record per connection: books.company.get().
 

@@ -31,6 +31,7 @@ export type { Page } from './model/operations';
 export * from './model/options';
 export type { RecordType } from './model/objects';
 export * from './model/payments';
+export * from './model/refunds';
 export {
   CountryCode,
   CurrencyCode,

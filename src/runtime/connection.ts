@@ -23,9 +23,11 @@ export interface Connection {
   readonly invoices: Records<'invoice'>;
   readonly creditNotes: Records<'credit_note'>;
   readonly payments: Records<'payment'>;
+  readonly refunds: Records<'refund'>;
   readonly bills: Records<'bill'>;
   readonly vendorCredits: Records<'vendor_credit'>;
   readonly billPayments: Records<'bill_payment'>;
+  readonly vendorRefunds: Records<'vendor_refund'>;
   readonly journalEntries: Records<'journal_entry'>;
   readonly ledgerLines: LedgerLines;
   readonly company: {
@@ -122,6 +124,8 @@ export function createConnection(caller: Caller): Connection {
     taxRates: records('tax_rate'),
     trackingCategories: records('tracking_category'),
     trackingOptions: records('tracking_option'),
+    refunds: records('refund'),
+    vendorRefunds: records('vendor_refund'),
     journalEntries: records('journal_entry'),
     company: { get: async (options = {}) => await getCompany(caller, options) },
     reports: createReports(sources, { capabilities, clock: services.clock }),

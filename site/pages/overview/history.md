@@ -1,3 +1,8 @@
+## 0.0.83 - 2026-12-27
+
+- Added: `refunds` and `vendorRefunds` on a connection, for money that is paid back. No connector offers them yet, and `capabilities()` says when one does.
+- A ledger line can come from a `refund` or a `vendor_refund`.
+
 ## 0.0.82 - 2026-12-27
 
 - Internal: the capability table shows what the connectors can do with tracking categories and options.

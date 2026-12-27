@@ -24,7 +24,12 @@ const SETUP: readonly RecordType[] = [
   'tracking_category',
   'tracking_option',
 ];
-const PAYMENTS: readonly RecordType[] = ['payment', 'bill_payment'];
+const PAYMENTS: readonly RecordType[] = [
+  'payment',
+  'bill_payment',
+  'refund',
+  'vendor_refund',
+];
 
 export const isSetup = (type: RecordType): boolean => SETUP.includes(type);
 const isPayment = (type: RecordType): boolean => PAYMENTS.includes(type);

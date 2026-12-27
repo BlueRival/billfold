@@ -274,9 +274,11 @@ function handlersOf(wire: Wire, product: Product): ObjectHandlers {
     invoice: handlerOf(wire, product, 'invoice'),
     credit_note: handlerOf(wire, product, 'credit_note'),
     payment: handlerOf(wire, product, 'payment'),
+    refund: handlerOf(wire, product, 'refund'),
     bill: handlerOf(wire, product, 'bill'),
     vendor_credit: handlerOf(wire, product, 'vendor_credit'),
     bill_payment: handlerOf(wire, product, 'bill_payment'),
+    vendor_refund: handlerOf(wire, product, 'vendor_refund'),
     journal_entry: handlerOf(wire, product, 'journal_entry'),
   };
 }
