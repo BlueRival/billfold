@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.81 - 2026-12-27
+
+- Removed: `signInLive`, `openLive` and `recordingFetch` from `@billfold/server/testkit`. No test calls an accounting system.
+
 ## 0.0.80 - 2026-12-27
 
 - A refused change can have the reason `record_unused`, for systems that archive a record only once it has been used.
