@@ -1,3 +1,7 @@
+## 0.0.67 - 2026-12-27
+
+- A connector can name the word in front of the access token, for a system that does not take `Bearer`.
+
 ## 0.0.66 - 2026-12-27
 
 - The README says that a connector for Sage Accounting is written, and is not released yet.
