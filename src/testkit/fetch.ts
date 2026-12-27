@@ -32,6 +32,9 @@ async function untilAborted(signal: AbortSignal): Promise<never> {
   });
 }
 
+/** The statuses that have no body. A Response refuses even an empty text with them. */
+const NO_BODY: readonly number[] = [204, 205, 304];
+
 function toResponse({
   status = 200,
   headers = {},
@@ -39,7 +42,10 @@ function toResponse({
 }: Reply): Response {
   const text =
     body === null || typeof body === 'string' ? body : JSON.stringify(body);
-  return new Response(text, { status, headers });
+  return new Response(NO_BODY.includes(status) ? null : text, {
+    status,
+    headers,
+  });
 }
 
 /** A mock of `fetch`. It behaves like the real one when its signal aborts. */
