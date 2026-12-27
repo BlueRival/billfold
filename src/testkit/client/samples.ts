@@ -210,6 +210,18 @@ const items: readonly Make[] = ItemType.options.map(type => kit => {
   };
 });
 
+/** A rate that is reported like one that charges something, for sales and then for purchases. */
+const rates: readonly Make[] = (['sales', 'purchases'] as const).map(
+  deal => kit => {
+    const label = kit.label();
+    return {
+      name: nameOf(label),
+      ratePercent: `${String(1 + (countOf(label) % 9))}.25`,
+      reportedLikeId: rateFor(kit, deal)?.['id'],
+    };
+  },
+);
+
 const categories: readonly Make[] = [
   kit => {
     const [kind] = kit.allowed(
@@ -482,7 +494,7 @@ export const SAMPLES: Readonly<Record<RecordType, readonly Make[]>> = {
   account: accounts,
   contact: contacts,
   item: items,
-  tax_rate: [],
+  tax_rate: rates,
   tracking_category: categories,
   tracking_option: options,
   invoice: documents('invoice'),

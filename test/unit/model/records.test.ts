@@ -8,7 +8,7 @@ import {
 } from '../../../src/model/contacts';
 import { AccountCreate, AccountUpdate } from '../../../src/model/accounts';
 import { Item, ItemCreate, ItemUpdate } from '../../../src/model/items';
-import { TaxRate } from '../../../src/model/tax';
+import { TaxRate, TaxRateCreate, TaxRateUpdate } from '../../../src/model/tax';
 import {
   TrackingCategoryCreate,
   TrackingCategoryUpdate,
@@ -93,7 +93,7 @@ describe('a write shape', () => {
   });
 });
 
-describe('setup records that are only read', () => {
+describe('tax rates and tracking', () => {
   const meta = { id: '1', status: 'active', name: 'Sales' };
 
   it('takes a tax rate as text, never as a number', () => {
@@ -102,6 +102,20 @@ describe('setup records that are only read', () => {
     expect(TaxRate.safeParse({ ...rate, ratePercent: 8.25 }).success).toBe(
       false,
     );
+  });
+
+  it('makes a tax rate from 0 to 100 percent, like one that is there', () => {
+    const rate = { name: 'City', ratePercent: '2.5', reportedLikeId: '3' };
+    expect(TaxRateCreate.parse(rate)).toEqual(rate);
+    expect(TaxRateUpdate.parse({ status: 'archived' })).toEqual({
+      status: 'archived',
+    });
+    expect(TaxRateCreate.safeParse({ name: 'City' }).success).toBe(false);
+    for (const ratePercent of ['-1', '100.01']) {
+      expect(TaxRateCreate.safeParse({ ...rate, ratePercent }).success).toBe(
+        false,
+      );
+    }
   });
 
   it('refuses a tracking option that belongs to no category', () => {

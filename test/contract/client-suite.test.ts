@@ -88,7 +88,7 @@ test('an invoice that cannot be created is a fault, and the run goes on', async 
   );
 });
 
-/** The rate that charges something for purchases, and the other, newer one for sales. */
+/** Every rate that charges something for purchases, and the other one for sales. */
 const split = <T extends { ratePercent: string }>(rate: T) => ({
   ...rate,
   appliesTo: [
@@ -106,6 +106,10 @@ test('an account gets a tax rate that fits its type, or none', async () => {
         }
       },
       get: async id => map(await taxRates.get(id), split),
+      create: async (input, options) =>
+        map(await taxRates.create(input, options), split),
+      update: async (id, changes, options) =>
+        map(await taxRates.update(id, changes, options), split),
     }),
     accounts: records(accounts, {
       create: async (input, options) => {
@@ -164,6 +168,7 @@ test('a run leaves nothing that it made in use', async () => {
       'account archived',
       'contact archived',
       'item archived',
+      'tax_rate archived',
       'tracking_category archived',
       'tracking_option archived',
     ]),

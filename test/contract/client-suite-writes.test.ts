@@ -151,6 +151,7 @@ test.each<readonly [string, Break, string]>([
     ({ taxRates }) => ({
       taxRates: records(taxRates, {
         all: () => taxRates.all({ modifiedSince: '2030-01-01T00:00:00Z' }),
+        create: async () => await Promise.resolve(err(createError('rejected'))),
       }),
     }),
     'invoice.create.lines.taxRateId: It was never written. The company has nothing to put here.',

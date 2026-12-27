@@ -91,7 +91,7 @@ export class FakeBooks {
       version: 1,
       createdAt: now,
       updatedAt: now,
-      fields: omit(input, 'post'),
+      fields: omit(this.#reported(input), 'post'),
     });
   }
 
@@ -105,6 +105,13 @@ export class FakeBooks {
 
   void(target: Target): Kept | Refusal {
     return this.#change(target, old => ({ ...old, state: 'void' }));
+  }
+
+  /** A new tax rate is for the same deals as the one that it is reported like. */
+  #reported({ reportedLikeId, ...input }: Row): Row {
+    const like = this.#kept.find(({ id }) => id === reportedLikeId);
+    const { appliesTo } = like?.fields ?? {};
+    return appliesTo === undefined ? input : { ...input, appliesTo };
   }
 
   /** Takes a setup record out of use. */
