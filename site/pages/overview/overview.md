@@ -1,4 +1,4 @@
-We've built the core of billfold and published test releases on [npm](https://www.npmjs.com/package/@billfold/server). We're still building the first connectors for QuickBooks Online and Xero. Neither connector is on npm yet.
+We've built the core of billfold and published test releases on [npm](https://www.npmjs.com/package/@billfold/server). We're still building the first connectors, for QuickBooks Online, Xero and FreshBooks. None of them is on npm yet.
 
 Don't build on the test release yet. It can't connect to any accounting system, and anything in it can change before 1.0.0.
 
