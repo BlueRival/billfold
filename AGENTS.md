@@ -22,8 +22,9 @@ of which spec file to read for which work.
 Built: the scaffold (M0), the unified model (M1, `src/model/`), the core runtime (M2, `src/runtime/`), the testkit
 (M3, `src/testkit/`), the computed reports (M4), and the connectors for QuickBooks Online (M5), Xero (M6) and FreshBooks
 (M8), which are released from their own repositories (M6b). The copies in `connectors/` are old and wait for their removal.
-The Sage Intacct connector (M7) is built in its own repository on mocked answers, and waits for a sandbox company. Core
-alone connects to no accounting system; a host installs a connector for that. Work follows `.agents/roadmap.md`.
+The Sage Intacct connector (M7) is built in its own repository on mocked answers, and waits for a sandbox company. The
+Sage Accounting connector is built the same way, and waits for a trial business. Core alone connects to no accounting
+system; a host installs a connector for that. Work follows `.agents/roadmap.md`.
 
 ## Manifest: read before acting
 
