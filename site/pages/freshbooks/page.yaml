@@ -2,7 +2,7 @@ schema: 2
 type: content
 label: FreshBooks
 title: FreshBooks Connector for billfold - BlueRival
-description: We're building @billfold/freshbooks so your app can use billfold to read and write records in your customers' FreshBooks accounts.
+description: With @billfold/freshbooks, your app can use billfold to read and write records in your customers' FreshBooks accounts.
 hero:
   title: FreshBooks Connector
-  lead: With @billfold/freshbooks, your customers will be able to link their FreshBooks accounts to your app. You'll use the same TypeScript code to read and write records in FreshBooks, QuickBooks Online and Xero.
+  lead: With @billfold/freshbooks, your customers link their FreshBooks accounts to your app. You use the same TypeScript code to read and write records in FreshBooks, QuickBooks Online and Xero.

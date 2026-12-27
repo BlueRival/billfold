@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.74 - 2026-12-27
+
+- The website says which connectors can be tried now.
+
 ## 0.0.73 - 2026-12-27
 
 - The README shows how to link a company and read its invoices, and what each connector can do.

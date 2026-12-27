@@ -1,16 +1,18 @@
-We've built the core of billfold and published test releases on [npm](https://www.npmjs.com/package/@billfold/server). We're still building the first connectors, for QuickBooks Online, Xero and FreshBooks. None of them is on npm yet.
+Test releases of billfold are on [npm](https://www.npmjs.com/package/@billfold/server), with connectors for QuickBooks Online, Xero and FreshBooks. You can try them with a test company of your own.
 
-Don't build on the test release yet. It can't connect to any accounting system, and anything in it can change before 1.0.0.
+Don't build on them yet. Anything in them can change before 1.0.0.
+
+Connectors for Sage Intacct, Sage Accounting and Zoho Books are written. They aren't on npm, because we haven't run them against a real company yet.
 
 ## Overview {#points}
 
 ### One interface for many systems
 
-Your app will use one set of TypeScript types to read and write accounts, contacts, invoices, bills, payments, journals and financial reports across all supported accounting systems.
+Your app uses one set of TypeScript types to read and write accounts, contacts, invoices, bills, payments, journals and financial reports across all supported accounting systems.
 
 ### Built for apps with many customers
 
-Each customer will link their own company through the accounting system they already use. You'll use the same code to work with each company's books.
+Each customer links their own company through the accounting system they already use. You use the same code to work with each company's books.
 
 ### What each accounting system supports
 
