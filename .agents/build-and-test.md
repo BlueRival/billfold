@@ -35,7 +35,8 @@ Development (root `devDependencies`):
 | `marked`, `yaml` | Read the Markdown and YAML of `site/` in the test that checks it. |
 | `@types/node` | Node types. |
 
-Nothing is added to these lists without the project owner's approval by name. No mock HTTP library: tests use the
+Nothing is added to these lists without the project owner's approval by name. A library on them is approved for core and for
+every connector. No mock HTTP library: tests use the
 testkit's mock fetch.
 
 ## 3. Package layout and output
