@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.91 - 2026-12-27
+
+- Internal: the README and the page of the testkit are up to date.
+
 ## 0.0.90 - 2026-12-27
 
 - Fixed: aged reports were refused while a record in another currency was open, in a system whose books hold the home currency only.
