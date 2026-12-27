@@ -76,7 +76,8 @@ The order of connectors is the owner's: QuickBooks, Xero, Sage Intacct and Fresh
 
 ## M9. Zoho Books connector
 
-- Same shape for section 4. Needs a Zoho developer client and a trial organization (owner).
+- Same shape for section 4. It is built on mocked answers from the manual. Its live tests and its first release need a Zoho
+  developer client and a trial organization (owner).
 
 ## M10. NetSuite connector
 
