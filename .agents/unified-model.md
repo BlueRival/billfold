@@ -183,10 +183,12 @@ export const TaxRate = z.object({
 export const TrackingKind = z.enum(['class', 'department', 'location', 'project', 'custom']);
 export const TrackingCategory = z.object({
   ...RecordMeta, name: z.string().min(1), kind: TrackingKind, status: RecordStatus,
-}).readonly();                               // read only in version 1
+}).readonly();
+export const TrackingCategoryCreate = /* TrackingCategory without RecordMeta and status */;
 export const TrackingOption = z.object({
   ...RecordMeta, categoryId: RemoteId, name: z.string().min(1), status: RecordStatus, parentId: RemoteId.optional(),
-}).readonly();                               // read only in version 1
+}).readonly();
+export const TrackingOptionCreate = /* TrackingOption without RecordMeta and status */;
 ```
 
 Vendors that keep customers and vendors as separate records (QuickBooks Online, NetSuite, Sage Intacct,

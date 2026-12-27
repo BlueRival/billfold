@@ -1,3 +1,7 @@
+## 0.0.78 - 2026-12-27
+
+- Tracking categories and tracking options can be created, changed and archived, where the connector supports it.
+
 ## 0.0.77 - 2026-12-27
 
 - Internal: a library is approved once for core and all connectors.

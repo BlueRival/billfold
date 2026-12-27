@@ -148,13 +148,12 @@ test.each<readonly [string, Break, string]>([
   ],
   [
     'a company that has nothing to put in a field',
-    ({ trackingOptions }) => ({
-      trackingOptions: records(trackingOptions, {
-        all: () =>
-          trackingOptions.all({ modifiedSince: '2030-01-01T00:00:00Z' }),
+    ({ taxRates }) => ({
+      taxRates: records(taxRates, {
+        all: () => taxRates.all({ modifiedSince: '2030-01-01T00:00:00Z' }),
       }),
     }),
-    'invoice.create.lines.tracking: It was never written. The company has nothing to put here.',
+    'invoice.create.lines.taxRateId: It was never written. The company has nothing to put here.',
   ],
   [
     'a record that cannot be created',
@@ -207,7 +206,16 @@ test.each<readonly [string, Break, string]>([
   ],
   [
     'deleted records without a time',
-    ({ accounts, contacts, items, taxRates }) => ({
+    ({
+      accounts,
+      contacts,
+      items,
+      taxRates,
+      trackingCategories,
+      trackingOptions,
+    }) => ({
+      trackingCategories: strip(trackingCategories, untimed),
+      trackingOptions: strip(trackingOptions, untimed),
       accounts: strip(accounts, untimed),
       contacts: strip(contacts, untimed),
       items: strip(items, untimed),
