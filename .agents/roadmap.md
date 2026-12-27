@@ -67,7 +67,8 @@ The order of connectors is the owner's: QuickBooks, Xero, Sage Intacct and Fresh
 
 ## M7. Sage Intacct connector
 
-- Same shape for section 3. Blocked until the owner arranges Intacct developer access and a sandbox.
+- Same shape for section 3. It is built on mocked answers from the published API definitions. Its live tests and its first
+  release wait for a sandbox company, which the owner arranges.
 
 ## M8. FreshBooks connector
 
