@@ -159,8 +159,7 @@ On every pull request:
 - A run longer than `testTimeMinutes`, or a release longer than `releaseTimeMinutes`, gives a warning, never a failure.
   The test time never goes above 10 minutes.
 
-Third-party actions are pinned to a commit SHA. The key of the release bot is the only secret; live tests do not run
-in CI. SonarQube Cloud analyzes every push to main and every pull request by itself (`.sonarcloud.properties`).
+Third-party actions are pinned to a commit SHA. The key of the release bot is the only secret. SonarQube Cloud analyzes every push to main and every pull request by itself (`.sonarcloud.properties`).
 
 The Scorecard workflow (`.github/workflows/scorecard.yml`) scores the repository on push to main, weekly, and when
 branch protection changes, publishes the score, and uploads the results to code scanning.
@@ -223,8 +222,8 @@ A connector's tests test that connector, not core. In a connector repository, lo
 2. The connector contract suite (`connector-contract.md` section 10.1), on the connector's fixtures.
 3. One or two happy-path tests through core: `connect` with the connector, the testkit's mock fetch and fake clock,
    then a read and a write through the handle. They prove the connector and core work together, not every case.
-4. Live tests (`npm run test:live`), outside `npm test` and CI: the client suite (`connector-contract.md` section
-   10.2) and the checks that settle unsettled specifics, against the vendor's sandbox.
 
-Every automated test answers each vendor call from a mock: fixtures made from the vendor's documented samples, or
-recorded from a sandbox and scrubbed. No automated test reaches a network.
+No test calls a vendor. A sandbox is used only to find out what the vendor's documentation leaves out, with a few calls
+by hand outside the tests.
+Every test answers each vendor call from a mock: fixtures made from the vendor's documented samples, or
+recorded from a sandbox and scrubbed. No test reaches a network.

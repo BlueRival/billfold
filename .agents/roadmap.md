@@ -43,9 +43,9 @@ starts. A milestone with an unsettled specific is reported as partly done, namin
 
 - Do: everything in the connector's `.agents/decisions.md`, and the native report contract (`ReportHandlers`, `NativeReportOf`) with
   core's choice between native and computed (`architecture.md` section 6), designed against the QuickBooks report API.
-- Done when: the contract suite passes with doc-sample fixtures; the client suite passes against the sandbox; live tests against a sandbox company pass for every
-  declared operation; the computed reports match native ones on the sandbox data (difference of zero); unsettled items
-  are settled and recorded there.
+- Done when: the contract suite passes with doc-sample fixtures; every declared operation
+  has its fixtures; what the documentation leaves out is settled with calls to a sandbox, outside the tests, and
+  recorded there.
 - Needs first: an Intuit developer app and sandbox (owner).
 
 ## M6. Xero connector
@@ -66,8 +66,8 @@ The order of connectors is the owner's: QuickBooks, Xero, Sage Intacct and Fresh
 
 ## M7. Sage Intacct connector
 
-- Same shape for section 3. It is built on mocked answers from the published API definitions. Its live tests and its first
-  release wait for a sandbox company, which the owner arranges.
+- Same shape for section 3. It is built on mocked answers from the published API definitions. Its first
+  release waits for a sandbox company that can answer what the documentation leaves out, which the owner arranges.
 
 ## M8. FreshBooks connector
 
@@ -75,8 +75,8 @@ The order of connectors is the owner's: QuickBooks, Xero, Sage Intacct and Fresh
 
 ## M9. Zoho Books connector
 
-- Same shape for section 4. It is built on mocked answers from the manual. Its live tests and its first release need a Zoho
-  developer client and a trial organization (owner).
+- Same shape for section 4. It is built on mocked answers from the manual. What the manual leaves out
+  needs a Zoho developer client and a trial organization (owner).
 
 ## M10. NetSuite connector
 

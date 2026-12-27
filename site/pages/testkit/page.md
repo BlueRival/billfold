@@ -4,9 +4,7 @@ The testkit uses a mock of `fetch` to replay recorded answers from the accountin
 
 The connector contract says what billfold expects from your connector. The testkit lists each requirement your connector doesn't meet.
 
-The client suite uses a real test company the way an app would. It writes records, reads them back and checks the reports. It's the same suite for every accounting system.
-
-The testkit also signs you in to the test company, keeps the credentials in a file on your computer and can record each answer for a fixture. Recordings leave out the sign-in requests, which hold tokens.
+The client suite uses a connection the way an app would. It writes records, reads them back and checks the reports. You run it on a mock accounting system. No test calls a real one.
 
 ## How to import the testkit {#how-to-get-it}
 

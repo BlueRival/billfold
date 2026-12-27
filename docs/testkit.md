@@ -1,7 +1,6 @@
 # @billfold/server/testkit
 
-`@billfold/server/testkit` tests a Billfold connector: without a request to the accounting system, and then against a real
-test company.
+`@billfold/server/testkit` tests a Billfold connector without a request to the accounting system.
 
 It is for people who write a connector, the package that lets [Billfold](https://www.npmjs.com/package/@billfold/server) work
 with one accounting system. An application that uses Billfold can use its mock network and mock clock in its own tests.
@@ -10,7 +9,7 @@ with one accounting system. An application that uses Billfold can use its mock n
 - **No network:** the answers of the accounting system come from fixture files.
 - **No waiting:** retries and rate limits run on a mock clock.
 - **Any test framework:** each suite returns a list of faults, and your test asserts that it is empty.
-- **Live runs:** one more suite uses a real test company the way an application would.
+- **The view of an application:** one more suite uses a connection the way an application would.
 
 It is part of the `@billfold/server` package, so there is nothing more to install. An application that does not import it does
 not load it.
@@ -45,16 +44,13 @@ Each fault says where it is and what is wrong:
 
 ## Functions
 
-| Export                                          | What it does                                                               |
-| ----------------------------------------------- | -------------------------------------------------------------------------- |
-| [`runConnectorContract`](#runconnectorcontract) | Checks a connector against the connector contract, on fixture files.       |
-| [`runClientSuite`](#runclientsuite)             | Uses a real test company through a connection, and checks every answer.    |
-| [`mockFetch`](#mockfetch)                       | A `fetch` that answers with what you give it, and keeps every request.     |
-| [`FakeClock`](#fakeclock)                       | A mock clock that moves only when the test moves it.                       |
-| [`mockLogger`](#mocklogger)                     | A logger that keeps every entry.                                           |
-| [`signInLive`](#signinlive-and-openlive)        | Signs in to a real test company once, and saves the credentials to a file. |
-| [`openLive`](#signinlive-and-openlive)          | Opens that company, and keeps the file up to date.                         |
-| [`recordingFetch`](#recordingfetch)             | A `fetch` that adds each request and its answer to a file.                 |
+| Export                                          | What it does                                                           |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| [`runConnectorContract`](#runconnectorcontract) | Checks a connector against the connector contract, on fixture files.   |
+| [`runClientSuite`](#runclientsuite)             | Uses a connection as an application would, and checks every answer.    |
+| [`mockFetch`](#mockfetch)                       | A `fetch` that answers with what you give it, and keeps every request. |
+| [`FakeClock`](#fakeclock)                       | A mock clock that moves only when the test moves it.                   |
+| [`mockLogger`](#mocklogger)                     | A logger that keeps every entry.                                       |
 
 It works with `import` and with `require`, and brings its own TypeScript types.
 
@@ -101,18 +97,13 @@ One call, `v1/invoice/not-found.json`:
 
 ```javascript
 const faults = await runClientSuite({
-  open: () =>
-    openLive({
-      connector,
-      options,
-      companyId,
-      credentialsFile: 'credentials.txt',
-    }),
+  open: async () => (await connect({ ...setup, fetch: books.fetch })).value,
 });
 ```
 
-Use a test company, never a real one: the suite writes into it, and it cannot remove everything it makes. It reads
-`capabilities()` of the connection, and then:
+`open` gives a connection to a mock of an accounting system, one that keeps what is written to it. Never give it a connection
+to a real system, and not to a sandbox either: tests do not call vendors. The suite reads `capabilities()` of the
+connection, and then:
 
 1. uses everything that is listed: each operation, field and report, and reads back what it wrote;
 2. tries what is not listed, which must give `unsupported`;
@@ -156,53 +147,3 @@ logger.entries; // [{ level: 'warn', event: 'adapter_retiring', fields: { adapte
 ```
 
 Pass it as the `logger` of `connect`.
-
-## signInLive and openLive
-
-Sign in once, for example in a script of your own:
-
-```javascript
-const companies = await signInLive({
-  connector,
-  options: {
-    clientId: process.env.CLIENT_ID,
-    clientSecret: process.env.CLIENT_SECRET,
-  },
-  redirectUri: 'https://example.com/callback',
-  credentialsFile: 'credentials.txt',
-});
-console.log(companies); // [{ companyId: '...', name: '...' }]
-```
-
-It prints an address. Open it, sign in to the test company, and paste the address that the browser ends on. The page there
-may be an error, because nothing has to answer at `redirectUri`. The vendor must know that address as one of your app. Pass
-`ask` to do this step without the terminal.
-
-After that, `openLive` opens a company of the sign-in as often as you like:
-
-```javascript
-const connection = await openLive({
-  connector,
-  options,
-  companyId,
-  credentialsFile: 'credentials.txt',
-});
-```
-
-It writes the file again after each token refresh, so let only one process use it at a time. It prints what Billfold logs, and
-throws when the company cannot be opened. The file holds tokens: keep it out of your repository.
-
-## recordingFetch
-
-```javascript
-const fetch = recordingFetch({
-  path: 'exchanges.jsonl',
-  signInUrls: ['https://auth.example.com/'],
-});
-```
-
-It adds each request and its answer to the file, one JSON line each, with their times. It keeps no headers, and no body of an
-address that starts with one of `signInUrls`, because those hold tokens. Name every address of the sign-in there. All other
-bodies are kept whole: remove the data of the company before you make a fixture of them.
-
-`openLive` records in the same way when you pass `record: { path, signInUrls }`.
