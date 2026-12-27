@@ -173,6 +173,17 @@ describe('checkConnector', () => {
     expect(paths(sound)).not.toContain('webhooks');
     expect(pathsOf(listed)).toContain('webhooks');
     expect(paths(fakeConnector({ webhooks }))).toEqual(['webhooks']);
+    const webhookSetup = {
+      turnOn: async () => await Promise.resolve(ok(undefined)),
+      turnOff: async () => await Promise.resolve(ok(undefined)),
+      confirm: async () => await Promise.resolve(ok({ secret: 's' })),
+    };
+    expect(pathsOf({ ...listed, webhookSetup })).not.toContain(
+      'adapters.0.webhookSetup',
+    );
+    expect(pathsOf(fakeAdapter({ webhookSetup }))).toContain(
+      'adapters.0.webhookSetup',
+    );
   });
 
   it('finds two adapters with one id', () => {

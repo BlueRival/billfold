@@ -67,6 +67,7 @@ export {
   signInAsApp,
   startSignIn,
 } from './runtime/sign-in';
+export type { WebhookAddress, Webhooks } from './runtime/webhook-setup';
 export { readWebhook } from './runtime/webhook';
 export type { ReadWebhookArguments } from './runtime/webhook';
 export type {

@@ -130,4 +130,10 @@ describe('what a connection may do', () => {
       invoice: { ...TABLE, operations: ['get'] },
     });
   });
+
+  it('says that webhooks can be turned on where there is a handler for it', () => {
+    const webhookSetup = { turnOn: refuse, confirm: refuse, turnOff: refuse };
+    expect(capabilitiesOf(adapter({ webhookSetup })).webhookSetup).toBe(true);
+    expect(capabilitiesOf(adapter())).not.toHaveProperty('webhookSetup');
+  });
 });

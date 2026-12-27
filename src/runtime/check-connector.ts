@@ -224,8 +224,16 @@ function checkAdapter(adapter: Adapter): Faults {
       ...checkAbsent(adapter.capabilities),
     ]),
     ...checkHandlers(adapter),
+    ...checkSetup(adapter),
   ];
 }
+
+/** An adapter that turns webhooks on needs a type of record that has them. */
+const checkSetup = ({ capabilities, webhookSetup }: Adapter): Faults =>
+  webhookSetup === undefined ||
+  Object.values(capabilities.objects).some(one => one.webhooks === true)
+    ? []
+    : [{ path: 'webhookSetup', message: 'No type of record has webhooks.' }];
 
 /** The manifest and the sign-in must agree on whether the app can sign in on its own. */
 function checkAppSignIn(

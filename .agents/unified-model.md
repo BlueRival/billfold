@@ -465,6 +465,7 @@ export const ReportCapabilities = z.object({
 export const Capabilities = z.object({
   contactRoles: z.enum(['combined', 'separate']),             // can one contact be customer and vendor at once
   currencies: z.enum(['home_only', 'any']),
+  webhookSetup: z.literal(true).exactOptional(),              // the connection can turn webhooks on and off
   ledgerCurrencies: z.literal('home_only').exactOptional(),   // the ledger and reports leave out other currencies
   objects: z.partialRecord(ObjectType, ObjectCapabilities),   // check the zod 4 name for a partial record
   absent: z.array(ObjectType).readonly().exactOptional(),     // types that the system itself does not have

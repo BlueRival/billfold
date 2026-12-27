@@ -174,6 +174,7 @@ To keep a copy of the records, list what changed since your last sync, and save 
 | `revokeSignIn`                                                                                | Ends a sign-in at the accounting system.                                          |
 | `readWebhook`                                                                                 | Reads a webhook of the accounting system: what changed, and what to answer.       |
 | `connect`                                                                                     | Opens a handle to the books of one company.                                       |
+| `connection.webhooks`                                                                         | Turns the webhooks of a company on and off, where the system has an API for it.   |
 | `createLimiter`                                                                               | Makes a limiter that handles of one account or one app share.                     |
 | `toMinorUnits`, `fromMinorUnits`                                                              | Turn a decimal amount into a whole number of minor units, and back.               |
 | `LocalDate`, `Invoice`, `Contact` and the rest                                                | zod schemas of the unified model. Each type is `z.infer` of its schema.           |
