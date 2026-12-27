@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.76 - 2026-12-27
+
+- Internal: coverage has a floor of 90 percent, and the number of tests is no longer a metric.
+
 ## 0.0.75 - 2026-12-27
 
 - Internal: the repository no longer holds copies of the connectors.
