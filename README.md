@@ -134,8 +134,8 @@ What the released connectors do with each type of record, and the basis of each 
 | Contacts            | read, create, update         | read, create, update               | read, create, update         |
 | Items               | read, create, update         | read, create, update               | read, create, update         |
 | Tax rates           | read                         | read                               | read                         |
-| Tracking categories | read                         | read                               | no                           |
-| Tracking options    | read                         | read                               | no                           |
+| Tracking categories | read                         | read, create, update               | no                           |
+| Tracking options    | read, create, update         | read, create, update               | no                           |
 | Invoices            | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
 | Credit notes        | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
 | Payments            | read, create, delete         | read, create, void                 | read, create, delete         |

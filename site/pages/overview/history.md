@@ -1,3 +1,7 @@
+## 0.0.82 - 2026-12-27
+
+- Internal: the capability table shows what the connectors can do with tracking categories and options.
+
 ## 0.0.81 - 2026-12-27
 
 - Removed: `signInLive`, `openLive` and `recordingFetch` from `@billfold/server/testkit`. No test calls an accounting system.
