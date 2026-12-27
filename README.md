@@ -146,12 +146,12 @@ What the released connectors do with each type of record, and the basis of each 
 | Vendor refunds      | read, create, delete         | read, create, void                 | not in this system           |
 | Journal entries     | read, create, update, delete | read, create, update, void, delete | read, create, update         |
 | Ledger lines        | read                         | no                                 | read                         |
-| Trial balance       | accrual, cash                | accrual, cash                      | accrual                      |
-| Profit and loss     | accrual, cash                | accrual, cash                      | accrual                      |
-| Balance sheet       | accrual, cash                | accrual, cash                      | accrual                      |
+| Trial balance       | accrual, cash                | accrual, cash                      | accrual, cash                |
+| Profit and loss     | accrual, cash                | accrual, cash                      | accrual, cash                |
+| Balance sheet       | accrual, cash                | accrual, cash                      | accrual, cash                |
 | General ledger      | accrual                      | no                                 | accrual                      |
-| Aged receivables    | accrual                      | accrual, for today only            | accrual, for today only      |
-| Aged payables       | accrual                      | accrual, for today only            | accrual, for today only      |
+| Aged receivables    | accrual                      | accrual                            | accrual                      |
+| Aged payables       | accrual                      | accrual                            | accrual                      |
 
 <!-- end of capabilities -->
 
@@ -179,7 +179,7 @@ To keep a copy of the records, list what changed since your last sync, and save 
 | `toMinorUnits`, `fromMinorUnits`                                                              | Turn a decimal amount into a whole number of minor units, and back.               |
 | `LocalDate`, `Invoice`, `Contact` and the rest                                                | zod schemas of the unified model. Each type is `z.infer` of its schema.           |
 | `@billfold/server/connector`                                                                  | What a connector package is written against.                                      |
-| [`@billfold/server/testkit`](https://github.com/BlueRival/billfold/blob/main/docs/testkit.md) | Tests a connector, without a network and against a real test company.             |
+| [`@billfold/server/testkit`](https://github.com/BlueRival/billfold/blob/main/docs/testkit.md) | Tests a connector on mocked answers, without a network.                           |
 
 ## Links
 

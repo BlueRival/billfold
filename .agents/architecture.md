@@ -12,7 +12,7 @@ the connectors it uses.
 |---|---|---|
 | `@billfold/server` | `src` | Unified model (schemas and types), runtime (connecting, signing in, credential refresh, HTTP, limits, retries, pagination), computed reports. |
 | `@billfold/server/connector` | `src/contract` | The connector contract, for people who write connectors. |
-| `@billfold/server/testkit` | `src/testkit` | Mock fetch, fake clock, fixture loader, the connector contract suite, the client suite, and what a run against a real test company needs, so third parties can build and verify their own connectors. |
+| `@billfold/server/testkit` | `src/testkit` | Mock fetch, fake clock, fixture loader, the connector contract suite and the client suite, all on mocked answers, so third parties can build and verify their own connectors. |
 | `@billfold/quickbooks` | `billfold-quickbooks-connector` | Connector for QuickBooks Online. |
 | `@billfold/xero` | `billfold-xero-connector` | Connector for Xero. |
 | `@billfold/sage-intacct` | `billfold-sage-intacct-connector` | Connector for Sage Intacct (REST API). |
