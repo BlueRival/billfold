@@ -309,7 +309,7 @@ describe('checkConnector', () => {
     ]);
   });
 
-  it('needs only the chart for a report the vendor computes, and a handler for any other basis', () => {
+  it('needs only the chart for a report the vendor computes, and all payments for cash that it does not', () => {
     const objects = {
       account: entry('account'),
       ledger_line: entry('ledger_line'),
@@ -327,8 +327,26 @@ describe('checkConnector', () => {
       },
       reports,
     );
+    const trial = 'adapters.0.capabilities.reports.trial_balance';
+    expect(pathsOf(vendor)).toEqual(Array.from({ length: 8 }, () => trial));
+    const without = {
+      ...vendor,
+      capabilities: {
+        ...vendor.capabilities,
+        absent: ['credit_note', 'vendor_credit', 'refund', 'vendor_refund'],
+      },
+    } as const;
+    expect(pathsOf(without)).toEqual(Array.from({ length: 4 }, () => trial));
+  });
+
+  it('finds the cash basis on a report that core computes on accrual only', () => {
+    const vendor = adapter(
+      { account: entry('account'), ledger_line: entry('ledger_line') },
+      { objects: { account: LIST }, ledger: LIST },
+      { general_ledger: { basis: ['accrual', 'cash'] } },
+    );
     expect(pathsOf(vendor)).toEqual([
-      'adapters.0.capabilities.reports.trial_balance.basis.0',
+      'adapters.0.capabilities.reports.general_ledger.basis.1',
     ]);
   });
 

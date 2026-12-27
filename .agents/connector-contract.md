@@ -381,8 +381,10 @@ contract suite runs it, so a faulty connector does not ship, and hosts do not pa
   statements; for aging, the invoice, credit note and payment lists or the bill, vendor credit and bill payment lists, and the contact list). A statement with a handler needs only the account list, and an aged report with a handler only the contact list.
   An aged report with `anyDay` needs the list of refunds or of vendor refunds too;
 - a type is in both `capabilities.absent` and `capabilities.objects`. An aged report needs no list of credit notes or vendor
-  credits, refunds or vendor refunds when `absent` names them; without a list and without that, core cannot tell that something is missing;
-- a report lists a basis other than `accrual` and has no handler, since core computes accrual only;
+  credits, refunds or vendor refunds when `absent` names them, and neither does a statement on the cash basis; without a list and without that, core cannot tell that something is missing;
+- a report without a handler lists `cash` and is not a trial balance, a profit and loss or a balance sheet, since core
+  computes only those on the cash basis. For them core needs the lists of all documents, credits, payments and refunds too,
+  and ledger lines that name the document they come from in `sourceType` and `sourceId`;
 - an adapter has a report handler for a report its capabilities do not list;
 - `optimisticConcurrency` is true for an object with no `update`.
 

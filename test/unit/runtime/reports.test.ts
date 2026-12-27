@@ -10,6 +10,7 @@ import { err, ok } from '../../../src/model/result';
 import type { Result } from '../../../src/model/result';
 import { balancesOf } from '../../../src/reports/balances';
 import { ledgerOf, until, within } from '../../../src/reports/ledger';
+import { CurrencyCode } from '../../../src/model/primitives';
 import type { LedgerLine } from '../../../src/model/journals';
 import { createReports } from '../../../src/runtime/reports';
 import type {
@@ -102,6 +103,7 @@ interface Asked {
 
 interface Setup {
   readonly absent?: readonly ObjectType[];
+  readonly ledgerCurrencies?: 'home_only' | undefined;
   readonly native?: Partial<NativeReader>;
   readonly company?: Result<CompanyInfo>;
   readonly fail?:
@@ -111,9 +113,12 @@ interface Setup {
     | 'creditNotes'
     | 'payments'
     | 'refunds'
+    | 'bills'
     | 'ledger';
   readonly reports?: Capabilities['reports'];
   readonly now?: string;
+  /** Lines of the ledger beside those of the journal entries. */
+  readonly more?: readonly LedgerLine[];
 }
 
 interface Recorder {
@@ -194,7 +199,13 @@ function sourcesFor(setup: Setup, asked: Recorder): ReportSources {
         setup.fail === 'invoices' ? [failed] : [ok(document('ada', 700))],
       ),
     },
-    bills: { all: listed(asked, 'bills', [ok(document('bob', 900))]) },
+    bills: {
+      all: listed(
+        asked,
+        'bills',
+        setup.fail === 'bills' ? [failed] : [ok(document('bob', 900))],
+      ),
+    },
     creditNotes: {
       all: listed(
         asked,
@@ -216,7 +227,11 @@ function sourcesFor(setup: Setup, asked: Recorder): ReportSources {
     ledgerLines: {
       all: query => {
         asked.ledger({ from: query.from, to: query.to });
-        return yieldAll(setup.fail === 'ledger' ? [failed] : lines.map(ok));
+        return yieldAll(
+          setup.fail === 'ledger'
+            ? [failed]
+            : [...lines, ...(setup.more ?? [])].map(ok),
+        );
       },
     },
   };
@@ -236,7 +251,12 @@ function reportsFor(setup: Setup = {}) {
     },
   };
   const reports = createReports(sourcesFor(setup, record), {
-    capabilities: capabilities(setup.reports ?? ALL, setup.absent),
+    capabilities: {
+      ...capabilities(setup.reports ?? ALL, setup.absent),
+      ...(setup.ledgerCurrencies === undefined
+        ? {}
+        : { ledgerCurrencies: setup.ledgerCurrencies }),
+    },
     clock: clockAt(setup.now ?? '2026-12-31T12:00:00Z'),
   });
   return { reports, asked };
@@ -287,16 +307,10 @@ describe('the reports of a connection', () => {
     ]);
   });
 
-  it('refuses a report or a basis that is not listed, and cash, which it cannot compute', async () => {
+  it('refuses a report or a basis that is not listed', async () => {
     const { reports, asked } = reportsFor({
       reports: { trial_balance: ALL.trial_balance },
     });
-    const cash = await reportsFor().reports.profitAndLoss({
-      from: '2026-07-01',
-      to: '2026-12-31',
-      basis: 'cash',
-    });
-    expect(codeOf(cash)).toBe('unsupported');
     expect(
       codeOf(
         await reports.balanceSheet({ asOf: '2026-12-31', basis: 'accrual' }),
@@ -520,6 +534,100 @@ const native: Partial<NativeReader> = {
   }),
 };
 
+/** A debit and a credit that a document made. */
+const madeBy = (
+  source: Pick<LedgerLine, 'sourceType' | 'sourceId'>,
+  [debit, credit]: readonly [string, string],
+  amount: number,
+): readonly LedgerLine[] =>
+  (
+    [
+      [debit, 'debit'],
+      [credit, 'credit'],
+    ] as const
+  ).map(([accountId, side]) => ({
+    ...source,
+    id: id(`${source.sourceType}-${side}`),
+    date: day('2026-12-01'),
+    accountId: id(accountId),
+    side,
+    amount,
+    currency: company.homeCurrency,
+    homeAmount: amount,
+    tracking: [],
+  }));
+
+// What the invoice, the credit note and the bill of the lists above made. None is paid.
+const UNPAID = [
+  ...madeBy(
+    { sourceType: 'invoice', sourceId: id('d-ada') },
+    ['receivables', 'sales'],
+    700,
+  ),
+  ...madeBy(
+    { sourceType: 'credit_note', sourceId: id('d-ada') },
+    ['sales', 'receivables'],
+    200,
+  ),
+  ...madeBy(
+    { sourceType: 'bill', sourceId: id('d-bob') },
+    ['rent', 'payables'],
+    900,
+  ),
+];
+
+describe('the statements on the cash basis', () => {
+  const period = { from: '2026-07-01', to: '2026-12-31' } as const;
+
+  it('count no document that is not paid, and read the ledger from its start', async () => {
+    const { reports, asked } = reportsFor({ more: UNPAID });
+    const accrual = await reports.profitAndLoss({
+      ...period,
+      basis: 'accrual',
+    });
+    const cash = await reports.profitAndLoss({ ...period, basis: 'cash' });
+    expect(accrual.ok && accrual.value.netIncome).toEqual([30100]);
+    expect(cash.ok && cash.value.netIncome).toEqual([30500]);
+    expect(cash.ok && cash.value.basis).toBe('cash');
+    expect(asked.ledger).toEqual([
+      period,
+      { from: '1900-01-01', to: '2026-12-31' },
+    ]);
+  });
+
+  it('leave out what the ledger does not hold only when it holds the home currency alone', async () => {
+    const ask = { ...period, basis: 'cash' } as const;
+    const codes = await Promise.all(
+      (['home_only', undefined] as const).map(async currencies =>
+        codeOf(
+          await reportsFor({
+            ledgerCurrencies: currencies,
+            company: ok({
+              ...company,
+              homeCurrency: CurrencyCode.parse('EUR'),
+            }),
+          }).reports.profitAndLoss(ask),
+        ),
+      ),
+    );
+    expect(codes).toEqual(['ok', 'response_invalid']);
+  });
+
+  it('give back the failure of each list that they need', async () => {
+    const codes = await Promise.all(
+      (['ledger', 'invoices', 'refunds', 'bills'] as const).map(async fail =>
+        codeOf(
+          await reportsFor({ fail, more: UNPAID }).reports.profitAndLoss({
+            ...period,
+            basis: 'cash',
+          }),
+        ),
+      ),
+    );
+    expect(codes).toEqual(Array.from({ length: 4 }, () => 'unavailable'));
+  });
+});
+
 describe('the reports a vendor computes', () => {
   const trial = { asOf: '2026-12-31', basis: 'accrual' } as const;
   const period = {
@@ -553,7 +661,7 @@ describe('the reports a vendor computes', () => {
     ]);
   });
 
-  it('serves cash where the vendor computes it, and refuses it where core would have to', async () => {
+  it('serves cash where the vendor computes it, and refuses it where it is not listed', async () => {
     const cash = { ...period, basis: 'cash' } as const;
     const read = reportsFor({ native });
     const result = await read.reports.profitAndLoss(cash);

@@ -3,7 +3,7 @@ import type { CreditNote, Invoice } from '../../../src/model/documents';
 import type { Payment } from '../../../src/model/payments';
 import type { Refund } from '../../../src/model/refunds';
 import { openOn } from '../../../src/reports/past-aging';
-import type { PastSource } from '../../../src/reports/past-aging';
+import type { PastSource } from '../../../src/reports/uses';
 import { company, day, id } from './books';
 
 const invoice = (total: number, balance: number): Invoice => ({

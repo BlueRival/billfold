@@ -34,7 +34,26 @@ const PAST_NEEDS: Readonly<Partial<Record<ReportKind, ObjectType>>> = {
   aged_payables: 'vendor_refund',
 };
 
-/** What a system can be without: core then makes the aged reports from the rest. */
+/** What a statement on the cash basis needs too, when core computes it. */
+const CASH_NEEDS: readonly ObjectType[] = [
+  'invoice',
+  'credit_note',
+  'payment',
+  'refund',
+  'bill',
+  'vendor_credit',
+  'bill_payment',
+  'vendor_refund',
+];
+
+/** The reports that core can compute on the cash basis. */
+const ON_CASH: readonly ReportKind[] = [
+  'trial_balance',
+  'profit_and_loss',
+  'balance_sheet',
+];
+
+/** What a system can be without: core then makes the reports from the rest. */
 const CAN_BE_ABSENT: readonly ObjectType[] = [
   'credit_note',
   'vendor_credit',
@@ -169,17 +188,28 @@ function checkObject(adapter: Adapter, type: ObjectType): Faults {
   ];
 }
 
+/** What a report that core computes needs for past days, or for the cash basis. */
+function moreNeeds(
+  { reports }: Adapter['capabilities'],
+  kind: ReportKind,
+): readonly ObjectType[] {
+  const refund = PAST_NEEDS[kind];
+  if (refund !== undefined) {
+    return reports[kind]?.anyDay === true ? [refund] : [];
+  }
+  const isCash = reports[kind]?.basis.includes('cash') === true;
+  return ON_CASH.includes(kind) && isCash ? CASH_NEEDS : [];
+}
+
 /** The types of record whose lists a report is made from. */
 function needsOf(adapter: Adapter, kind: ReportKind): readonly ObjectType[] {
-  const { absent = [], reports } = adapter.capabilities;
-  if (isNative(adapter, kind)) {
-    return NATIVE_NEEDS[kind];
-  }
-  const refund = PAST_NEEDS[kind];
-  const isPast = reports[kind]?.anyDay === true && refund !== undefined;
-  return [...REPORT_NEEDS[kind], ...(isPast ? [refund] : [])].filter(
-    type => !(absent.includes(type) && CAN_BE_ABSENT.includes(type)),
-  );
+  const { capabilities } = adapter;
+  const { absent = [] } = capabilities;
+  return isNative(adapter, kind)
+    ? NATIVE_NEEDS[kind]
+    : [...REPORT_NEEDS[kind], ...moreNeeds(capabilities, kind)].filter(
+        type => !(absent.includes(type) && CAN_BE_ABSENT.includes(type)),
+      );
 }
 
 function checkReport(adapter: Adapter, kind: ReportKind): Faults {
@@ -189,12 +219,12 @@ function checkReport(adapter: Adapter, kind: ReportKind): Faults {
   }
   const native = isNative(adapter, kind);
   const computedOnly = listed.basis.flatMap((basis, index) =>
-    native || basis === 'accrual'
+    native || basis === 'accrual' || ON_CASH.includes(kind)
       ? []
       : [
           {
             path: `basis.${String(index)}`,
-            message: `Core computes only "accrual". "${basis}" needs a handler in "reports".`,
+            message: `Core computes this report only on "accrual".`,
           },
         ],
   );
