@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.93 - 2026-12-28
+
+- The license is now the Apache License 2.0, which includes a patent grant. It was MIT. Versions up to 0.0.92 keep the MIT license.
+
 ## 0.0.92 - 2026-12-27
 
 - Internal: Codecov checks the coverage floor of 90 percent.
