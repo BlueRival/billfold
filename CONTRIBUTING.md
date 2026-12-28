@@ -44,7 +44,8 @@ New code comes with its tests, written first. A test that passes only some of th
      entry that starts with `Internal:`.
    - `## Change scope`: one line, `change_scope: revision`, `minor` or `major`. `revision` fixes something, `minor`
      adds something, `major` breaks something a user relies on, such as the name of a function, type, field or error
-     code. A `major` change comes with an upgrade note in its change log entry.
+     code. A `major` change comes with an upgrade note in its change log entry. Below
+     1.0.0, `major` raises the second number of the version, and the other two raise the third.
 3. End the description with `Closes #<issue number>`.
 4. Every required check passes.
 5. It is approved on its newest commit, by someone who may. A push after that needs a new approval.

@@ -1,3 +1,7 @@
+## 0.1.0 - 2026-12-28
+
+- First release for use, with connectors for QuickBooks Online, Xero and FreshBooks. The code is the same as in 0.0.94. To upgrade, install 0.1.0 of `@billfold/server` and of your connectors together: a connector older than 0.1.0 does not accept this version.
+
 ## 0.0.94 - 2026-12-28
 
 - First release for use, with connectors for QuickBooks Online, Xero and FreshBooks. Before 1.0.0 a new minor version may change how you use it, and a new revision does not.
