@@ -143,6 +143,9 @@ function workedOut(one: Kept, all: readonly Kept[]): Row {
   }
   const { total, taxTotal } = totalsOf(one);
   const sums = { total, taxTotal, subtotal: total - taxTotal };
+  if (type === 'bank_transaction') {
+    return { ...sums, status: state };
+  }
   if (isOrder(type)) {
     return { ...sums, status: state === 'posted' ? 'open' : state };
   }

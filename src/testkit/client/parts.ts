@@ -40,6 +40,7 @@ export function partOf(books: Connection, type: RecordType): Part {
     journal_entry: books.journalEntries,
     estimate: books.estimates,
     purchase_order: books.purchaseOrders,
+    bank_transaction: books.bankTransactions,
   };
   return parts[type];
 }

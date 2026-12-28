@@ -1,5 +1,10 @@
 import { z } from 'zod';
 import { Account, AccountCreate, AccountUpdate } from './accounts';
+import {
+  BankTransaction,
+  BankTransactionCreate,
+  BankTransactionUpdate,
+} from './bank';
 import { Contact, ContactCreate, ContactUpdate } from './contacts';
 import {
   Bill,
@@ -96,6 +101,11 @@ const SCHEMAS = {
     read: PurchaseOrder,
     create: PurchaseOrderCreate,
     update: PurchaseOrderUpdate,
+  },
+  bank_transaction: {
+    read: BankTransaction,
+    create: BankTransactionCreate,
+    update: BankTransactionUpdate,
   },
 };
 

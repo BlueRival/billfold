@@ -28,6 +28,7 @@ const RECORDS: readonly Row<keyof Capabilities['objects']>[] = [
   ['vendor_refund', 'Vendor refunds'],
   ['estimate', 'Estimates'],
   ['purchase_order', 'Purchase orders'],
+  ['bank_transaction', 'Bank transactions'],
   ['journal_entry', 'Journal entries'],
   ['ledger_line', 'Ledger lines'],
 ];

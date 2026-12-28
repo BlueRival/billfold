@@ -384,6 +384,45 @@ export const VendorRefund = z.object({ ... }).readonly();  // from a vendor; all
 - The aged reports that core computes use what is left of documents, credits and payments. They do not count the
   `unallocated` part of a refund.
 
+### 6.2 Bank transactions
+
+Money that was received or spent with no invoice or bill: a sale paid at once, a bank fee, an expense paid by card. The
+lines say what it was for, as on a document.
+
+```ts
+export const BankDirection = z.enum(['received', 'spent']);
+export const BankTransaction = z.object({
+  ...RecordMeta,
+  direction: BankDirection,
+  number: z.string().optional(),
+  accountId: RemoteId,                   // the bank, cash or credit card account
+  contactId: RemoteId.optional(),        // who paid it or was paid
+  status: PaymentStatus,
+  date: LocalDate,
+  currency: CurrencyCode,
+  exchangeRate: Decimal.optional(),
+  taxMode: TaxMode,
+  lines: z.array(DocumentLine).readonly(),
+  subtotal: MinorAmount,
+  taxTotal: MinorAmount,
+  total: MinorAmount,
+  reference: z.string().optional(),
+  memo: z.string().optional(),
+}).readonly();
+// BankTransactionCreate: no RecordMeta, status or sums; lines are DocumentLineWrite, at least one.
+// BankTransactionUpdate: the create schema made partial. Many systems do not let the direction change.
+```
+
+- The amounts count in the direction of the transaction: a line of 40 on money that was spent is 40 spent, and a negative
+  line takes something off. So a refund to a credit card account is `received`.
+- Payments, bill payments, refunds and vendor refunds are records of their own. They are not listed here too, so a host
+  that adds up all of them counts nothing twice.
+- A line names no account where the system does not say it, for example a line of a deposit that brings in payments that
+  waited for it.
+- A transfer between two accounts of the company is not a bank transaction: it has no lines, and nothing was received or
+  spent. Its ledger lines may have the source `bank_transaction`, with a `sourceId` that no bank transaction has. A line of a
+  bank feed or a statement is not one either, because it is not in the books yet.
+
 ## 7. Journals and ledger lines
 
 ```ts
@@ -441,7 +480,7 @@ export const LedgerLine = z.object({
 export const ObjectType = z.enum([
   'account', 'contact', 'item', 'tax_rate', 'tracking_category', 'tracking_option',
   'invoice', 'credit_note', 'payment', 'refund', 'bill', 'vendor_credit', 'bill_payment', 'vendor_refund',
-  'journal_entry', 'ledger_line', 'estimate', 'purchase_order',
+  'journal_entry', 'ledger_line', 'estimate', 'purchase_order', 'bank_transaction',
 ]);
 // Company info is a single record per connection: books.company.get().
 
@@ -821,7 +860,7 @@ export const SessionPayload = z.object({
 
 ## 13. What is not in version 1
 
-Bank transactions and bank feeds, attachments, sales orders, expenses and receipts, projects and time, employees and
+Bank feeds, transfers between bank accounts, attachments, sales orders, expenses and receipts, projects and time, employees and
 payroll, budgets, multiple books, consolidation across subsidiaries, custom fields. Each is a later design decision, made in this file before any code.
 
 Raw payloads of an accounting system are never passed through, in any version.

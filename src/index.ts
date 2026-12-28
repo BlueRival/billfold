@@ -5,6 +5,7 @@ export type { Limit, Limiter } from './contract/limiter';
 export type { LogFields, Logger } from './contract/logger';
 export type { Refresh, UpdateCredentials } from './contract/update-credentials';
 export * from './model/accounts';
+export * from './model/bank';
 export * from './model/company';
 export * from './model/contacts';
 export * from './model/documents';
