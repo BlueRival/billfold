@@ -6,10 +6,25 @@ import type { RecordType } from '../../src/model/objects';
 export type Row = Readonly<Record<string, JsonValue>>;
 export const Row = z.record(z.string(), z.json()).readonly();
 
+export const State = z.enum([
+  'active',
+  'archived',
+  'draft',
+  'posted',
+  'void',
+  // Only an estimate or a purchase order has these.
+  'open',
+  'accepted',
+  'declined',
+  'invoiced',
+  'closed',
+]);
+export type State = z.infer<typeof State>;
+
 export interface Kept {
   readonly type: RecordType;
   readonly id: string;
-  readonly state: 'active' | 'archived' | 'draft' | 'posted' | 'void';
+  readonly state: State;
   readonly version: number;
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -32,6 +47,8 @@ const PAYMENTS: readonly RecordType[] = [
 ];
 
 export const isSetup = (type: RecordType): boolean => SETUP.includes(type);
+const isOrder = (type: RecordType): boolean =>
+  type === 'estimate' || type === 'purchase_order';
 const isPayment = (type: RecordType): boolean => PAYMENTS.includes(type);
 
 /** What the sums need of a document or a payment. */
@@ -125,9 +142,13 @@ function workedOut(one: Kept, all: readonly Kept[]): Row {
     return { status: state, unallocated: balance };
   }
   const { total, taxTotal } = totalsOf(one);
+  const sums = { total, taxTotal, subtotal: total - taxTotal };
+  if (isOrder(type)) {
+    return { ...sums, status: state === 'posted' ? 'open' : state };
+  }
   const inUse = balance === 0 ? 'closed' : 'open';
   const status = state === 'posted' ? inUse : state;
-  return { status, total, taxTotal, subtotal: total - taxTotal, balance };
+  return { ...sums, status, balance };
 }
 
 /** A record as the fake accounting system shows it. */

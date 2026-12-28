@@ -268,10 +268,12 @@ function taxOf(amount: number, percent: number, mode: string): number {
 }
 
 const DOCUMENTS = {
-  invoice: { deal: 'sales', pays: undefined },
-  bill: { deal: 'purchases', pays: undefined },
-  credit_note: { deal: 'sales', pays: 'invoice' },
-  vendor_credit: { deal: 'purchases', pays: 'bill' },
+  invoice: { deal: 'sales', pays: undefined, until: 'dueDate' },
+  bill: { deal: 'purchases', pays: undefined, until: 'dueDate' },
+  credit_note: { deal: 'sales', pays: 'invoice', until: undefined },
+  vendor_credit: { deal: 'purchases', pays: 'bill', until: undefined },
+  estimate: { deal: 'sales', pays: undefined, until: 'expiryDate' },
+  purchase_order: { deal: 'purchases', pays: undefined, until: 'expectedDate' },
 } as const;
 type DocumentType = keyof typeof DOCUMENTS;
 
@@ -379,10 +381,12 @@ const contactFor = (kit: Kit, deal: Deal) =>
 
 /** The contact of a document. A credit goes to the contact of the document that it pays. */
 function contactOf({ kit, label, type }: Asked, post: boolean) {
-  const { deal, pays } = DOCUMENTS[type];
+  const { deal, pays, until } = DOCUMENTS[type];
   if (pays === undefined) {
-    const dueDate = dayOf(FEBRUARY, label);
-    return { contactId: contactFor(kit, deal), dueDate };
+    return {
+      contactId: contactFor(kit, deal),
+      [until]: dayOf(FEBRUARY, label),
+    };
   }
   const paid = post ? findOpen(kit, pays) : undefined;
   const date = dayOf(JANUARY, label);
@@ -506,4 +510,6 @@ export const SAMPLES: Readonly<Record<RecordType, readonly Make[]>> = {
   refund: payments('refund'),
   vendor_refund: payments('vendor_refund'),
   journal_entry: entries,
+  estimate: documents('estimate'),
+  purchase_order: documents('purchase_order'),
 };

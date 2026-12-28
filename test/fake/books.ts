@@ -8,6 +8,7 @@ import {
   itemsOf,
   omit,
   show,
+  State,
 } from './rows';
 import type { Kept, Row } from './rows';
 
@@ -42,11 +43,12 @@ const stateOf = (type: RecordType, { post }: Row): Kept['state'] => {
   return isSetup(type) ? 'active' : written;
 };
 
-/** The state of a record after an update: a status archives a setup record, post posts a draft. */
+/** The state of a record after an update: the status it was given, or posted for a draft. */
 function stateAfter(old: Kept, changes: Row): Kept['state'] {
   const { status, post } = changes;
-  if (status === 'active' || status === 'archived') {
-    return status;
+  const written = State.safeParse(status);
+  if (written.success) {
+    return written.data;
   }
   return post === undefined ? old.state : stateOf(old.type, changes);
 }

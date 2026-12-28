@@ -84,6 +84,34 @@ test.each<readonly [string, Break, string]>([
     'item.update.expectedVersion: It must give conflict, and it works.',
   ],
   [
+    'a status that is not written',
+    ({ estimates }) => ({
+      estimates: records(estimates, {
+        update: async (id, { status, ...changes }, options) =>
+          await estimates.update(
+            id,
+            status === undefined || status === 'declined'
+              ? changes
+              : { ...changes, status },
+            options,
+          ),
+      }),
+    }),
+    'estimate.update.status: It was written as declined and reads back as accepted.',
+  ],
+  [
+    'an order that cannot be opened again',
+    ({ purchaseOrders }) => ({
+      purchaseOrders: records(purchaseOrders, {
+        update: async (id, changes, options) =>
+          changes.status === 'open'
+            ? await failed()
+            : await purchaseOrders.update(id, changes, options),
+      }),
+    }),
+    'purchase_order.update.status: It must work, and it gives unavailable.',
+  ],
+  [
     'an archive that does nothing',
     ({ accounts }) => ({
       accounts: records(accounts, {

@@ -236,6 +236,8 @@ describe('connect', () => {
       billPayments: 'bill_payment.list',
       vendorRefunds: 'vendor_refund.list',
       journalEntries: 'journal_entry.list',
+      estimates: 'estimate.list',
+      purchaseOrders: 'purchase_order.list',
       ledgerLines: 'ledger_line.list',
     });
   });

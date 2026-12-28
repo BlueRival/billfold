@@ -77,7 +77,7 @@ describe('Capabilities', () => {
   });
 
   it('refuses an object or a report that the model does not have', () => {
-    const objects = { ...table, objects: { estimate: account } };
+    const objects = { ...table, objects: { sales_order: account } };
     const reports = {
       ...table,
       reports: { budget: { basis: [], anyDay: true } },

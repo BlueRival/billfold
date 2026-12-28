@@ -38,6 +38,8 @@ export function partOf(books: Connection, type: RecordType): Part {
     bill_payment: books.billPayments,
     vendor_refund: books.vendorRefunds,
     journal_entry: books.journalEntries,
+    estimate: books.estimates,
+    purchase_order: books.purchaseOrders,
   };
   return parts[type];
 }

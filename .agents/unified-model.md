@@ -281,6 +281,46 @@ export const InvoiceCreate = z.object({ ...DocumentWriteBase, dueDate: LocalDate
 // BillCreate, CreditNoteCreate, VendorCreditCreate follow the same pattern.
 ```
 
+### 5.1 Estimates and purchase orders
+
+An estimate says what the company would charge a customer. A purchase order says what the company wants to buy from a
+vendor. Neither is in the books: they make no ledger lines, are in no report, and have no balance.
+
+```ts
+export const EstimateStatus = z.enum([
+  'draft', 'awaiting_approval',
+  'open',                               // given to the customer, who has not answered
+  'accepted', 'declined',               // the customer's answer
+  'invoiced',                           // an invoice was made from it
+  'closed',                             // finished in another way
+  'void',
+]);
+export const PurchaseOrderStatus = z.enum([
+  'draft', 'awaiting_approval',
+  'open',                               // ordered, and not all of it billed
+  'closed',                             // billed, or finished in another way
+  'void',
+]);
+
+// DocumentBase with its own status and without the balance.
+export const Estimate = z.object({ ...OrderBase, status: EstimateStatus, expiryDate: LocalDate.optional() }).readonly();
+export const PurchaseOrder = z.object({ ...OrderBase, status: PurchaseOrderStatus, expectedDate: LocalDate.optional() }).readonly();
+
+// EstimateCreate and PurchaseOrderCreate: DocumentWriteBase with the one date. `post: true` makes it open.
+// EstimateUpdate: the create schema made partial, and `status`: open, accepted, declined, invoiced or closed.
+// PurchaseOrderUpdate: the same, and `status`: open or closed.
+```
+
+- An update takes `post` or `status`, never both. `values` of the `status` field capability says which statuses this
+  connection can write. Voiding is the operation `void`.
+- Any status that can be written can follow any other. Where a system allows only certain steps, the connector takes the
+  steps between, for example from accepted to open and then to declined.
+- An estimate after its `expiryDate` keeps the status `open`. The host compares the date, so that every system answers
+  the same.
+- The status `invoiced` says that there is an invoice. It does not say which one, and writing it makes no invoice.
+- A system may refuse to change the other fields of an estimate that is answered, or of an order that is closed. The
+  answer is then `rejected` with the reason `record_in_use`.
+
 ## 6. Payments
 
 ```ts
@@ -401,7 +441,7 @@ export const LedgerLine = z.object({
 export const ObjectType = z.enum([
   'account', 'contact', 'item', 'tax_rate', 'tracking_category', 'tracking_option',
   'invoice', 'credit_note', 'payment', 'refund', 'bill', 'vendor_credit', 'bill_payment', 'vendor_refund',
-  'journal_entry', 'ledger_line',
+  'journal_entry', 'ledger_line', 'estimate', 'purchase_order',
 ]);
 // Company info is a single record per connection: books.company.get().
 
@@ -781,8 +821,7 @@ export const SessionPayload = z.object({
 
 ## 13. What is not in version 1
 
-Bank transactions and bank feeds, attachments, estimates and quotes, purchase orders, sales orders, expenses and
-receipts, projects and time, employees and payroll, budgets, multiple books, consolidation across subsidiaries,
-custom fields. Each is a later design decision, made in this file before any code.
+Bank transactions and bank feeds, attachments, sales orders, expenses and receipts, projects and time, employees and
+payroll, budgets, multiple books, consolidation across subsidiaries, custom fields. Each is a later design decision, made in this file before any code.
 
 Raw payloads of an accounting system are never passed through, in any version.
