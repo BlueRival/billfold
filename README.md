@@ -133,7 +133,7 @@ What the released connectors do with each type of record, and the basis of each 
 | Accounts            | read, create, update         | read, create, update               | read                         |
 | Contacts            | read, create, update         | read, create, update               | read, create, update         |
 | Items               | read, create, update         | read, create, update               | read, create, update         |
-| Tax rates           | read, create                 | read                               | read, create, update, delete |
+| Tax rates           | read, create                 | read, create, update               | read, create, update, delete |
 | Tracking categories | read                         | read, create, update               | no                           |
 | Tracking options    | read, create, update         | read, create, update               | no                           |
 | Invoices            | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
@@ -189,4 +189,7 @@ To keep a copy of the records, list what changed since your last sync, and save 
 
 ## License
 
-MIT
+Apache License 2.0. If you need a different license, write to oss@bluerival.com and we will discuss the details.
+
+See [LICENSE](https://github.com/BlueRival/billfold/blob/main/LICENSE) and [NOTICE](https://github.com/BlueRival/billfold/blob/main/NOTICE). Versions up to 0.0.92 keep the MIT
+license they were released under.
