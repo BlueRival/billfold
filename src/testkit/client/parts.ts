@@ -1,6 +1,7 @@
 import type { RecordType } from '../../model/objects';
 import type { DeletedRecord, Page } from '../../model/operations';
 import type { Result } from '../../model/result';
+import type { Attachments } from '../../runtime/attachments';
 import type { Connection } from '../../runtime/connection';
 import type { Fields } from './record';
 
@@ -18,6 +19,7 @@ export interface Part {
   void(id: string, options?: object): Promise<Result<Fields>>;
   delete(id: string, options?: object): Promise<Result<void>>;
   listDeleted(query: object): Promise<Result<Page<DeletedRecord>>>;
+  readonly attachments: Attachments;
 }
 
 /** Finds the part of a handle that works with one type of record. */

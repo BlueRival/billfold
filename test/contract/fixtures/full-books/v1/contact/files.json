@@ -1,0 +1,20 @@
+{
+  "source": "invented for this test",
+  "operation": "attachments.list",
+  "id": "7",
+  "attachmentId": "file_1",
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "data": [
+        {
+          "id": "file_1",
+          "name": "terms.txt",
+          "contentType": "text/plain",
+          "size": 5
+        }
+      ]
+    }
+  }
+}

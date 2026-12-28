@@ -3,20 +3,21 @@ import type { ConnectorAuth } from '../contract/auth';
 import { ConnectorManifest } from '../contract/connector';
 import type {
   Adapter,
+  AdapterEntry,
   ConfiguredConnector,
   Connector,
 } from '../contract/connector';
+import type { AttachmentOperation } from '../model/attachments';
 import { listFields } from '../model/fields';
 import { ObjectType } from '../model/operations';
-import type { ObjectCapabilities } from '../model/operations';
 import { ConfigField } from '../model/options';
 import type { Options } from '../model/options';
 import { ReportKind } from '../model/reports';
-import { isNative, operationsOf } from './capabilities';
+import { fileOperationsOf, isNative, operationsOf } from './capabilities';
 import type { Issue } from './enforce';
 
 type Faults = readonly Issue[];
-type Entry = Omit<ObjectCapabilities, 'operations'>;
+type Entry = AdapterEntry;
 
 /** What core needs to make each report. */
 const REPORT_NEEDS: Readonly<Record<ReportKind, readonly ObjectType[]>> = {
@@ -160,6 +161,20 @@ function checkCases(type: ObjectType, cases: Entry['cases']): Faults {
   );
 }
 
+/** The files of a record are declared when there is a handler for them, and only then. */
+function checkFiles(
+  { attachments }: Entry,
+  operations: readonly AttachmentOperation[],
+): Faults {
+  const isDeclared = attachments !== undefined;
+  const message = isDeclared
+    ? 'It is declared, and has no handlers.'
+    : 'It has handlers, and is not declared.';
+  return isDeclared === operations.length > 0
+    ? []
+    : [{ path: 'attachments', message }];
+}
+
 function checkObject(adapter: Adapter, type: ObjectType): Faults {
   const entry = adapter.capabilities.objects[type];
   const operations = operationsOf(adapter, type);
@@ -179,6 +194,7 @@ function checkObject(adapter: Adapter, type: ObjectType): Faults {
     ...within('fields', checkFields(type, entry.fields)),
     ...within('fields', checkPairs(type, entry.fields)),
     ...checkCases(type, entry.cases),
+    ...checkFiles(entry, fileOperationsOf(adapter, type)),
     ...(isUnused
       ? [{ path: 'optimisticConcurrency', message: 'There is no update.' }]
       : []),

@@ -12,6 +12,8 @@ import { err } from '../../model/result';
 import type { Result } from '../../model/result';
 import { validate } from '../../runtime/validate';
 import { ObjectType, Operation } from '../../model/operations';
+import { AttachmentOperation } from '../../model/attachments';
+import type { AnyOperation } from '../../runtime/capabilities';
 import type { Issue } from '../../runtime/enforce';
 
 /** Any JSON value, read only. */
@@ -79,16 +81,24 @@ export const AuthFixture = Answer.refine(
 ).readonly();
 export type AuthFixture = z.infer<typeof AuthFixture>;
 
+/** An operation on a record, or on its files. */
+const FixtureOperation: z.ZodType<AnyOperation> = z.union([
+  Operation,
+  z.templateLiteral(['attachments.', AttachmentOperation]),
+]);
+
 /** An answer of the vendor's API to one operation of an adapter. */
 export const Fixture = z
   .strictObject({
     ...Recorded,
     /** The answers to the requests the operation sends before its last one, in order. `response` answers the last. */
     before: z.array(Response).readonly().optional(),
-    operation: Operation,
+    operation: FixtureOperation,
     input: Json.optional(),
-    /** The id that get, update, void and delete are called with. */
+    /** The id that get, update, void and delete are called with, and each operation on files. */
     id: z.string().min(1).optional(),
+    /** The file that is downloaded or removed. */
+    attachmentId: z.string().min(1).optional(),
     /** For a list: its page holds every record, because the vendor answers every record in one page. */
     complete: z.literal(true).optional(),
     /** For a list: the next cursor comes from the request, not from the answer, so the same answer twice cannot repeat it. */

@@ -144,6 +144,11 @@ describe('what the HTTP client sends', () => {
       '<a/>',
       'application/xml',
     ],
+    [
+      { kind: 'bytes', base64: 'SGk=', contentType: 'text/plain' } as const,
+      'Hi',
+      'text/plain',
+    ],
   ])('sends a body: %j', async (body, text, contentType) => {
     const { send, vendor } = setup([{}]);
     await send({ ...WRITE, body });
@@ -151,6 +156,24 @@ describe('what the HTTP client sends', () => {
       body: text,
       headers: { 'content-type': contentType },
     });
+  });
+
+  it('sends a form with a file', async () => {
+    const { send, vendor } = setup([{}]);
+    const parts = [{ name: 'content', value: { base64: 'SGk=' } }];
+    await send({ ...WRITE, body: { kind: 'multipart', parts } });
+    expect(vendor.sent[0]?.headers['content-type']).toMatch(
+      /^multipart\/form-data; boundary=/,
+    );
+    expect(vendor.sent[0]?.body).toContain('\r\n\r\nHi\r\n--');
+  });
+
+  it('gives the bytes of a file when it is asked for them', async () => {
+    const { send } = setup([{ body: 'Hi' }]);
+    expect(await send({ ...READ, wantsBytes: true })).toMatchObject({
+      value: { bodyText: 'Hi', bodyBase64: 'SGk=' },
+    });
+    expect(await send(READ)).not.toHaveProperty('value.bodyBase64');
   });
 
   it('sends a name and a password, or nothing, in place of the token', async () => {

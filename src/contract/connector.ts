@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { AdapterId } from '../model/credentials';
+import type { AttachmentCapabilities } from '../model/attachments';
 import type {
   Capabilities,
   ObjectCapabilities,
@@ -32,13 +33,22 @@ export const ConnectorManifest = z
   .readonly();
 export type ConnectorManifest = z.infer<typeof ConnectorManifest>;
 
+/** What an adapter says of one type of record. Its operations follow from its handlers. */
+export interface AdapterEntry extends Omit<
+  ObjectCapabilities,
+  'operations' | 'attachments'
+> {
+  /** There when the handler has `attachments`, and only then. */
+  readonly attachments?: Omit<AttachmentCapabilities, 'operations'>;
+}
+
 /** `Capabilities` without the operations, which follow from the handlers. */
 export interface AdapterCapabilities extends Omit<
   Capabilities,
   'objects' | 'reports' | 'webhookSetup'
 > {
   readonly objects: {
-    readonly [K in ObjectType]?: Omit<ObjectCapabilities, 'operations'>;
+    readonly [K in ObjectType]?: AdapterEntry;
   };
   readonly reports: {
     readonly [K in ReportKind]?: Omit<ReportCapabilities, 'anyDay'> & {

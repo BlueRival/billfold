@@ -69,6 +69,17 @@ function reportCell(
   return report.anyDay ? basis : `${basis}, for today only`;
 }
 
+/** What can be done with files on at least one type of record. */
+function filesCell({ objects }: Capabilities): string {
+  const all = Object.values(objects).flatMap(
+    ({ attachments }) => attachments?.operations ?? [],
+  );
+  const listed = (['list', 'download', 'add', 'remove'] as const).filter(one =>
+    all.includes(one),
+  );
+  return listed.length === 0 ? NOT_OFFERED : listed.join(', ');
+}
+
 const line = (cells: readonly string[]) => `| ${cells.join(' | ')} |`;
 
 /** One row for each type of record and each report, one column for each connector. */
@@ -80,6 +91,7 @@ export function capabilityTable(columns: readonly Column[]): string {
     ...RECORDS.map(([kind, label]) =>
       line([label, ...cells.map(one => recordCell(one, kind))]),
     ),
+    line(['Files attached to records', ...cells.map(filesCell)]),
     ...REPORTS.map(([kind, label]) =>
       line([label, ...cells.map(one => reportCell(one, kind))]),
     ),

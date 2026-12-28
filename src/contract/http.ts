@@ -20,7 +20,27 @@ export type HttpBody =
       readonly kind: 'text';
       readonly value: string;
       readonly contentType: string;
-    };
+    }
+  | {
+      /** The bytes of a file. */
+      readonly kind: 'bytes';
+      readonly base64: string;
+      readonly contentType: string;
+    }
+  | { readonly kind: 'multipart'; readonly parts: readonly HttpPart[] };
+
+/** One part of a `multipart/form-data` body. */
+export interface HttpPart {
+  readonly name: string;
+  readonly fileName?: string;
+  readonly contentType?: string;
+  readonly value:
+    | { readonly text: string }
+    | {
+        /** The bytes are sent as they are, not in base64. */
+        readonly base64: string;
+      };
+}
 
 export type HttpAuth =
   | 'bearer'
@@ -48,6 +68,8 @@ export interface HttpRequest {
   readonly retrySafe: boolean;
   /** `bearer` when it is left out. */
   readonly auth?: HttpAuth;
+  /** True when the answer is a file: a response then has `bodyBase64`. */
+  readonly wantsBytes?: true;
   /** For one try, the wait for the limiter included. 30 seconds when it is left out. */
   readonly timeoutMs?: number;
 }
@@ -57,6 +79,8 @@ export interface HttpResponse {
   /** By their names in lower case. */
   readonly headers: Texts;
   readonly bodyText: string;
+  /** The bytes of the body in base64, for a request with `wantsBytes`. */
+  readonly bodyBase64?: string;
 }
 
 /** What a response means, as the connector reads it. */

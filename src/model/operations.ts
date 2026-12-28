@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AttachmentCapabilities } from './attachments';
 import { Instant, LocalDate, RemoteId } from './primitives';
 import { ReportBasis, ReportKind } from './reports';
 
@@ -172,6 +173,8 @@ export const ObjectCapabilities = z
     webhooks: z.literal(true).exactOptional(),
     /** True when `expectedVersion` is checked. */
     optimisticConcurrency: z.boolean(),
+    /** Left out when no files can be attached to such a record. */
+    attachments: AttachmentCapabilities.exactOptional(),
   })
   .readonly();
 export type ObjectCapabilities = z.infer<typeof ObjectCapabilities>;

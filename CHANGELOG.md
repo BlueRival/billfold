@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.4 - 2026-12-28
+
+- Files can be attached to records: `attachments` on every type lists, downloads, adds and removes them, where the connector has it.
+- The testkit checks the attachments of a connector.
+
 ## 0.1.3 - 2026-12-28
 
 - Added: `bankTransactions` on a connection. No connector offers them yet, and `capabilities()` says so.

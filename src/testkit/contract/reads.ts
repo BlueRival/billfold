@@ -3,8 +3,9 @@
 // unreadable.
 
 import { z } from 'zod';
-import type { FieldCapability, Operation } from '../../model/operations';
+import type { FieldCapability } from '../../model/operations';
 import { ObjectType } from '../../model/operations';
+import type { AnyOperation } from '../../runtime/capabilities';
 import type { Issue } from '../../runtime/enforce';
 import { isEmptyList, placesOf } from '../../runtime/places';
 import { Fields, toFields } from '../client/record';
@@ -36,7 +37,7 @@ export function tableOf(
 export function casesOf(
   subject: Subject,
   cases: readonly Case[],
-  operations: ReadonlySet<Operation>,
+  operations: ReadonlySet<AnyOperation>,
 ): readonly { readonly one: Case; readonly table: Table }[] {
   return cases.flatMap(one => {
     const table = tableOf(subject, one.object);
@@ -49,7 +50,7 @@ export function casesOf(
 }
 
 /** The operations that give records of the object. */
-export const GIVES: ReadonlySet<Operation> = new Set([
+export const GIVES: ReadonlySet<AnyOperation> = new Set([
   'get',
   'create',
   'update',
@@ -61,7 +62,7 @@ const Listed = z.object({ items: z.array(Fields).readonly() });
 
 /** The records that a value holds: the items of a page, else the value itself. */
 export function recordsOf(
-  operation: Operation,
+  operation: AnyOperation,
   value: object,
 ): readonly Fields[] {
   const fields = toFields(value);

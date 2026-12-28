@@ -1,0 +1,13 @@
+{
+  "source": "invented for this test",
+  "operation": "attachments.download",
+  "id": "7",
+  "attachmentId": "file_1",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/plain"
+    },
+    "body": "Hello"
+  }
+}

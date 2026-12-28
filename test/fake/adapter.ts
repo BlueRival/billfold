@@ -4,12 +4,22 @@ import type {
   Adapter,
 } from '../../src/contract/connector';
 import type { CallContext } from '../../src/contract/context';
-import type { HandlerOf, ObjectHandlers } from '../../src/contract/handlers';
+import type {
+  AttachmentHandler,
+  HandlerOf,
+  ObjectHandlers,
+} from '../../src/contract/handlers';
 import type {
   Classification,
+  HttpBody,
   HttpRequest,
   HttpResponse,
 } from '../../src/contract/http';
+import { Attachment } from '../../src/model/attachments';
+import type {
+  AttachmentContent,
+  AttachmentOperation,
+} from '../../src/model/attachments';
 import { CompanyInfo } from '../../src/model/company';
 import { AdapterId } from '../../src/model/credentials';
 import { LedgerLine } from '../../src/model/journals';
@@ -39,6 +49,7 @@ type Asked = Pick<HttpRequest, 'method' | 'operation'> & {
   readonly path: string;
   readonly query?: Readonly<Record<string, string>>;
   readonly body?: object;
+  readonly file?: HttpBody;
 };
 
 const ERRORS: Readonly<Record<string, Classification>> = {
@@ -89,7 +100,7 @@ class Wire {
 
   async send<T>(
     ctx: CallContext,
-    { method, operation, path, query = {}, body }: Asked,
+    { method, operation, path, query = {}, body, file }: Asked,
     schema: z.ZodType<T>,
   ): Promise<Result<T>> {
     const { host, version } = this.#product;
@@ -102,9 +113,31 @@ class Wire {
       ...(body === undefined
         ? {}
         : { body: { kind: 'json', value: this.#toBody(body) } }),
+      ...(file === undefined ? {} : { body: file }),
     };
     const answer = await ctx.http.json(request, fromWire(schema));
     return answer.ok ? ok(answer.value.value) : answer;
+  }
+
+  async download(
+    ctx: CallContext,
+    path: string,
+    operation: string,
+  ): Promise<Result<AttachmentContent>> {
+    const { host, version } = this.#product;
+    const answer = await ctx.http.text({
+      method: 'GET',
+      operation,
+      url: `${host}/${version}/${ctx.tenant.tenantId}/${path}`,
+      retrySafe: true,
+      wantsBytes: true,
+    });
+    if (!answer.ok) {
+      return answer;
+    }
+    const { headers, bodyBase64 = '' } = answer.value;
+    const { 'content-type': contentType = 'text/plain' } = headers;
+    return ok({ contentType, content: bodyBase64 });
   }
 
   async page<T>(
@@ -241,13 +274,66 @@ function allOperations<K extends RecordType>(
         },
         DeletedRecord,
       ),
+    attachments: filesOf(wire, type),
+  };
+}
+
+const WireFile = Attachment.unwrap().extend({ size: z.int() });
+
+/** Every operation on the files of one type of record. */
+function filesOf(wire: Wire, type: RecordType): Required<AttachmentHandler> {
+  const nameOf = (operation: AttachmentOperation) =>
+    `${type}.attachments.${operation}`;
+  return {
+    list: async (ctx, recordId, { cursor }) =>
+      await wire.page(
+        ctx,
+        {
+          method: 'GET',
+          operation: nameOf('list'),
+          path: `${type}/${recordId}/files`,
+          cursor,
+          query: { limit: '1' },
+        },
+        WireFile,
+      ),
+    download: async (ctx, { recordId, attachmentId }) =>
+      await wire.download(
+        ctx,
+        `${type}/${recordId}/files/${attachmentId}`,
+        nameOf('download'),
+      ),
+    add: async (ctx, recordId, { name, contentType, content }) =>
+      await wire.send(
+        ctx,
+        {
+          method: 'POST',
+          operation: nameOf('add'),
+          path: `${type}/${recordId}/files`,
+          query: { name },
+          file: { kind: 'bytes', base64: content, contentType },
+        },
+        WireFile,
+      ),
+    remove: async (ctx, { recordId, attachmentId }) => {
+      const answer = await wire.send(
+        ctx,
+        {
+          method: 'DELETE',
+          operation: nameOf('remove'),
+          path: `${type}/${recordId}/files/${attachmentId}`,
+        },
+        z.null(),
+      );
+      return answer.ok ? ok(undefined) : answer;
+    },
   };
 }
 
 /** The operations that the product has for this type of record. */
 function handlerOf<K extends RecordType>(
   wire: Wire,
-  { operations }: Product,
+  { operations, capabilities }: Product,
   type: K,
 ): HandlerOf<K> {
   const has: readonly Operation[] = operations[type] ?? [];
@@ -260,6 +346,9 @@ function handlerOf<K extends RecordType>(
     ...(has.includes('void') ? { void: all.void } : {}),
     ...(has.includes('delete') ? { delete: all.delete } : {}),
     ...(has.includes('list_deleted') ? { listDeleted: all.listDeleted } : {}),
+    ...(capabilities.objects[type]?.attachments === undefined
+      ? {}
+      : { attachments: all.attachments }),
   };
 }
 

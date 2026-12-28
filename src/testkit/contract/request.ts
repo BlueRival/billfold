@@ -3,7 +3,7 @@
 
 import { isDeepStrictEqual } from 'node:util';
 import type { JsonValue } from '../../contract/http';
-import type { Operation } from '../../model/operations';
+import type { AnyOperation } from '../../runtime/capabilities';
 import type { Issue } from '../../runtime/enforce';
 import { inTurn, pathOf, renewAnyway } from './answers';
 import type { Subject } from './answers';
@@ -14,11 +14,13 @@ import type { SentRequest } from '../fetch';
 import { operate } from './operate';
 import type { Outcome } from './operate';
 
-const WRITES: ReadonlySet<Operation> = new Set([
+const WRITES: ReadonlySet<AnyOperation> = new Set([
   'create',
   'update',
   'void',
   'delete',
+  'attachments.add',
+  'attachments.remove',
 ]);
 
 /** Whether a sent body is the recorded one: the same text for a string, else the same JSON. */

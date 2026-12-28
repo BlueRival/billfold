@@ -1,17 +1,17 @@
 import { z } from 'zod';
 import type { ConnectorAuth } from '../../src/contract/auth';
 import type { AuthContext } from '../../src/contract/context';
-import type { Adapter, Connector } from '../../src/contract/connector';
+import type {
+  Adapter,
+  AdapterEntry,
+  Connector,
+} from '../../src/contract/connector';
 import type { HttpRequest } from '../../src/contract/http';
 import { Credentials, Tenant } from '../../src/model/credentials';
 import { createError } from '../../src/model/errors';
 import { listFields } from '../../src/model/fields';
 import { ObjectType } from '../../src/model/operations';
-import type {
-  FieldCapability,
-  ObjectCapabilities,
-  Operation,
-} from '../../src/model/operations';
+import type { FieldCapability, Operation } from '../../src/model/operations';
 import type { ConfigField, Options } from '../../src/model/options';
 import type { RecordType } from '../../src/model/objects';
 import { ConnectorId } from '../../src/model/primitives';
@@ -30,7 +30,7 @@ import type { Target } from './host';
 import type { Kept, Row } from './rows';
 import { FakeServer } from './server';
 
-type Entry = Omit<ObjectCapabilities, 'operations'>;
+type Entry = AdapterEntry;
 type Operations = Readonly<Partial<Record<RecordType, readonly Operation[]>>>;
 
 /** What a product says of one type of record, where it is not what most say. */
@@ -438,7 +438,20 @@ export function uncountedItems(): FakeSystem {
   return everything({ item: { fields: { type } } });
 }
 
-/** Lets every type that can be created take a key, for a day. */
+const SETUP_WITHOUT_FILES: readonly RecordType[] = [
+  'tax_rate',
+  'tracking_category',
+  'tracking_option',
+];
+const FILES = {
+  maxBytes: 1000,
+  maxPerRecord: 10,
+  contentTypes: ['text/plain', 'application/pdf'],
+  maxNameLength: 40,
+  notInName: ['<', '>'],
+} as const;
+
+/** Lets every type that can be created take a key, for a day, and most have files. */
 const withKeys = (
   differences: Readonly<Partial<Record<RecordType, Difference>>>,
 ): typeof differences =>
@@ -446,6 +459,7 @@ const withKeys = (
     typesOf(FULL).map(type => [
       type,
       {
+        ...(SETUP_WITHOUT_FILES.includes(type) ? {} : { attachments: FILES }),
         ...(FULL[type]?.includes('create') === true
           ? { createKeySeconds: 86_400 }
           : {}),

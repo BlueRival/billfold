@@ -25,6 +25,8 @@ import { RemoteId } from '../model/primitives';
 import type { CurrencyCode } from '../model/primitives';
 import { ok } from '../model/result';
 import type { Result } from '../model/result';
+import { createAttachments } from './attachments';
+import type { Attachments } from './attachments';
 import type { CallOptions, Caller, Place } from './call';
 import {
   findForeignCurrency,
@@ -77,6 +79,8 @@ export interface Records<K extends RecordType> {
     query: DeletedInput,
     options?: CallOptions,
   ): Promise<Result<Page<DeletedRecord>>>;
+  /** The files that are attached to a record. */
+  readonly attachments: Attachments;
 }
 
 /** What a host may give a call that creates a record. */
@@ -168,6 +172,7 @@ function goOnWith<Q extends object>(query: Q, cursor: string | undefined): Q {
 export type ReadHome = (options: CallOptions) => Promise<Result<CurrencyCode>>;
 
 class RecordCalls<K extends RecordType> implements Records<K> {
+  readonly attachments: Attachments;
   readonly #caller: Caller;
   readonly #type: K;
   readonly #readHome: ReadHome;
@@ -176,6 +181,7 @@ class RecordCalls<K extends RecordType> implements Records<K> {
     this.#caller = caller;
     this.#type = type;
     this.#readHome = readHome;
+    this.attachments = createAttachments(caller, type);
   }
 
   async list(

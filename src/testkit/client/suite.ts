@@ -2,6 +2,7 @@ import type { RecordType } from '../../model/objects';
 import type { Connection } from '../../runtime/connection';
 import type { Issue } from '../../runtime/enforce';
 import { archiveMade } from './archive';
+import { checkAttachments } from './attachments';
 import { Findings } from './findings';
 import type { Fields } from './record';
 import { checkLedger, checkReads, listAll, nextRun } from './reads';
@@ -66,6 +67,7 @@ async function checkAll(session: Session): Promise<void> {
     await checkReads(subject);
     await checkUnlisted(subject);
     await checkErrors(subject);
+    await checkAttachments(subject);
   }
   await checkLedger(session);
   await checkNoLedger(session);

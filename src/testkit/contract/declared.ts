@@ -3,7 +3,7 @@
 
 import type { Adapter } from '../../contract/connector';
 import { ObjectType } from '../../model/operations';
-import { capabilitiesOf } from '../../runtime/capabilities';
+import { capabilitiesOf, everyOperation } from '../../runtime/capabilities';
 import type { Issue } from '../../runtime/enforce';
 import { isSuccess } from './fixtures';
 import type { Case } from './fixtures';
@@ -14,7 +14,8 @@ function missingOf(
   type: ObjectType,
   cases: readonly Case[],
 ): readonly Issue[] {
-  const declared = capabilitiesOf(adapter).objects[type]?.operations ?? [];
+  const can = capabilitiesOf(adapter).objects[type];
+  const declared = can === undefined ? [] : everyOperation(can);
   const shown = new Set(
     cases
       .filter(

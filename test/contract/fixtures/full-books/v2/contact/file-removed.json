@@ -1,0 +1,12 @@
+{
+  "source": "invented for this test",
+  "operation": "attachments.remove",
+  "id": "7",
+  "attachmentId": "file_1",
+  "request": "",
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": "null"
+  }
+}

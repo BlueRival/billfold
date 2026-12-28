@@ -46,6 +46,7 @@ export const records = <K extends RecordType>(
   void: async (id, options) => await part.void(id, options),
   delete: async (id, options) => await part.delete(id, options),
   listDeleted: async query => await part.listDeleted(query),
+  attachments: part.attachments,
   ...change,
 });
 

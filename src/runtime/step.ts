@@ -5,20 +5,21 @@ import type {
   Capabilities,
   ObjectCapabilities,
   ObjectType,
-  Operation,
   Page,
 } from '../model/operations';
 import { page } from '../model/operations';
 import { err, ok } from '../model/result';
 import type { Result } from '../model/result';
 import type { Caller, Place } from './call';
+import { everyOperation } from './capabilities';
+import type { AnyOperation } from './capabilities';
 import type { Issue } from './enforce';
 import { validateAnswer } from './validate';
 
 /** One operation on one type of record. `I` is its checked input. */
 export interface Step<I, T> {
   readonly type: ObjectType;
-  readonly operation: Operation;
+  readonly operation: AnyOperation;
   readonly input: Result<I>;
   /** The cursor that the host gave. */
   readonly cursor?: string | undefined;
@@ -62,7 +63,7 @@ function refuseFor<T>(issues: readonly Issue[], value: T): Result<T> {
 function permit<I, T>(step: Step<I, T>, all: Capabilities): Result<I> {
   const { input } = step;
   const can = all.objects[step.type];
-  if (can?.operations.includes(step.operation) !== true) {
+  if (can === undefined || !everyOperation(can).includes(step.operation)) {
     return err(createError('unsupported'));
   }
   return input.ok

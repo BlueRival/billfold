@@ -1,5 +1,6 @@
-import type { Adapter } from '../contract/connector';
-import type { ObjectHandler } from '../contract/handlers';
+import type { Adapter, AdapterEntry } from '../contract/connector';
+import type { AttachmentHandler, ObjectHandler } from '../contract/handlers';
+import { AttachmentOperation } from '../model/attachments';
 import { ObjectType, Operation } from '../model/operations';
 import type { Capabilities, ObjectCapabilities } from '../model/operations';
 import type { Access } from '../model/options';
@@ -20,6 +21,7 @@ export const METHODS = {
 } as const satisfies Readonly<Record<Operation, keyof Handler>>;
 
 const READS: readonly Operation[] = ['list', 'get', 'list_deleted'];
+const FILE_READS: readonly AttachmentOperation[] = ['list', 'download'];
 
 /** The operations that an adapter has a handler for. */
 export function operationsOf(
@@ -35,21 +37,63 @@ export function operationsOf(
     : Operation.options.filter(one => handler[METHODS[one]] !== undefined);
 }
 
-type Entry = Omit<ObjectCapabilities, 'operations'>;
-type Entries = Readonly<Partial<Record<ObjectType, Entry>>>;
+/** What an adapter can do with the files of a type of record. */
+export function fileOperationsOf(
+  { objects }: Adapter,
+  type: ObjectType,
+): readonly AttachmentOperation[] {
+  const handler: AttachmentHandler =
+    (type === 'ledger_line' ? undefined : objects[type]?.attachments) ?? {};
+  return AttachmentOperation.options.filter(one => handler[one] !== undefined);
+}
+
+/** An operation on a record, or on its files, as calls and logs name it. */
+export type AnyOperation = Operation | `attachments.${AttachmentOperation}`;
+
+/** Every operation that a table lists, those on files too. */
+export const everyOperation = ({
+  operations,
+  attachments,
+}: ObjectCapabilities): readonly AnyOperation[] => [
+  ...operations,
+  ...(attachments?.operations ?? []).map(one => `attachments.${one}` as const),
+];
+
+type Entries = Readonly<Partial<Record<ObjectType, AdapterEntry>>>;
+
+/** Which operations to give a type of record, and its files. */
+interface Choice {
+  readonly records: (type: ObjectType) => readonly Operation[];
+  readonly files: (type: ObjectType) => readonly AttachmentOperation[];
+}
+
+/** Adds the operations on the files, and leaves the files out when there are none. */
+function withFiles(
+  entry: AdapterEntry,
+  operations: readonly AttachmentOperation[],
+): Pick<ObjectCapabilities, 'attachments'> {
+  const { attachments } = entry;
+  return attachments === undefined || operations.length === 0
+    ? {}
+    : { attachments: { ...attachments, operations } };
+}
 
 /** Adds the operations to each type of record, and leaves out a type that has none. */
 function withOperations(
   entries: Entries,
-  choose: (type: ObjectType) => readonly Operation[],
+  { records, files }: Choice,
 ): Capabilities['objects'] {
   return Object.fromEntries(
     ObjectType.options.flatMap(type => {
       const entry = entries[type];
-      const operations = choose(type);
-      return entry === undefined || operations.length === 0
-        ? []
-        : [[type, { ...entry, operations }]];
+      const operations = records(type);
+      if (entry === undefined || operations.length === 0) {
+        return [];
+      }
+      const { attachments: _files, ...rest } = entry;
+      return [
+        [type, { ...rest, operations, ...withFiles(entry, files(type)) }],
+      ];
     }),
   );
 }
@@ -81,9 +125,10 @@ export function capabilitiesOf(adapter: Adapter): Capabilities {
   const { capabilities } = adapter;
   return {
     ...capabilities,
-    objects: withOperations(capabilities.objects, type =>
-      operationsOf(adapter, type),
-    ),
+    objects: withOperations(capabilities.objects, {
+      records: type => operationsOf(adapter, type),
+      files: type => fileOperationsOf(adapter, type),
+    }),
     reports: withDays(adapter),
     ...(adapter.webhookSetup === undefined ? {} : { webhookSetup: true }),
   };
@@ -95,15 +140,22 @@ export function allowedOf(
   { adapter, access }: { readonly adapter: Adapter; readonly access: Access },
 ): Capabilities {
   const { objects } = found;
+  const canWrite = access === 'read_write';
   return {
     ...found,
-    objects: withOperations(objects, type => {
-      const listed = objects[type]?.operations ?? [];
-      return operationsOf(adapter, type).filter(
-        one =>
-          listed.includes(one) &&
-          (access === 'read_write' || READS.includes(one)),
-      );
+    objects: withOperations(objects, {
+      records: type => {
+        const listed = objects[type]?.operations ?? [];
+        return operationsOf(adapter, type).filter(
+          one => listed.includes(one) && (canWrite || READS.includes(one)),
+        );
+      },
+      files: type => {
+        const listed = objects[type]?.attachments?.operations ?? [];
+        return fileOperationsOf(adapter, type).filter(
+          one => listed.includes(one) && (canWrite || FILE_READS.includes(one)),
+        );
+      },
     }),
   };
 }

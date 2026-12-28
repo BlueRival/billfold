@@ -121,6 +121,21 @@ fromMinorUnits(1999, 'USD'); // { ok: true, value: '19.99' }
 toMinorUnits('19.99', 'JPY').ok; // false: yen have no cents
 ```
 
+Files such as a receipt are attached to a record, as base64 text:
+
+```typescript
+import { readFile } from 'node:fs/promises';
+
+const bytes = await readFile('receipt.pdf');
+const added = await books.value.bills.attachments.add(billId, {
+  name: 'receipt.pdf',
+  contentType: 'application/pdf',
+  content: bytes.toString('base64'),
+});
+```
+
+`attachments` in the capabilities of each type says what a connection can do with files, and how large one can be.
+
 ## What each connector can do
 
 What the released connectors do with each type of record, and the basis of each report. "no" means not offered yet.
@@ -177,6 +192,7 @@ To keep a copy of the records, list what changed since your last sync, and save 
 | `readWebhook`                                                                                 | Reads a webhook of the accounting system: what changed, and what to answer.                 |
 | `connect`                                                                                     | Opens a handle to the books of one company.                                                 |
 | `connection.webhooks`                                                                         | Turns the webhooks of a company on and off, where the system has an API for it.             |
+| `connection.invoices.attachments`                                                             | Lists, downloads, adds and removes the files of a record. Most other types have it too.     |
 | `createLimiter`                                                                               | Makes a limiter that handles of one account or one app share.                               |
 | `toMinorUnits`, `fromMinorUnits`                                                              | Turn a decimal amount into a whole number of minor units, and back.                         |
 | `LocalDate`, `Invoice`, `Contact` and the rest                                                | zod schemas of the unified model. Each type is `z.infer` of its schema.                     |

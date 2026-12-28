@@ -1,3 +1,9 @@
+import type {
+  Attachment,
+  AttachmentContent,
+  AttachmentQuery,
+  NewAttachment,
+} from '../model/attachments';
 import type { CompanyInfo } from '../model/company';
 import type { LedgerLine } from '../model/journals';
 import type { CreateOf, ReadOf, RecordType, UpdateOf } from '../model/objects';
@@ -13,6 +19,35 @@ import type {
 import type { RemoteId } from '../model/primitives';
 import type { Result } from '../model/result';
 import type { CallContext } from './context';
+
+/** One file of one record. */
+export interface AttachmentTarget {
+  readonly recordId: RemoteId;
+  readonly attachmentId: RemoteId;
+}
+
+/**
+ * What a connector can do with the files of one type of record. A method that is absent says that
+ * the vendor cannot do it.
+ */
+export interface AttachmentHandler {
+  list?(
+    ctx: CallContext,
+    recordId: RemoteId,
+    query: AttachmentQuery,
+  ): Promise<Result<Page<Attachment>>>;
+  download?(
+    ctx: CallContext,
+    target: AttachmentTarget,
+  ): Promise<Result<AttachmentContent>>;
+  /** It never takes the place of another file. */
+  add?(
+    ctx: CallContext,
+    recordId: RemoteId,
+    file: NewAttachment,
+  ): Promise<Result<Attachment>>;
+  remove?(ctx: CallContext, target: AttachmentTarget): Promise<Result<void>>;
+}
 
 /**
  * What a connector can do with one type of record. A method that is absent says that the vendor
@@ -47,6 +82,8 @@ export interface ObjectHandler<R, C, U> {
     ctx: CallContext,
     query: DeletedQuery,
   ): Promise<Result<Page<DeletedRecord>>>;
+  /** Absent when no files can be attached to such a record. */
+  readonly attachments?: AttachmentHandler;
 }
 
 export type HandlerOf<K extends RecordType> = ObjectHandler<

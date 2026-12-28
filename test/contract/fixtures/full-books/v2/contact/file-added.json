@@ -1,0 +1,22 @@
+{
+  "source": "invented for this test",
+  "operation": "attachments.add",
+  "id": "7",
+  "attachmentId": "file_1",
+  "input": {
+    "name": "terms.txt",
+    "contentType": "text/plain",
+    "content": "SGVsbG8="
+  },
+  "request": "Hello",
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "id": "file_1",
+      "name": "terms.txt",
+      "contentType": "text/plain",
+      "size": 5
+    }
+  }
+}

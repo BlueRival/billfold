@@ -47,10 +47,28 @@ interface Asked {
   readonly parts: readonly string[];
   readonly query: Readonly<Record<string, string>>;
   readonly body: string;
+  /** The content type of the body. */
+  readonly type: string;
 }
 
+/** A file, and the record that it is attached to. */
+interface File {
+  readonly owner: string;
+  readonly id: string;
+  readonly name: string;
+  readonly contentType: string;
+  readonly content: string;
+}
+
+const showFile = ({ id, name, contentType, content }: File): Row => ({
+  id,
+  name,
+  contentType,
+  size: content.length,
+});
+
 /** A request for one type of record. */
-interface AskedFor extends Asked {
+interface AskedFor extends Omit<Asked, 'type'> {
   readonly type: RecordType;
   readonly id: string;
   readonly action: string | undefined;
@@ -63,10 +81,12 @@ export interface ServerSetup {
   readonly hidden?: readonly string[];
 }
 
-function askedOf({ method, url, body }: SentRequest): Asked {
+function askedOf({ method, url, body, headers }: SentRequest): Asked {
   const { pathname, searchParams } = new URL(url);
   const [, ...parts] = pathname.split('/');
-  return { method, parts, query: Object.fromEntries(searchParams), body };
+  const type = headers['content-type'] ?? '';
+  const query = Object.fromEntries(searchParams);
+  return { method, parts, query, body, type };
 }
 
 function pageOf(
@@ -87,7 +107,9 @@ export class FakeServer {
   readonly #setup: ServerSetup;
   #served: readonly Version[] = ['v2', 'v1'];
   readonly #keys = new Map<string, string>();
+  #files: readonly File[] = [];
   #tokens = 0;
+  #fileCount = 0;
 
   constructor(setup: ServerSetup) {
     this.books = setup.books;
@@ -140,10 +162,47 @@ export class FakeServer {
     if (company !== this.#setup.company.tenantId) {
       return refuse(404, 'MISSING');
     }
+    const [, , type, recordId, action] = asked.parts;
+    if (action === 'files') {
+      return this.#answerFile(asked, `${String(type)}/${String(recordId)}`);
+    }
     const body = toCamel(asked.body);
     const { body: given = null, ...reply } = this.#route({ ...asked, body });
     const text = JSON.stringify(given);
     return { ...reply, body: version === 'v1' ? toSnake(text) : text };
+  }
+
+  /** The files of one record. Their few fields have the same names in both versions. */
+  #answerFile(
+    { method, parts: [, , , , , id], query, type, body }: Asked,
+    owner: string,
+  ): Reply {
+    if (method === 'POST') {
+      this.#fileCount += 1;
+      const made = {
+        owner,
+        id: `file_${String(this.#fileCount)}`,
+        name: query['name'] ?? '',
+        contentType: type,
+        content: body,
+      };
+      this.#files = [...this.#files, made];
+      return { body: showFile(made) };
+    }
+    const mine = this.#files.filter(one => one.owner === owner);
+    if (id === undefined) {
+      return pageOf(mine.map(showFile), query);
+    }
+    const found = mine.find(one => one.id === id);
+    if (found === undefined) {
+      return refuse(404, 'MISSING');
+    }
+    if (method === 'DELETE') {
+      this.#files = this.#files.filter(one => one !== found);
+      return { body: 'null' };
+    }
+    const headers = { 'content-type': found.contentType };
+    return { body: found.content, headers };
   }
 
   #route(asked: Asked): Reply {
