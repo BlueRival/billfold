@@ -272,9 +272,9 @@ function usedSample(subject: Subject, amount: number): Fields | undefined {
 }
 
 /** Creates a record to take away again. Nothing else is made to depend on it. */
-async function createSpare(
+export async function createSpare(
   subject: Subject,
-  operation: 'void' | 'delete',
+  operation: 'void' | 'delete' | 'update',
   makes: readonly Make[],
 ): Promise<Fields | undefined> {
   const { session, type, part } = subject;
@@ -435,8 +435,8 @@ async function checkDelete(subject: Subject): Promise<void> {
   }
 }
 
-/** The status of a setup record is written when the run ends, by `archiveMade`. */
-const isArchive = (field: string, one: Write): boolean =>
+/** A status is written on its own: by `checkStatuses`, or when the run ends by `archiveMade`. */
+const isStatus = (field: string, one: Write): boolean =>
   field === 'status' && one === 'update';
 
 /** Names each field that can be written and that no sample had a value for. */
@@ -448,7 +448,7 @@ function checkUse({ session, type, table }: Subject): void {
     const missed = Object.keys(table.fields).filter(
       field =>
         canWrite(table.fields, field, one) &&
-        !isArchive(field, one) &&
+        !isStatus(field, one) &&
         !session.isUsed(one, type, field),
     );
     for (const field of missed) {

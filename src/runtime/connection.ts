@@ -32,6 +32,8 @@ export interface Connection {
   readonly billPayments: Records<'bill_payment'>;
   readonly vendorRefunds: Records<'vendor_refund'>;
   readonly journalEntries: Records<'journal_entry'>;
+  readonly estimates: Records<'estimate'>;
+  readonly purchaseOrders: Records<'purchase_order'>;
   readonly ledgerLines: LedgerLines;
   readonly company: {
     readonly get: (options?: CallOptions) => Promise<Result<CompanyInfo>>;
@@ -134,6 +136,8 @@ export function createConnection(caller: Caller): Connection {
     trackingCategories: records('tracking_category'),
     trackingOptions: records('tracking_option'),
     journalEntries: records('journal_entry'),
+    estimates: records('estimate'),
+    purchaseOrders: records('purchase_order'),
     company: { get: async (options = {}) => await getCompany(caller, options) },
     reports: createReports(sources, { capabilities, clock: services.clock }),
     webhooks: createWebhooks(caller),

@@ -55,16 +55,20 @@ const POSTED = new Set<ObjectType>([
   'bill',
   'vendor_credit',
   'journal_entry',
+  'estimate',
+  'purchase_order',
 ]);
 
-// A setup record is archived, or brought back, by an update of its status.
-const ARCHIVED = new Set<ObjectType>([
+// An update of the status archives a setup record, and moves an estimate or an order on.
+const WITH_STATUS = new Set<ObjectType>([
   'account',
   'contact',
   'item',
   'tax_rate',
   'tracking_category',
   'tracking_option',
+  'estimate',
+  'purchase_order',
 ]);
 
 // What the system works out for a tax rate from the one it is reported like.
@@ -93,13 +97,13 @@ function entryOf(
   const table = listFields(type).map((name): [string, FieldCapability] => {
     const read = !without.some(parent => isWithin(name, parent));
     const isWritten = read && !isReadOnly(type, name);
-    const isArchive = name === 'status' && ARCHIVED.has(type);
+    const isStatus = name === 'status' && WITH_STATUS.has(type);
     const can = (
       operation: Operation,
       is = isWritten,
     ): 'optional' | 'unsupported' =>
       is && operations.includes(operation) ? 'optional' : 'unsupported';
-    const update = can('update', isWritten || isArchive);
+    const update = can('update', isWritten || isStatus);
     const usual = { read, create: can('create'), update };
     const own = type === 'tax_rate' ? RATE_FIELDS[name] : undefined;
     return [name, { ...usual, ...own, ...fields[name] }];
@@ -369,6 +373,8 @@ const FULL: Operations = {
   credit_note: [...READS, ...CHANGES],
   vendor_credit: [...READS, ...CHANGES],
   journal_entry: [...READS, ...CHANGES],
+  estimate: [...READS, ...CHANGES],
+  purchase_order: [...READS, ...CHANGES],
   payment: [...READS, 'create', 'void', ...REMOVES],
   bill_payment: [...READS, 'create', 'void', ...REMOVES],
   refund: [...READS, 'create', 'void', ...REMOVES],

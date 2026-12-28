@@ -280,6 +280,8 @@ function handlersOf(wire: Wire, product: Product): ObjectHandlers {
     bill_payment: handlerOf(wire, product, 'bill_payment'),
     vendor_refund: handlerOf(wire, product, 'vendor_refund'),
     journal_entry: handlerOf(wire, product, 'journal_entry'),
+    estimate: handlerOf(wire, product, 'estimate'),
+    purchase_order: handlerOf(wire, product, 'purchase_order'),
   };
 }
 

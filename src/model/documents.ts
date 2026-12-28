@@ -74,19 +74,22 @@ const OwedFields = {
 const Allocations = z.array(CreditAllocation).readonly();
 
 // What only a read has, and what only a write has.
-const ReadFields = {
+const SumFields = {
   ...RecordMeta,
-  status: DocumentStatus,
   lines: z.array(DocumentLine).readonly(),
   subtotal: MinorAmount,
   taxTotal: MinorAmount,
   total: MinorAmount,
+};
+const ReadFields = {
+  ...SumFields,
+  status: DocumentStatus,
   /** What is still due, or for a credit what is not used yet. */
   balance: MinorAmount,
 };
 const WriteFields = {
   lines: z.array(DocumentLineWrite).min(1).readonly(),
-  /** True puts the document in the books. False keeps it as a draft. */
+  /** True puts the document in the books, or makes an estimate or an order open. False keeps a draft. */
   post: z.boolean(),
 };
 
@@ -134,3 +137,85 @@ export const VendorCreditCreate = CreditWrite.readonly();
 export type VendorCreditCreate = z.infer<typeof VendorCreditCreate>;
 export const VendorCreditUpdate = CreditWrite.exactPartial().readonly();
 export type VendorCreditUpdate = z.infer<typeof VendorCreditUpdate>;
+
+export const EstimateStatus = z.enum([
+  'draft',
+  'awaiting_approval',
+  /** Given to the customer, who has not answered. It stays open after its `expiryDate`. */
+  'open',
+  'accepted',
+  'declined',
+  /** An invoice was made from it. */
+  'invoiced',
+  /** Finished in another way. */
+  'closed',
+  'void',
+]);
+export type EstimateStatus = z.infer<typeof EstimateStatus>;
+
+export const PurchaseOrderStatus = z.enum([
+  'draft',
+  'awaiting_approval',
+  /** Ordered, and not all of it billed. */
+  'open',
+  /** Billed, or finished in another way. */
+  'closed',
+  'void',
+]);
+export type PurchaseOrderStatus = z.infer<typeof PurchaseOrderStatus>;
+
+/** An update says what becomes of a record in one way. */
+const hasOneWay = ({
+  post,
+  status,
+}: {
+  readonly post?: boolean;
+  readonly status?: string;
+}): boolean => post === undefined || status === undefined;
+const ONE_WAY = {
+  path: ['status'],
+  error: 'An update takes `post` or `status`, and not both.',
+};
+
+const EstimateFields = {
+  ...DocumentFields,
+  expiryDate: LocalDate.exactOptional(),
+};
+const EstimateWrite = z.strictObject({ ...WriteFields, ...EstimateFields });
+
+/** What the company would charge a customer. It is not in the books. */
+export const Estimate = z
+  .strictObject({ ...SumFields, ...EstimateFields, status: EstimateStatus })
+  .readonly();
+export type Estimate = z.infer<typeof Estimate>;
+export const EstimateCreate = EstimateWrite.readonly();
+export type EstimateCreate = z.infer<typeof EstimateCreate>;
+export const EstimateUpdate = EstimateWrite.extend({
+  status: EstimateStatus.exclude(['draft', 'awaiting_approval', 'void']),
+})
+  .exactPartial()
+  .refine(hasOneWay, ONE_WAY)
+  .readonly();
+export type EstimateUpdate = z.infer<typeof EstimateUpdate>;
+
+const OrderFields = {
+  ...DocumentFields,
+  /** The day the goods or services are expected. */
+  expectedDate: LocalDate.exactOptional(),
+};
+const OrderWrite = z.strictObject({ ...WriteFields, ...OrderFields });
+
+/** What the company wants to buy from a vendor. It is not in the books. */
+export const PurchaseOrder = z
+  .strictObject({ ...SumFields, ...OrderFields, status: PurchaseOrderStatus })
+  .readonly();
+export type PurchaseOrder = z.infer<typeof PurchaseOrder>;
+export const PurchaseOrderCreate = OrderWrite.readonly();
+export type PurchaseOrderCreate = z.infer<typeof PurchaseOrderCreate>;
+export const PurchaseOrderUpdate = OrderWrite.extend({
+  status: PurchaseOrderStatus.exclude(['draft', 'awaiting_approval', 'void']),
+})
+  .exactPartial()
+  .refine(hasOneWay, ONE_WAY)
+  .readonly();
+export type PurchaseOrderUpdate = z.infer<typeof PurchaseOrderUpdate>;

@@ -8,9 +8,15 @@ import {
   CreditNote,
   CreditNoteCreate,
   CreditNoteUpdate,
+  Estimate,
+  EstimateCreate,
+  EstimateUpdate,
   Invoice,
   InvoiceCreate,
   InvoiceUpdate,
+  PurchaseOrder,
+  PurchaseOrderCreate,
+  PurchaseOrderUpdate,
   VendorCredit,
   VendorCreditCreate,
   VendorCreditUpdate,
@@ -84,6 +90,12 @@ const SCHEMAS = {
     read: JournalEntry,
     create: JournalEntryCreate,
     update: JournalEntryUpdate,
+  },
+  estimate: { read: Estimate, create: EstimateCreate, update: EstimateUpdate },
+  purchase_order: {
+    read: PurchaseOrder,
+    create: PurchaseOrderCreate,
+    update: PurchaseOrderUpdate,
   },
 };
 

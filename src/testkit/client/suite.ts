@@ -7,6 +7,7 @@ import type { Fields } from './record';
 import { checkLedger, checkReads, listAll, nextRun } from './reads';
 import { checkErrors, checkNoLedger, checkUnlisted } from './refusals';
 import { Session, can, subjectOf } from './session';
+import { checkStatuses } from './statuses';
 import { checkWrites } from './writes';
 
 /** In the order that they need each other: a payment needs an invoice, which needs a contact. */
@@ -26,6 +27,8 @@ const TYPES: readonly RecordType[] = [
   'refund',
   'vendor_refund',
   'journal_entry',
+  'estimate',
+  'purchase_order',
 ];
 const SETUP = TYPES.slice(0, 6);
 
@@ -58,6 +61,7 @@ async function load(session: Session): Promise<void> {
 async function checkAll(session: Session): Promise<void> {
   for (const subject of TYPES.map(type => subjectOf(session, type))) {
     await checkWrites(subject);
+    await checkStatuses(subject);
     await checkReads(subject);
     await checkUnlisted(subject);
     await checkErrors(subject);
@@ -83,6 +87,6 @@ export async function runClientSuite({
   const session = new Session({ books, home: company.homeCurrency, findings });
   await load(session);
   await checkAll(session);
-  await archiveMade(session, TYPES);
+  await archiveMade(session, SETUP);
   return findings.issues;
 }
