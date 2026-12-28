@@ -137,7 +137,8 @@ const updateCredentials = (refresh) =>
     return next;
   });
 
-type UpdateCredentials = (refresh: (saved: SavedCredentials) => Promise<SavedCredentials>) => Promise<SavedCredentials>;
+type UpdateCredentials = (refresh: (saved: SavedCredentials) => Promise<SavedCredentials>) =>
+  Promise<SavedCredentials | undefined>;
 ```
 
 `updateCredentials` is required. The host's function takes a lock on the saved credentials, reads them, calls `refresh`,
@@ -158,7 +159,15 @@ What Billfold does:
    lost, and the user may have to sign in again. No design can rule this out, since the vendor and the host's database
    cannot commit together.
 
+7. When `updateCredentials` returns `undefined`, the saved sign-in is gone, and the call returns `auth_required`.
+
 `refresh` takes at most 20 seconds. The docs tell hosts that their lock must last longer than that.
+
+A host that keeps sign-ins alive by itself has two more functions:
+
+- `refreshSignIn({ connector, options, updateCredentials })` does steps 2 to 7 without opening a company.
+- `signInEndsAt(credentials)` says when a saved sign-in ends if nobody uses it. It is `undefined` when the accounting
+  system names no end.
 
 ### 3.4 The connection handle
 
