@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.3 - 2026-12-28
+
+- Added: `bankTransactions` on a connection. No connector offers them yet, and `capabilities()` says so.
+
 ## 0.1.2 - 2026-12-28
 
 - Added: `estimates` and `purchaseOrders` on a connection. No connector offers them yet, and `capabilities()` says so.
