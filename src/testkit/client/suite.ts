@@ -29,6 +29,7 @@ const TYPES: readonly RecordType[] = [
   'journal_entry',
   'estimate',
   'purchase_order',
+  'bank_transaction',
 ];
 const SETUP = TYPES.slice(0, 6);
 

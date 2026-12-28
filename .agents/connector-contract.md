@@ -221,6 +221,7 @@ export type ObjectHandlers = {
   readonly journal_entry?: ObjectHandler<JournalEntry, JournalEntryCreate, JournalEntryUpdate>;
   readonly estimate?: ObjectHandler<Estimate, EstimateCreate, EstimateUpdate>;
   readonly purchase_order?: ObjectHandler<PurchaseOrder, PurchaseOrderCreate, PurchaseOrderUpdate>;
+  readonly bank_transaction?: ObjectHandler<BankTransaction, BankTransactionCreate, BankTransactionUpdate>;
 };
 // A create with `options.key` sends the vendor's own key, made from the host's key, and never a new one. A vendor key
 // that is shorter, or allows fewer characters, is a hash of the host's. A create of several requests makes one key for

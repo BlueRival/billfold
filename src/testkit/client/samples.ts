@@ -301,11 +301,12 @@ const findOpen = (kit: Kit, type: RecordType): Fields | undefined =>
     ({ status, balance }) => status === 'open' && Number(balance) > 0,
   );
 
-/** The document that a sample is made of. */
-interface Asked {
+/** What the lines of a sample are made for. */
+interface Lined {
   readonly kit: Kit;
   readonly label: string;
-  readonly type: DocumentType;
+  readonly type: RecordType;
+  readonly deal: Deal;
 }
 
 const Side = z.object({ accountId: z.string() });
@@ -324,8 +325,7 @@ const isCounted = (item: Fields): boolean =>
  * first, because a counted one brings rules of stock that a sample does not know. Of those, one
  * that names its account comes first, because a system may refuse a line that names none.
  */
-function targetsOf({ kit, type }: Asked) {
-  const { deal } = DOCUMENTS[type];
+function targetsOf({ kit, type, deal }: Lined) {
   const side = deal === 'sales' ? 'sales' : 'purchase';
   const isSold = (one: Fields) => one[side] !== undefined;
   const item = [
@@ -344,9 +344,9 @@ function targetsOf({ kit, type }: Asked) {
   return { first, second };
 }
 
-function linesOf(asked: Asked, taxMode: string) {
-  const { kit, label, type } = asked;
-  const { taxRateId, percent } = booksFor(kit, DOCUMENTS[type].deal);
+function linesOf(asked: Lined, taxMode: string) {
+  const { kit, label, type, deal } = asked;
+  const { taxRateId, percent } = booksFor(kit, deal);
   const { first, second } = targetsOf(asked);
   const discount = { type, field: 'lines.discountPercent' };
   const isDiscounted = kit.allowed(discount, ['10']).length > 0;
@@ -379,6 +379,13 @@ const contactFor = (kit: Kit, deal: Deal) =>
   (kit.find('contact', one => one[DEALS[deal].role] === true) ??
     kit.find('contact'))?.['id'];
 
+/** The document that a sample is made of. */
+interface Asked {
+  readonly kit: Kit;
+  readonly label: string;
+  readonly type: DocumentType;
+}
+
 /** The contact of a document. A credit goes to the contact of the document that it pays. */
 function contactOf({ kit, label, type }: Asked, post: boolean) {
   const { deal, pays, until } = DOCUMENTS[type];
@@ -398,15 +405,16 @@ function contactOf({ kit, label, type }: Asked, post: boolean) {
       };
 }
 
+/** The first way of tax that the connection can write. */
+const firstMode = (kit: Kit, type: RecordType): string =>
+  kit.allowed({ type, field: 'taxMode' }, TaxMode.options)[0] ?? '';
+
 const makeDocument =
   (type: DocumentType, post: boolean, mode?: string): Make =>
   kit => {
     const label = kit.label();
-    const [first = ''] = kit.allowed(
-      { type, field: 'taxMode' },
-      TaxMode.options,
-    );
-    const taxMode = mode ?? first;
+    const taxMode = mode ?? firstMode(kit, type);
+    const { deal } = DOCUMENTS[type];
     return {
       number: label,
       issueDate: dayOf(JANUARY, label),
@@ -416,7 +424,7 @@ const makeDocument =
       reference: `Ref ${label}`,
       memo: `Memo ${label}`,
       ...contactOf({ kit, label, type }, post),
-      lines: linesOf({ kit, label, type }, taxMode),
+      lines: linesOf({ kit, label, type, deal }, taxMode),
       post,
     };
   };
@@ -425,6 +433,27 @@ const documents = (type: DocumentType): readonly Make[] => [
   ...TaxMode.options.map(mode => makeDocument(type, true, mode)),
   makeDocument(type, false),
 ];
+
+const makeBanked =
+  (deal: Deal, mode?: string): Make =>
+  kit => {
+    const type = 'bank_transaction';
+    const label = kit.label();
+    const taxMode = mode ?? firstMode(kit, type);
+    return {
+      direction: deal === 'sales' ? 'received' : 'spent',
+      number: label,
+      accountId: kit.find('account', one => one['type'] === 'bank')?.['id'],
+      contactId: contactFor(kit, deal),
+      date: dayOf(JANUARY, label),
+      currency: kit.home,
+      exchangeRate: '1',
+      taxMode,
+      reference: `Ref ${label}`,
+      memo: `Memo ${label}`,
+      lines: linesOf({ kit, label, type, deal }, taxMode),
+    };
+  };
 
 const payments = (type: keyof typeof PAYMENTS): readonly Make[] => [
   kit => {
@@ -512,4 +541,8 @@ export const SAMPLES: Readonly<Record<RecordType, readonly Make[]>> = {
   journal_entry: entries,
   estimate: documents('estimate'),
   purchase_order: documents('purchase_order'),
+  bank_transaction: [
+    ...TaxMode.options.map(mode => makeBanked('purchases', mode)),
+    makeBanked('sales'),
+  ],
 };

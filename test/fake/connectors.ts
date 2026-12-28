@@ -71,12 +71,19 @@ const WITH_STATUS = new Set<ObjectType>([
   'purchase_order',
 ]);
 
-// What the system works out for a tax rate from the one it is reported like.
 const NOT_WRITTEN = { create: 'unsupported', update: 'unsupported' } as const;
-const RATE_FIELDS: Readonly<Record<string, Partial<FieldCapability>>> = {
-  code: NOT_WRITTEN,
-  appliesTo: NOT_WRITTEN,
-  reportedLikeId: { read: false, update: 'unsupported' },
+const OWN_FIELDS: Readonly<
+  Partial<
+    Record<ObjectType, Readonly<Record<string, Partial<FieldCapability>>>>
+  >
+> = {
+  // What the system works out for a tax rate from the one it is reported like.
+  tax_rate: {
+    code: NOT_WRITTEN,
+    appliesTo: NOT_WRITTEN,
+    reportedLikeId: { read: false, update: 'unsupported' },
+  },
+  bank_transaction: { direction: { update: 'unsupported' } },
 };
 
 /** The fields that a type of record is only read with. */
@@ -105,7 +112,7 @@ function entryOf(
       is && operations.includes(operation) ? 'optional' : 'unsupported';
     const update = can('update', isWritten || isStatus);
     const usual = { read, create: can('create'), update };
-    const own = type === 'tax_rate' ? RATE_FIELDS[name] : undefined;
+    const own = OWN_FIELDS[type]?.[name];
     return [name, { ...usual, ...own, ...fields[name] }];
   });
   return {
@@ -375,6 +382,7 @@ const FULL: Operations = {
   journal_entry: [...READS, ...CHANGES],
   estimate: [...READS, ...CHANGES],
   purchase_order: [...READS, ...CHANGES],
+  bank_transaction: [...READS, ...CHANGES],
   payment: [...READS, 'create', 'void', ...REMOVES],
   bill_payment: [...READS, 'create', 'void', ...REMOVES],
   refund: [...READS, 'create', 'void', ...REMOVES],
