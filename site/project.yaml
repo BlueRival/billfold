@@ -9,7 +9,7 @@ mascot: emperor-penguin
 tag_line: billfold is a TypeScript library that unifies access to accounting system providers, such as QuickBooks Online, Xero and FreshBooks.
 summary: Say one customer uses QuickBooks Online and another uses Xero. With billfold, you use one TypeScript interface to read invoices from both.
 repository: https://github.com/BlueRival/billfold
-license: MIT
+license: Apache-2.0
 requirements:
   Node.js: 22.18 or newer
 pages: [quickbooks, xero, freshbooks, testkit]

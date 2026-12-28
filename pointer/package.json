@@ -6,7 +6,7 @@
     "accounting",
     "billfold"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "BlueRival Software",
   "homepage": "https://bluerival.com/oss/billfold",
   "repository": {
@@ -53,7 +53,8 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "lib"
+    "lib",
+    "NOTICE"
   ],
   "sideEffects": false,
   "engines": {
