@@ -1,6 +1,7 @@
 # Optional sign-in packages: transports and storages
 
-Status: designed, not built. The owner decided on 2026-12-24 that the routes of a sign-in run inside the host's own web
+Status: `@billfold/auth` is built, in https://github.com/BlueRival/billfold-auth, whose `.agents/decisions.md` holds what was
+decided while it was built. The packages for Express and Postgres are not built yet (#269). The owner decided on 2026-12-24 that the routes of a sign-in run inside the host's own web
 application, not as a service of their own.
 
 A host can do all of this itself with core (`@billfold/server`) alone. These packages do it for a host that does not want
@@ -202,7 +203,8 @@ once, and 8 servers needed the same sign-in at about the same time. Each case ra
 | One server stops for ever, after the vendor answered it | The sign-in was lost in 19 rounds: those where the server that stopped was the one that refreshed. Never two vendor calls at once. |
 
 The simulation did not cover a server that is frozen and then goes on, or a real database. The first is a test of the
-auth package, the second of the store suite (section 6).
+auth package: one server is frozen for 50 seconds after it marked the row, and the vendor is still asked once. The second
+is for the store suite (section 6).
 
 ### 5.2 Sign-ins that nobody uses
 
@@ -239,9 +241,12 @@ them on code of its own.
 - The auth package's own tests use a store in memory and call `handle` directly. The store in memory passes the same suite and
   is exported from the testkit, never from the main entry, so nobody runs it in production by mistake.
 
-## 7. To confirm before code
+## 7. Confirmed, and to confirm
 
-- Express, Fastify and NestJS: how each keeps the exact bytes of a body. Express names a `verify` option that receives them
-  (https://expressjs.com/en/resources/middleware/body-parser), and Fastify a parser for one plugin only
-  (https://fastify.dev/docs/latest/Reference/ContentTypeParser/). NestJS was not read: its page failed on 2026-12-23.
-- Browsers: whether each keeps a `Secure` cookie from `http://localhost` in development.
+- Express: a body that nothing has read is still in the stream of the request, and a parser before the transport can keep the
+  bytes: a `verify` option receives them (https://expressjs.com/en/resources/middleware/body-parser). When both are gone, the
+  transport throws (section 3).
+- Browsers: nothing depends on whether one keeps a `Secure` cookie from `http://localhost`, because the cookie is `Secure` only
+  when `baseUrl` is https.
+- To confirm before their own packages: how Fastify and NestJS keep the exact bytes. Fastify names a parser for one plugin only
+  (https://fastify.dev/docs/latest/Reference/ContentTypeParser/).

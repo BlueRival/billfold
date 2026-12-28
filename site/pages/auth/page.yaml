@@ -1,0 +1,8 @@
+schema: 2
+type: content
+label: Sign-in
+title: Sign-In Package for billfold - BlueRival
+description: With @billfold/auth, your customers sign in to their accounting systems from your web app, and their sign-ins are saved encrypted and refreshed.
+hero:
+  title: Sign-In Package
+  lead: With @billfold/auth, your customers sign in to QuickBooks Online, Xero or FreshBooks from your own web app. It saves each sign-in encrypted and refreshes it before it ends.
