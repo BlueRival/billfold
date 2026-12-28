@@ -166,20 +166,22 @@ To keep a copy of the records, list what changed since your last sync, and save 
 
 ## Exports
 
-| Export                                                                                        | What it does                                                                      |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `startSignIn`                                                                                 | Gives the address to send a user to, to link their company.                       |
-| `finishSignIn`                                                                                | Turns what the user came back with into credentials to save, and their companies. |
-| `signInAsApp`                                                                                 | Signs the app in with its own keys, where the accounting system allows it.        |
-| `revokeSignIn`                                                                                | Ends a sign-in at the accounting system.                                          |
-| `readWebhook`                                                                                 | Reads a webhook of the accounting system: what changed, and what to answer.       |
-| `connect`                                                                                     | Opens a handle to the books of one company.                                       |
-| `connection.webhooks`                                                                         | Turns the webhooks of a company on and off, where the system has an API for it.   |
-| `createLimiter`                                                                               | Makes a limiter that handles of one account or one app share.                     |
-| `toMinorUnits`, `fromMinorUnits`                                                              | Turn a decimal amount into a whole number of minor units, and back.               |
-| `LocalDate`, `Invoice`, `Contact` and the rest                                                | zod schemas of the unified model. Each type is `z.infer` of its schema.           |
-| `@billfold/server/connector`                                                                  | What a connector package is written against.                                      |
-| [`@billfold/server/testkit`](https://github.com/BlueRival/billfold/blob/main/docs/testkit.md) | Tests a connector on mocked answers, without a network.                           |
+| Export                                                                                        | What it does                                                                                |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `startSignIn`                                                                                 | Gives the address to send a user to, to link their company.                                 |
+| `finishSignIn`                                                                                | Turns what the user came back with into credentials to save, and their companies.           |
+| `signInAsApp`                                                                                 | Signs the app in with its own keys, where the accounting system allows it.                  |
+| `refreshSignIn`                                                                               | Refreshes a saved sign-in without opening a company, so that one nobody uses stays alive.   |
+| `signInEndsAt`                                                                                | Says when a saved sign-in ends if nobody uses it, where the accounting system names an end. |
+| `revokeSignIn`                                                                                | Ends a sign-in at the accounting system.                                                    |
+| `readWebhook`                                                                                 | Reads a webhook of the accounting system: what changed, and what to answer.                 |
+| `connect`                                                                                     | Opens a handle to the books of one company.                                                 |
+| `connection.webhooks`                                                                         | Turns the webhooks of a company on and off, where the system has an API for it.             |
+| `createLimiter`                                                                               | Makes a limiter that handles of one account or one app share.                               |
+| `toMinorUnits`, `fromMinorUnits`                                                              | Turn a decimal amount into a whole number of minor units, and back.                         |
+| `LocalDate`, `Invoice`, `Contact` and the rest                                                | zod schemas of the unified model. Each type is `z.infer` of its schema.                     |
+| `@billfold/server/connector`                                                                  | What a connector package is written against.                                                |
+| [`@billfold/server/testkit`](https://github.com/BlueRival/billfold/blob/main/docs/testkit.md) | Tests a connector on mocked answers, without a network.                                     |
 
 ## Links
 

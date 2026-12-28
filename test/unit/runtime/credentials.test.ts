@@ -10,6 +10,7 @@ import type { Result } from '../../../src/model/result';
 import {
   createCredentialKeeper,
   packCredentials,
+  signInEndsAt,
 } from '../../../src/runtime/credentials';
 import type { KeeperSettings } from '../../../src/runtime/credentials';
 import { FakeClock } from '../../../src/testkit/clock';
@@ -250,6 +251,23 @@ describe('what the host does with the refresh', () => {
   );
 
   it.each([
+    ['at once', false],
+    ['after the refresh', true],
+  ])('may find %s that they are gone', async (_when, calls) => {
+    const { clock, host, open } = setup(payload('token-1', OLD));
+    const updateCredentials: UpdateCredentials = async refresh => {
+      if (calls) {
+        await refresh(host.saved);
+      }
+      return undefined;
+    };
+    const keeper = open({ updateCredentials });
+    expect(await clock.run(keeper.current(NEVER))).toMatchObject(
+      failure('auth_required'),
+    );
+  });
+
+  it.each([
     ['another connector', packCredentials(payload('token-1', OLD, 'other'))],
     ['nobody', SavedCredentials.parse('not credentials')],
   ])('sends nothing for the credentials of %s', async (_who, text) => {
@@ -277,5 +295,24 @@ describe('a call that is aborted while it waits', () => {
     expect(await keeper.replace('token-2', stop.signal)).toMatchObject(
       failure('aborted'),
     );
+  });
+});
+
+describe('the end of a sign-in that nobody uses', () => {
+  const first = payload('token-1', FRESH);
+  const end = '2026-04-01T00:00:00Z';
+  const credentials = { ...first.credentials, refreshTokenExpiresAt: end };
+
+  it.each([
+    ['is when the refresh token ends', { ...first, credentials }, end],
+    ['is not known when the accounting system names none', first, undefined],
+  ])('%s', (_what, saved, expected) => {
+    const text = packCredentials(CredentialsPayload.parse(saved));
+    expect(signInEndsAt(text)).toBe(expected);
+  });
+
+  it('is not known for a text that is not a sign-in', () => {
+    const text = SavedCredentials.parse('not credentials');
+    expect(signInEndsAt(text)).toBeUndefined();
   });
 });

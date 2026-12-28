@@ -17,6 +17,8 @@ import { connect } from '../../src/runtime/connect';
 import type { ConnectArguments } from '../../src/runtime/connect';
 import { packCredentials } from '../../src/runtime/credentials';
 import { createMemoryLimiter } from '../../src/runtime/limiter';
+import { refreshSignIn } from '../../src/runtime/sign-in';
+import type { RefreshSignInArguments } from '../../src/runtime/sign-in';
 import { FakeClock } from '../../src/testkit/clock';
 import { mockFetch } from '../../src/testkit/fetch';
 import type { Answer } from '../../src/testkit/fetch';
@@ -91,6 +93,7 @@ const neverCalled = async () =>
   await Promise.resolve(err(createError('internal')));
 const asCredentials = z.custom<Credentials>(() => true);
 const asArguments = z.custom<ConnectArguments>(() => true);
+const asRefresh = z.custom<RefreshSignInArguments>(() => true);
 const QUERY = { from: '2026-01-01', to: '2026-01-31' };
 
 const ADA = { name: 'Ada', isCustomer: true, isVendor: false, addresses: [] };
@@ -367,5 +370,32 @@ describe('the credentials of a handle', () => {
     );
     host.down = false;
     expect(await clock.run(books.company.get())).toStrictEqual(ok(ACME));
+  });
+});
+
+describe('a saved sign-in without a handle', () => {
+  it('is refreshed when its access token is nearly over', async () => {
+    const saved = save('token-1', SOON);
+    const { args, clock, host, renewals, tokens } = setup({ saved });
+    expect(await clock.run(refreshSignIn(args))).toStrictEqual(ok(undefined));
+    expect(host.saved).toBe(save('token-2', LATER));
+    expect(await clock.run(refreshSignIn(args))).toStrictEqual(ok(undefined));
+    expect(renewals()).toHaveLength(1);
+    expect(tokens).toEqual([]);
+  });
+
+  it('needs the user again when the vendor refuses', async () => {
+    const saved = save('token-1', SOON);
+    const { args, clock, host } = setup({ saved, renewal: { status: 400 } });
+    expect(await clock.run(refreshSignIn(args))).toMatchObject(
+      failure('auth_required'),
+    );
+    expect(host.saved).toBe(saved);
+  });
+
+  it('is not touched without a function to save it with', async () => {
+    const { args } = setup();
+    const wrong = asRefresh.parse({ ...args, updateCredentials: undefined });
+    await expect(refreshSignIn(wrong)).rejects.toThrow(BillfoldUsageError);
   });
 });

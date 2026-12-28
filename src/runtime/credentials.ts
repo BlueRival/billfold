@@ -6,7 +6,7 @@ import { CredentialsPayload } from '../model/credentials';
 import type { Credentials } from '../model/credentials';
 import { createError } from '../model/errors';
 import { SavedCredentials } from '../model/options';
-import type { ConnectorId } from '../model/primitives';
+import type { ConnectorId, Instant } from '../model/primitives';
 import { err, ok } from '../model/result';
 import type { Result } from '../model/result';
 import { startDeadline, unlessAborted } from './deadline';
@@ -28,6 +28,17 @@ export function unpackCredentials(
   return payload?.connectorId === connectorId
     ? ok(payload)
     : err(createError('auth_required'));
+}
+
+/**
+ * When a saved sign-in ends if nobody uses it. `undefined` when the accounting system names no
+ * end, or when the text is not a saved sign-in.
+ */
+export function signInEndsAt(
+  credentials: SavedCredentials,
+): Instant | undefined {
+  return unpack(credentials, CredentialsPayload)?.credentials
+    .refreshTokenExpiresAt;
 }
 
 export interface KeeperSettings {
@@ -60,10 +71,10 @@ interface Refreshed {
 
 class Keeper implements CredentialKeeper {
   readonly #settings: KeeperSettings;
-  #held: CredentialsPayload;
+  #held: CredentialsPayload | undefined;
   #updating: Promise<Result<CredentialsPayload>> | undefined;
 
-  constructor(first: CredentialsPayload, settings: KeeperSettings) {
+  constructor(first: CredentialsPayload | undefined, settings: KeeperSettings) {
     this.#held = first;
     this.#settings = settings;
   }
@@ -83,8 +94,9 @@ class Keeper implements CredentialKeeper {
     refused: string | undefined,
     signal: AbortSignal,
   ): Promise<Result<CredentialsPayload>> {
-    if (this.#isGood(this.#held, refused)) {
-      return ok(this.#held);
+    const held = this.#held;
+    if (held !== undefined && this.#isGood(held, refused)) {
+      return ok(held);
     }
     this.#updating ??= this.#update(refused);
     const result = await unlessAborted(this.#updating, signal);
@@ -131,6 +143,9 @@ class Keeper implements CredentialKeeper {
       done.set(saved, last);
       return (await last).text;
     });
+    if (returned === undefined) {
+      return err(createError('auth_required'));
+    }
     if (last !== undefined) {
       return (await last).result;
     }
@@ -175,8 +190,9 @@ class Keeper implements CredentialKeeper {
   }
 }
 
+/** Without a first payload, the keeper asks the host for it. */
 export function createCredentialKeeper(
-  first: CredentialsPayload,
+  first: CredentialsPayload | undefined,
   settings: KeeperSettings,
 ): CredentialKeeper {
   return new Keeper(first, settings);

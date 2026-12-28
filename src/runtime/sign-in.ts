@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ConnectorAuth, Grant } from '../contract/auth';
 import type { Connector } from '../contract/connector';
+import type { UpdateCredentials } from '../contract/update-credentials';
 import { Credentials, SessionPayload, Tenant } from '../model/credentials';
 import { createError } from '../model/errors';
 import { Access, SignInSession, StartedSignIn } from '../model/options';
@@ -14,9 +15,11 @@ import { Instant } from '../model/primitives';
 import type { ConnectorId } from '../model/primitives';
 import { err, ok } from '../model/result';
 import type { Result } from '../model/result';
+import { BillfoldUsageError } from '../model/usage-error';
 import { createAuthContext } from './auth-context';
 import { packCredentials, unpackCredentials } from './credentials';
 import { guard } from './guard';
+import { createKeeper } from './keeper';
 import { createGrantId, createVerifier, sha256 } from './secrets';
 import { resolveServices } from './services';
 import type { ServiceOptions, Services } from './services';
@@ -54,6 +57,11 @@ export interface FinishSignInArguments extends SignInArguments {
 
 export interface RevokeSignInArguments extends SignInArguments {
   readonly credentials: SavedCredentials;
+}
+
+export interface RefreshSignInArguments extends SignInArguments {
+  /** Saves new credentials, under a lock. The same function that `connect` takes. */
+  readonly updateCredentials: UpdateCredentials;
 }
 
 const FinishInput = z.object({
@@ -246,5 +254,27 @@ export async function revokeSignIn(
     return auth.revoke === undefined
       ? err(createError('unsupported'))
       : await auth.revoke(ctx, payload.value.credentials);
+  });
+}
+
+/**
+ * Refreshes a saved sign-in when its access token is nearly over, without opening a company. It
+ * keeps a sign-in alive that nobody uses. `auth_required` means that the user has to sign in again.
+ */
+export async function refreshSignIn(
+  args: RefreshSignInArguments,
+): Promise<Result<void>> {
+  const { connector, updateCredentials } = args;
+  if (!z.instanceof(Function).safeParse(updateCredentials).success) {
+    throw new BillfoldUsageError(
+      '"updateCredentials" of refreshSignIn is not a function.',
+    );
+  }
+  return await withConnector(args, async (auth, services) => {
+    const { id: connectorId } = connector.manifest;
+    const parts = { connectorId, updateCredentials, auth, services };
+    const keeper = createKeeper(undefined, parts);
+    const answer = await keeper.current(new AbortController().signal);
+    return answer.ok ? ok(undefined) : answer;
   });
 }
