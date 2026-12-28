@@ -183,7 +183,7 @@ time:
 To check a published package:
 `gh attestation verify <file> --repo BlueRival/billfold --signer-repo BlueRival/.github-oss`.
 
-The package `billfold`, in `pointer/`, only points to core. Its range `0.0.x` takes in every test release of core, so it
+The package `billfold`, in `pointer/`, only points to core. Its range ends before core 0.2.0, so it takes in every revision of core 0.1 and
 needs no release of its own until the minor version of core changes. The shared workflow cannot release it yet.
 
 ## 10. Documentation

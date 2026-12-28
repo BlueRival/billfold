@@ -1,6 +1,6 @@
 {
   "name": "billfold",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "description": "Points to @billfold/server, one TypeScript interface for many online accounting systems.",
   "keywords": [
     "accounting",
@@ -61,6 +61,6 @@
     "node": ">=22.18.0"
   },
   "dependencies": {
-    "@billfold/server": "0.0.x"
+    "@billfold/server": ">=0.0.77 <0.2.0"
   }
 }

@@ -1,6 +1,6 @@
-Test releases of billfold are on [npm](https://www.npmjs.com/package/@billfold/server), with connectors for QuickBooks Online, Xero and FreshBooks. You can try them with a test company of your own.
+The first release of billfold is on [npm](https://www.npmjs.com/package/@billfold/server), with connectors for QuickBooks Online, Xero and FreshBooks.
 
-Don't build on them yet. Anything in them can change before 1.0.0.
+Before 1.0.0, a new minor version such as 0.2.0 can change how you use it.
 
 Connectors for Sage Intacct, Sage Accounting and Zoho Books are written. They aren't on npm yet, because the vendors' documentation leaves questions that need a trial company to answer.
 

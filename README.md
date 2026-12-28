@@ -12,8 +12,8 @@
 
 [Documentation and examples](https://bluerival.com/oss/billfold) | [Change log](https://github.com/BlueRival/billfold/blob/main/CHANGELOG.md)
 
-**Status: test release.** It connects to QuickBooks Online, Xero and FreshBooks. Anything in it may change before 1.0.0. Do
-not build on it yet.
+**Status: first release.** It connects to QuickBooks Online, Xero and FreshBooks. Before 1.0.0 a new minor version, such as
+0.2.0, may change how you use it. A new revision, such as 0.1.1, does not.
 
 An application links its customers' accounting companies, each through the system that customer uses, then reads
 and writes accounts, contacts, invoices, bills, payments, journals and financial reports through one set of types.

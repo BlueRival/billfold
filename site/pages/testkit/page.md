@@ -8,7 +8,7 @@ The client suite uses a connection the way an app would. It writes records, read
 
 ## How to import the testkit {#how-to-get-it}
 
-The testkit comes with the `@billfold/server` package on npm. Import it from `@billfold/server/testkit`. This is a test release, and anything in it can change before 1.0.0.
+The testkit comes with the `@billfold/server` package on npm. Import it from `@billfold/server/testkit`. Before 1.0.0, a new minor version such as 0.2.0 can change it.
 
 ## Examples and connector requirements {#read-more}
 
