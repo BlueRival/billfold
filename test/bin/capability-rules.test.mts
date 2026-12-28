@@ -19,6 +19,7 @@ const ACME: Capabilities = {
     invoice: {
       ...RECORD,
       operations: ['list', 'get', 'create', 'void', 'list_deleted'],
+      attachments: { operations: ['add', 'list'] },
     },
   },
   absent: ['vendor_credit'],
@@ -47,6 +48,7 @@ describe('capabilityTable', () => {
     ['Invoices', 'read, create, void'],
     ['Vendor credits', 'not in this system'],
     ['Bills', 'no'],
+    ['Files attached to records', 'list, add'],
     ['Trial balance', 'accrual, cash'],
     ['Aged payables', 'accrual, for today only'],
     ['General ledger', 'no'],

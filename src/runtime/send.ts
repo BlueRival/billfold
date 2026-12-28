@@ -6,6 +6,7 @@ import type {
   HttpResponse,
 } from '../contract/http';
 import type { Limit, Limiter } from '../contract/limiter';
+import { toBuffer, toMultipart } from './multipart';
 import { startDeadline, unlessAborted } from './deadline';
 
 const TIMEOUT_MS = 30_000;
@@ -27,21 +28,28 @@ export type Failure = 'aborted' | 'timeout' | 'unavailable';
 
 interface Content {
   readonly type: string;
-  readonly text: string;
+  readonly body: string | ArrayBuffer;
 }
 
 function toContent(body: HttpBody): Content {
   switch (body.kind) {
     case 'json':
-      return { type: 'application/json', text: JSON.stringify(body.value) };
+      return { type: 'application/json', body: JSON.stringify(body.value) };
     case 'form':
       return {
         type: 'application/x-www-form-urlencoded',
-        text: new URLSearchParams(body.value).toString(),
+        body: new URLSearchParams(body.value).toString(),
       };
+    case 'bytes':
+      return {
+        type: body.contentType,
+        body: toBuffer(Buffer.from(body.base64, 'base64')),
+      };
+    case 'multipart':
+      return toMultipart(body.parts);
     case 'text':
     default:
-      return { type: body.contentType, text: body.value };
+      return { type: body.contentType, body: body.value };
   }
 }
 
@@ -72,7 +80,7 @@ function toAuthorization(auth: HttpAuth, token: string): string | undefined {
 interface Init {
   readonly method: string;
   readonly headers: Readonly<Record<string, string>>;
-  readonly body?: string;
+  readonly body?: string | ArrayBuffer;
 }
 
 function toInit(request: HttpRequest, token: string): Init {
@@ -85,9 +93,26 @@ function toInit(request: HttpRequest, token: string): Init {
   if (request.body === undefined) {
     return { method, headers: Object.fromEntries(headers) };
   }
-  const { type, text } = toContent(request.body);
+  const { type, body } = toContent(request.body);
   headers.set('content-type', type);
-  return { method, headers: Object.fromEntries(headers), body: text };
+  return { method, headers: Object.fromEntries(headers), body };
+}
+
+interface Outgoing extends Init {
+  readonly url: string;
+  readonly signal: AbortSignal;
+  readonly wantsBytes?: true | undefined;
+}
+
+/** The body as bytes, and as text too, so that a refusal can be read. */
+async function readBytes(
+  response: Readonly<Pick<Response, 'arrayBuffer'>>,
+): Promise<Pick<HttpResponse, 'bodyText' | 'bodyBase64'>> {
+  const bytes = Buffer.from(await response.arrayBuffer());
+  return {
+    bodyText: bytes.toString('utf8'),
+    bodyBase64: bytes.toString('base64'),
+  };
 }
 
 /**
@@ -97,15 +122,16 @@ function toInit(request: HttpRequest, token: string): Init {
  */
 async function exchange(
   { fetch, limiter, limits }: Line,
-  url: string,
-  init: Init & { readonly signal: AbortSignal },
+  { url, wantsBytes, ...init }: Outgoing,
 ): Promise<HttpResponse | undefined> {
   const answer = async (): Promise<HttpResponse> => {
     const response = await fetch(url, init);
     return {
       status: response.status,
       headers: Object.fromEntries(response.headers),
-      bodyText: await response.text(),
+      ...(wantsBytes === true
+        ? await readBytes(response)
+        : { bodyText: await response.text() }),
     };
   };
   const release = await limiter.acquire(limits, init.signal);
@@ -131,7 +157,8 @@ export async function sendOnce(
   );
   const signal = AbortSignal.any([line.signal, deadline.signal]);
   try {
-    const answer = await exchange(line, url, { ...init, signal });
+    const { wantsBytes } = request;
+    const answer = await exchange(line, { ...init, url, signal, wantsBytes });
     if (answer !== undefined) {
       return answer;
     }

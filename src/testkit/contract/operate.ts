@@ -3,9 +3,11 @@
 import { z } from 'zod';
 import { createError } from '../../model/errors';
 import { LedgerQuery } from '../../model/operations';
-import type { Operation } from '../../model/operations';
+import { NewAttachment } from '../../model/attachments';
 import { err, ok } from '../../model/result';
 import type { Result } from '../../model/result';
+import { validate } from '../../runtime/validate';
+import type { AnyOperation } from '../../runtime/capabilities';
 import type { Connection } from '../../runtime/connection';
 import { partOf } from '../client/parts';
 import type { Part } from '../client/parts';
@@ -26,17 +28,43 @@ export const inputOf = ({ input }: Fixture): object =>
 const nothing = (answer: Result<void>): Outcome =>
   answer.ok ? ok(undefined) : answer;
 
-type Call = (part: Part, input: object, id: string) => Promise<Outcome>;
+/** What a call by id names. */
+interface Named {
+  readonly id: string;
+  readonly attachmentId: string;
+}
+
+type Call = (part: Part, input: object, named: Named) => Promise<Outcome>;
+
+async function addFile(
+  { attachments }: Part,
+  input: object,
+  id: string,
+): Promise<Outcome> {
+  const file = validate(z.custom<object>().pipe(NewAttachment), input);
+  return file.ok ? await attachments.add(id, file.value) : file;
+}
 
 /** Each operation, called on a part of the handle. */
-const CALLS: Readonly<Record<Operation, Call>> = {
+const CALLS: Readonly<Record<AnyOperation, Call>> = {
   list: async (part, input) => await part.list(input),
-  get: async (part, _input, id) => await part.get(id),
+  get: async (part, _input, { id }) => await part.get(id),
   create: async (part, input) => await part.create(input),
-  update: async (part, input, id) => await part.update(id, input),
-  void: async (part, _input, id) => await part.void(id),
-  delete: async (part, _input, id) => nothing(await part.delete(id)),
+  update: async (part, input, { id }) => await part.update(id, input),
+  void: async (part, _input, { id }) => await part.void(id),
+  delete: async (part, _input, { id }) => nothing(await part.delete(id)),
   list_deleted: async (part, input) => await part.listDeleted(input),
+  'attachments.list': async ({ attachments }, input, { id }) =>
+    await attachments.list(id, input),
+  'attachments.download': async (
+    { attachments },
+    _input,
+    { id, attachmentId },
+  ) => await attachments.download(id, attachmentId),
+  'attachments.add': async (part, input, { id }) =>
+    await addFile(part, input, id),
+  'attachments.remove': async ({ attachments }, _input, { id, attachmentId }) =>
+    nothing(await attachments.remove(id, attachmentId)),
 };
 
 async function onLedger(books: Connection, fixture: Fixture): Promise<Outcome> {
@@ -61,7 +89,10 @@ export async function operate(
   return await CALLS[fixture.operation](
     partOf(books, object),
     inputOf(fixture),
-    fixture.id ?? FIXTURE_ID,
+    {
+      id: fixture.id ?? FIXTURE_ID,
+      attachmentId: fixture.attachmentId ?? FIXTURE_ID,
+    },
   );
 }
 

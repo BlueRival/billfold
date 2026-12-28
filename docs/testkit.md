@@ -89,8 +89,9 @@ One call, `v1/invoice/not-found.json`:
 
 - `source` is the page of the vendor that the answer is from, or `sandbox` and the day it was recorded.
 - `before` holds the answers to earlier requests of the same call, in order. `response` answers the last one.
-- `request` is the body that the connector must send. Every write that works needs it: create, update, void and
-  delete.
+- `request` is the body that the connector must send. Every write that works needs it: create, update, void,
+  delete, `attachments.add` and `attachments.remove`.
+- For a file that is downloaded or removed, `id` is the record and `attachmentId` is the file.
 - An answer that is an error needs `expected`.
 
 ## runClientSuite

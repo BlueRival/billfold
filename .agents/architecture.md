@@ -182,6 +182,8 @@ const pl = await books.reports.profitAndLoss({ from: '2026-01-01', to: '2026-06-
 - Every object type has the same operation set: `list`, `all` (async iterator over every page), `get`, `create`,
   `update`, `void`, `delete`, `listDeleted`. `capabilities()` says beforehand what this
   connection can do, down to the field, and anything outside it returns `unsupported` (`unified-model.md` section 8).
+- Every object type also has `attachments`, the files of one record: `list`, `all`, `download`, `add` and `remove`
+  (`unified-model.md` section 8.1).
 - `all` yields a `Result` for each record. An error is the last thing it yields.
 - Every call takes an optional last argument with a `signal` (an `AbortSignal`), for example
   `books.invoices.get(id, { signal })`. For `update`, `void` and `delete` it is the same argument as `expectedVersion`.

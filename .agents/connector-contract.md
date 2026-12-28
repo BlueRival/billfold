@@ -200,7 +200,16 @@ export interface ObjectHandler<R, C, U> {
   void?(ctx: CallContext, id: RemoteId, options: UpdateOptions): Promise<Result<R>>;
   delete?(ctx: CallContext, id: RemoteId, options: UpdateOptions): Promise<Result<void>>;
   listDeleted?(ctx: CallContext, query: { since: Instant; cursor?: string }): Promise<Result<Page<DeletedRecord>>>;
+  readonly attachments?: AttachmentHandler;   // absent: no files on such a record (`unified-model.md` section 8.1)
 }
+
+export interface AttachmentHandler {
+  list?(ctx: CallContext, recordId: RemoteId, query: { cursor?: string }): Promise<Result<Page<Attachment>>>;
+  download?(ctx: CallContext, target: { recordId: RemoteId; attachmentId: RemoteId }): Promise<Result<AttachmentContent>>;
+  add?(ctx: CallContext, recordId: RemoteId, file: NewAttachment): Promise<Result<Attachment>>;
+  remove?(ctx: CallContext, target: { recordId: RemoteId; attachmentId: RemoteId }): Promise<Result<void>>;
+}
+// The table of a type has `attachments`, with the limits and without the operations, when its handler has it, and only then.
 
 // One entry per ObjectType except ledger_line, typed by the unified read, create and update types of that object.
 export type ObjectHandlers = {
@@ -317,19 +326,30 @@ export interface HttpRequest {
   readonly query?: Readonly<Record<string, string>>;
   readonly body?: { readonly kind: 'json'; readonly value: JsonValue }
               | { readonly kind: 'form'; readonly value: Readonly<Record<string, string>> }
-              | { readonly kind: 'text'; readonly value: string; readonly contentType: string };
+              | { readonly kind: 'text'; readonly value: string; readonly contentType: string }
+              | { readonly kind: 'bytes'; readonly base64: string; readonly contentType: string }
+              | { readonly kind: 'multipart'; readonly parts: readonly HttpPart[] };   // a form with files
   readonly operation: string;              // "invoice.list", used in logs, metrics and errors
   readonly retrySafe: boolean;             // true for reads, and for writes with a vendor-honored idempotency key
   // 'token' is the access token after another word than Bearer. Core refreshes it as it does for 'bearer'.
   readonly auth?: 'bearer' | 'none' | { readonly kind: 'token'; readonly scheme: string }
               | { readonly kind: 'basic'; readonly user: string; readonly password: string };
   readonly timeoutMs?: number;
+  readonly wantsBytes?: true;              // the answer is a file: the response has `bodyBase64`
+}
+
+export interface HttpPart {
+  readonly name: string;
+  readonly fileName?: string;
+  readonly contentType?: string;
+  readonly value: { readonly text: string } | { readonly base64: string };   // sent as bytes, not as base64
 }
 
 export interface HttpResponse {
   readonly status: number;
   readonly headers: Readonly<Record<string, string>>;   // lower-case names
   readonly bodyText: string;
+  readonly bodyBase64?: string;                         // for a request with `wantsBytes`
 }
 
 export type Classification =
@@ -470,9 +490,10 @@ Fixture layout per connector: `test/fixtures/<adapter id>/<object>/<case>.json`,
 ```ts
 {
   source: string,          // the vendor doc URL, or 'sandbox YYYY-MM-DD'
-  operation: Operation,    // the operation, such as 'create'; the object is the folder name
+  operation: Operation,    // the operation, such as 'create' or 'attachments.add'; the object is the folder name
   input?: JsonValue,       // for a write: the unified argument the handler is called with
-  id?: string,             // for get, update, void and delete: the id the handler is called with; '1' when left out
+  id?: string,             // for get, update, void, delete and each operation on files: the id of the record; '1' when left out
+  attachmentId?: string,   // for attachments.download and attachments.remove: the id of the file; '1' when left out
   complete?: true,         // for a list: the page holds every record, because the vendor answers every record in one page
   cursorFromRequest?: true, // for a list: the next cursor comes from the request, not from the answer
   request?: JsonValue,     // for a write: the request the connector must send for `input`

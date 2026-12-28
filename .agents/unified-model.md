@@ -543,6 +543,7 @@ export const ObjectCapabilities = z.object({
   deletedWithinDays: z.number().int().positive().optional(), // how far back list_deleted reaches, when limited
   webhooks: z.literal(true).optional(),                      // the system can send a webhook for a change
   optimisticConcurrency: z.boolean(),
+  attachments: AttachmentCapabilities.exactOptional(),       // section 8.1; absent: no files on such a record
 }).readonly();
 
 export const ReportKind = z.enum([
@@ -614,6 +615,47 @@ What a host can rely on:
 - A call inside the table never returns `unsupported`. It can still fail for what only the accounting system knows at
   that moment, with the other codes of section 9. When a plan or a permission was changed after the connection was
   made, the answer is `plan_restricted` or `permission_denied`, and a new `connect` brings the table up to date.
+
+### 8.1 Files attached to a record
+
+```ts
+export const Attachment = z.strictObject({
+  id: RemoteId,
+  name: z.string().min(1),                                    // as the system has it; never a safe path on a disk
+  contentType: z.string().min(1).exactOptional(),
+  size: z.int().nonnegative().exactOptional(),                // bytes
+}).readonly();
+export const AttachmentContent = z.strictObject({
+  contentType: z.string().min(1).exactOptional(),
+  content: z.base64(),
+}).readonly();
+export const NewAttachment = z.strictObject({
+  name: ...,                                                  // no control character, slash or backslash
+  contentType: ...,                                           // "application/pdf"
+  content: z.base64().min(1),
+}).readonly();
+export const AttachmentCapabilities = z.strictObject({
+  operations: z.array(z.enum(['list', 'download', 'add', 'remove'])).readonly(),
+  maxBytes: z.int().positive().exactOptional(),
+  maxPerRecord: z.int().positive().exactOptional(),
+  contentTypes: z.array(z.string()).readonly().exactOptional(),   // absent: every type
+  maxNameLength: z.int().positive().exactOptional(),
+  notInName: z.array(z.string().length(1)).readonly().exactOptional(),
+}).readonly();
+```
+
+- A file belongs to one record, and is reached through it: `books.invoices.attachments.list(invoiceId)`, `all`,
+  `download(invoiceId, attachmentId)`, `add(invoiceId, file)` and `remove(invoiceId, attachmentId)`. There is no list of
+  every file of a company.
+- What is in a file is base64 text, because all data is plain objects that survive JSON.
+- Core refuses a file outside `maxBytes`, `contentTypes`, `maxNameLength` or `notInName` with `unsupported`, before anything
+  is sent. The paths are `file.name`, `file.contentType` and `file.content`. How many files a record has is known only to
+  the accounting system, so one more than `maxPerRecord` gives `rejected`.
+- `add` never takes the place of another file. Where the system would replace a file of the same name, the connector looks
+  first, and gives `rejected` with the reason `duplicate_name`.
+- `add` takes no key, since no system honors one for files. After a lost answer the host lists the files first.
+- A link or a note without a file is not an attachment, and is left out.
+- A connection with `read` access keeps `list` and `download` only.
 
 ## 9. Errors and results
 
@@ -860,7 +902,7 @@ export const SessionPayload = z.object({
 
 ## 13. What is not in version 1
 
-Bank feeds, transfers between bank accounts, attachments, sales orders, expenses and receipts, projects and time, employees and
+Bank feeds, transfers between bank accounts, sales orders, expenses and receipts, projects and time, employees and
 payroll, budgets, multiple books, consolidation across subsidiaries, custom fields. Each is a later design decision, made in this file before any code.
 
 Raw payloads of an accounting system are never passed through, in any version.

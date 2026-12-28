@@ -119,6 +119,40 @@ describe('what a connection may do', () => {
     ]);
   });
 
+  it('is only reading files too, and leaves out the files nobody can use', () => {
+    const files = {
+      list: refuse,
+      download: refuse,
+      add: refuse,
+      remove: refuse,
+    };
+    const { capabilities } = adapter();
+    const one = adapter({
+      capabilities: {
+        ...capabilities,
+        objects: {
+          account: { ...TABLE, attachments: {} },
+          invoice: { ...TABLE, attachments: { maxBytes: 5 } },
+        },
+      },
+      objects: {
+        account: { list: refuse, attachments: { add: refuse } },
+        invoice: { get: refuse, attachments: files },
+      },
+    });
+    const can = capabilitiesOf(one);
+    expect(can.objects.invoice?.attachments).toEqual({
+      maxBytes: 5,
+      operations: ['list', 'download', 'add', 'remove'],
+    });
+    const { objects } = allowedOf(can, { adapter: one, access: 'read' });
+    expect(objects.invoice?.attachments?.operations).toEqual([
+      'list',
+      'download',
+    ]);
+    expect(objects.account).not.toHaveProperty('attachments');
+  });
+
   it('is what the inspection found, and never more than the handlers', () => {
     const can = capabilitiesOf(adapter());
     const found = {

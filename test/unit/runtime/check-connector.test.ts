@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { Adapter, Connector } from '../../../src/contract/connector';
+import type {
+  Adapter,
+  AdapterEntry,
+  Connector,
+} from '../../../src/contract/connector';
 import { AdapterId } from '../../../src/model/credentials';
 import { createError } from '../../../src/model/errors';
 import { listFields } from '../../../src/model/fields';
 import type {
   FieldCapability,
-  ObjectCapabilities,
   ObjectType,
 } from '../../../src/model/operations';
 import type { ConfigField } from '../../../src/model/options';
@@ -20,7 +23,7 @@ const READ: FieldCapability = {
   update: 'unsupported',
 };
 
-type Entry = Omit<ObjectCapabilities, 'operations'>;
+type Entry = AdapterEntry;
 
 const entry = (type: ObjectType, change: Partial<Entry> = {}): Entry => ({
   fields: Object.fromEntries(listFields(type).map(name => [name, READ])),
@@ -193,6 +196,23 @@ describe('checkConnector', () => {
     const id = AdapterId.parse('v2');
     expect(pathsOf(fakeAdapter(), fakeAdapter({ id }), fakeAdapter())).toEqual([
       'adapters.2.id',
+    ]);
+  });
+
+  it('finds files that are declared without handlers, or the other way', () => {
+    const attachments = { list: refuse };
+    const both = { ...LIST, attachments };
+    const one = adapter(
+      {
+        account: entry('account', { attachments: {} }),
+        item: entry('item'),
+        contact: entry('contact', { attachments: {} }),
+      },
+      { objects: { account: LIST, item: both, contact: both } },
+    );
+    expect(pathsOf(one)).toEqual([
+      'adapters.0.capabilities.objects.account.attachments',
+      'adapters.0.capabilities.objects.item.attachments',
     ]);
   });
 
