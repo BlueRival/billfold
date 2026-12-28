@@ -11,7 +11,7 @@ repository: https://github.com/BlueRival/billfold
 license: Apache-2.0
 requirements:
   Node.js: 22.18 or newer
-pages: [quickbooks, xero, freshbooks, testkit]
+pages: [quickbooks, xero, freshbooks, auth, testkit]
 needs_package: true
 packages:
   - package: '@billfold/quickbooks'
@@ -26,6 +26,10 @@ packages:
     use: This package connects billfold to FreshBooks.
     page: freshbooks
     repository: https://github.com/BlueRival/billfold-freshbooks-connector
+  - package: '@billfold/auth'
+    use: This package signs your customers in to their accounting systems and saves the sign-ins.
+    page: auth
+    repository: https://github.com/BlueRival/billfold-auth
 badges:
   - text: 'Release'
     picture: https://github.com/BlueRival/billfold/actions/workflows/release.yml/badge.svg
