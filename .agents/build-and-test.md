@@ -166,8 +166,10 @@ branch protection changes, publishes the score, and uploads the results to code 
 
 ## 9. Release
 
-Versions 0.0.x are test releases: the owner has approved publishing them as needed to test packaging and deployment.
-Version 0.1.0 is the first real release, not before M12, and is the owner's decision.
+Versions 0.0.x were test releases. Version 0.1.0 is the first release for use.
+
+Below 1.0.0 the release bot raises the third number for `revision` and for `minor`, and the second number only for
+`major`. A new second number is the owner's decision, because every connector has to follow it with a release of its own.
 
 This repository releases one package, `@billfold/server`, from its root, tagged `v<version>`. One pull request at a
 time:
