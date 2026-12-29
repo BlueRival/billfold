@@ -419,9 +419,39 @@ export const BankTransaction = z.object({
   that adds up all of them counts nothing twice.
 - A line names no account where the system does not say it, for example a line of a deposit that brings in payments that
   waited for it.
-- A transfer between two accounts of the company is not a bank transaction: it has no lines, and nothing was received or
-  spent. Its ledger lines may have the source `bank_transaction`, with a `sourceId` that no bank transaction has. A line of a
+- A transfer between two accounts of the company is not a bank transaction, but a type of its own (section 6.3). A line of a
   bank feed or a statement is not one either, because it is not in the books yet.
+
+### 6.3 Transfers
+
+Money moved from one account of the company to another, for example from the bank to savings, or from the bank to pay off
+a credit card. Nothing was received or spent, so there is no contact, no tax and no line that says what it was for.
+
+```ts
+export const Transfer = z.object({
+  ...RecordMeta,
+  fromAccountId: RemoteId,               // the account that the money leaves
+  toAccountId: RemoteId,                 // the account that the money goes to
+  status: PaymentStatus,
+  date: LocalDate,
+  amount: MinorAmount,                   // what leaves fromAccountId
+  currency: CurrencyCode,                // the currency of fromAccountId
+  exchangeRate: Decimal.optional(),      // home currency per unit of `currency`
+  received: z.object({ amount: MinorAmount, currency: CurrencyCode }).readonly().optional(),
+  reference: z.string().optional(),
+  memo: z.string().optional(),
+}).readonly();
+// TransferCreate: no RecordMeta or status. TransferUpdate: the create schema made partial.
+```
+
+- `received` is there only when the two accounts have different currencies. It says what came into `toAccountId`. Many
+  systems cannot create such a transfer.
+- Which accounts can be used is the rule of the system. Some take only bank accounts, others any account of the balance
+  sheet that is not for receivables or payables.
+- A transfer is one record, also where the system keeps each side as a bank transaction. Neither side is listed as a bank
+  transaction, and the ledger lines of both have the source `transfer` with the id of the transfer.
+- A deposit that brings in payments which waited in another account is a transfer only where the system records it as one.
+- A field for the tracking of each side is left out. What a system keeps there is in the ledger lines.
 
 ## 7. Journals and ledger lines
 
@@ -456,7 +486,7 @@ export const JournalEntry = z.object({
 // ledger. A connector synthesizes a stable id when the vendor has none (source id plus line index).
 export const LedgerSource = z.enum([
   'invoice', 'credit_note', 'payment', 'refund', 'bill', 'vendor_credit', 'bill_payment', 'vendor_refund',
-  'journal_entry', 'bank_transaction', 'other',
+  'journal_entry', 'bank_transaction', 'transfer', 'other',
 ]);
 export const LedgerLine = z.object({
   id: RemoteId,
@@ -481,6 +511,7 @@ export const ObjectType = z.enum([
   'account', 'contact', 'item', 'tax_rate', 'tracking_category', 'tracking_option',
   'invoice', 'credit_note', 'payment', 'refund', 'bill', 'vendor_credit', 'bill_payment', 'vendor_refund',
   'journal_entry', 'ledger_line', 'estimate', 'purchase_order', 'bank_transaction',
+  'transfer',
 ]);
 // Company info is a single record per connection: books.company.get().
 
@@ -902,7 +933,7 @@ export const SessionPayload = z.object({
 
 ## 13. What is not in version 1
 
-Bank feeds, transfers between bank accounts, sales orders, expenses and receipts, projects and time, employees and
+Bank feeds, sales orders, expenses and receipts, projects and time, employees and
 payroll, budgets, multiple books, consolidation across subsidiaries, custom fields. Each is a later design decision, made in this file before any code.
 
 Raw payloads of an accounting system are never passed through, in any version.

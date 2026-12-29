@@ -84,6 +84,12 @@ const OWN_FIELDS: Readonly<
     reportedLikeId: { read: false, update: 'unsupported' },
   },
   bank_transaction: { direction: { update: 'unsupported' } },
+  // Every account of the test company has the home currency.
+  transfer: {
+    received: NOT_WRITTEN,
+    'received.amount': NOT_WRITTEN,
+    'received.currency': NOT_WRITTEN,
+  },
 };
 
 /** The fields that a type of record is only read with. */
@@ -383,6 +389,7 @@ const FULL: Operations = {
   estimate: [...READS, ...CHANGES],
   purchase_order: [...READS, ...CHANGES],
   bank_transaction: [...READS, ...CHANGES],
+  transfer: [...READS, ...CHANGES],
   payment: [...READS, 'create', 'void', ...REMOVES],
   bill_payment: [...READS, 'create', 'void', ...REMOVES],
   refund: [...READS, 'create', 'void', ...REMOVES],

@@ -98,6 +98,7 @@ export const LedgerSource = z.enum([
   'vendor_refund',
   'journal_entry',
   'bank_transaction',
+  'transfer',
   'other',
 ]);
 export type LedgerSource = z.infer<typeof LedgerSource>;

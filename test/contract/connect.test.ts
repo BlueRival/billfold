@@ -239,6 +239,7 @@ describe('connect', () => {
       estimates: 'estimate.list',
       purchaseOrders: 'purchase_order.list',
       bankTransactions: 'bank_transaction.list',
+      transfers: 'transfer.list',
       ledgerLines: 'ledger_line.list',
     });
   });
