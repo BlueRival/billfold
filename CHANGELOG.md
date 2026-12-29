@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.6 - 2026-12-29
+
+- The README shows which connectors have estimates, purchase orders, bank transactions, transfers and files.
+
 ## 0.1.5 - 2026-12-29
 
 - Added: `transfers` on a connection, and the ledger source `transfer`. No connector offers them yet, and `capabilities()` says so.
