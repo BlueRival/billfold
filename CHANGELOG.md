@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.5 - 2026-12-29
+
+- Added: `transfers` on a connection, and the ledger source `transfer`. No connector offers them yet, and `capabilities()` says so.
+
 ## 0.1.4 - 2026-12-28
 
 - Files can be attached to records: `attachments` on every type lists, downloads, adds and removes them, where the connector has it.
