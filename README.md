@@ -143,30 +143,35 @@ What the released connectors do with each type of record, and the basis of each 
 
 <!-- capabilities: written by npm run docs:capabilities -->
 
-|                     | QuickBooks Online            | Xero                               | FreshBooks                   |
-| ------------------- | ---------------------------- | ---------------------------------- | ---------------------------- |
-| Accounts            | read, create, update         | read, create, update               | read                         |
-| Contacts            | read, create, update         | read, create, update               | read, create, update         |
-| Items               | read, create, update         | read, create, update               | read, create, update         |
-| Tax rates           | read, create                 | read, create, update               | read, create, update, delete |
-| Tracking categories | read                         | read, create, update               | no                           |
-| Tracking options    | read, create, update         | read, create, update               | no                           |
-| Invoices            | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
-| Credit notes        | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
-| Payments            | read, create, delete         | read, create, void                 | read, create, delete         |
-| Refunds             | read, create, delete         | read, create, void                 | not in this system           |
-| Bills               | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
-| Vendor credits      | read, create, update, delete | read, create, update, void, delete | not in this system           |
-| Bill payments       | read, create, delete         | read, create, void                 | read, create, delete         |
-| Vendor refunds      | read, create, delete         | read, create, void                 | not in this system           |
-| Journal entries     | read, create, update, delete | read, create, update, void, delete | read, create, update         |
-| Ledger lines        | read                         | no                                 | read                         |
-| Trial balance       | accrual, cash                | accrual, cash                      | accrual, cash                |
-| Profit and loss     | accrual, cash                | accrual, cash                      | accrual, cash                |
-| Balance sheet       | accrual, cash                | accrual, cash                      | accrual, cash                |
-| General ledger      | accrual                      | no                                 | accrual                      |
-| Aged receivables    | accrual                      | accrual                            | accrual                      |
-| Aged payables       | accrual                      | accrual                            | accrual                      |
+|                                | QuickBooks Online            | Xero                               | FreshBooks                   |
+| ------------------------------ | ---------------------------- | ---------------------------------- | ---------------------------- |
+| Accounts                       | read, create, update         | read, create, update               | read                         |
+| Contacts                       | read, create, update         | read, create, update               | read, create, update         |
+| Items                          | read, create, update         | read, create, update               | read, create, update         |
+| Tax rates                      | read, create                 | read, create, update               | read, create, update, delete |
+| Tracking categories            | read                         | read, create, update               | no                           |
+| Tracking options               | read, create, update         | read, create, update               | no                           |
+| Invoices                       | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
+| Credit notes                   | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
+| Payments                       | read, create, delete         | read, create, void                 | read, create, delete         |
+| Refunds                        | read, create, delete         | read, create, void                 | not in this system           |
+| Bills                          | read, create, update, delete | read, create, update, void, delete | read, create, update, delete |
+| Vendor credits                 | read, create, update, delete | read, create, update, void, delete | not in this system           |
+| Bill payments                  | read, create, delete         | read, create, void                 | read, create, delete         |
+| Vendor refunds                 | read, create, delete         | read, create, void                 | not in this system           |
+| Estimates                      | read, create, update, delete | read, create, update, delete       | no                           |
+| Purchase orders                | read, create, update, delete | read, create, update, delete       | no                           |
+| Bank transactions              | read, create, update, delete | read, create, update, delete       | read, create, update, delete |
+| Transfers between own accounts | read, create, update, delete | read, create, delete               | no                           |
+| Journal entries                | read, create, update, delete | read, create, update, void, delete | read, create, update         |
+| Ledger lines                   | read                         | no                                 | read                         |
+| Files attached to records      | list, download, add, remove  | list, download, add                | no                           |
+| Trial balance                  | accrual, cash                | accrual, cash                      | accrual, cash                |
+| Profit and loss                | accrual, cash                | accrual, cash                      | accrual, cash                |
+| Balance sheet                  | accrual, cash                | accrual, cash                      | accrual, cash                |
+| General ledger                 | accrual                      | no                                 | accrual                      |
+| Aged receivables               | accrual                      | accrual                            | accrual                      |
+| Aged payables                  | accrual                      | accrual                            | accrual                      |
 
 <!-- end of capabilities -->
 
