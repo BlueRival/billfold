@@ -4,6 +4,9 @@ import {
   BankTransaction,
   BankTransactionCreate,
   BankTransactionUpdate,
+  Transfer,
+  TransferCreate,
+  TransferUpdate,
 } from './bank';
 import { Contact, ContactCreate, ContactUpdate } from './contacts';
 import {
@@ -106,6 +109,11 @@ const SCHEMAS = {
     read: BankTransaction,
     create: BankTransactionCreate,
     update: BankTransactionUpdate,
+  },
+  transfer: {
+    read: Transfer,
+    create: TransferCreate,
+    update: TransferUpdate,
   },
 };
 

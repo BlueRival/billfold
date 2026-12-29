@@ -134,7 +134,7 @@ function withLineIds({ id, fields }: Kept): Row {
 /** The fields that the fake accounting system works out. */
 function workedOut(one: Kept, all: readonly Kept[]): Row {
   const { type, state } = one;
-  if (isSetup(type) || type === 'journal_entry') {
+  if (isSetup(type) || type === 'journal_entry' || type === 'transfer') {
     return { status: state };
   }
   const balance = balanceOf(one, all);

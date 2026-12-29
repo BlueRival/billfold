@@ -60,3 +60,37 @@ export const BankTransactionCreate = BankWrite.readonly();
 export type BankTransactionCreate = z.infer<typeof BankTransactionCreate>;
 export const BankTransactionUpdate = BankWrite.exactPartial().readonly();
 export type BankTransactionUpdate = z.infer<typeof BankTransactionUpdate>;
+
+const TransferWrite = z.strictObject({
+  /** The account that the money leaves. */
+  fromAccountId: RemoteId,
+  /** The account that the money goes to. */
+  toAccountId: RemoteId,
+  date: LocalDate,
+  /** What leaves the account it comes from, in the currency of that account. */
+  amount: MinorAmount,
+  currency: CurrencyCode,
+  /** How many units of the home currency one unit of `currency` is worth. */
+  exchangeRate: Decimal.exactOptional(),
+  /** What comes into the other account, when that account has another currency. */
+  received: z
+    .strictObject({ amount: MinorAmount, currency: CurrencyCode })
+    .readonly()
+    .exactOptional(),
+  reference: z.string().exactOptional(),
+  memo: z.string().exactOptional(),
+});
+
+/** Money moved from one account of the company to another. Nothing was received or spent. */
+export const Transfer = z
+  .strictObject({
+    ...RecordMeta,
+    ...TransferWrite.shape,
+    status: PaymentStatus,
+  })
+  .readonly();
+export type Transfer = z.infer<typeof Transfer>;
+export const TransferCreate = TransferWrite.readonly();
+export type TransferCreate = z.infer<typeof TransferCreate>;
+export const TransferUpdate = TransferWrite.exactPartial().readonly();
+export type TransferUpdate = z.infer<typeof TransferUpdate>;

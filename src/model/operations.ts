@@ -23,6 +23,7 @@ export const ObjectType = z.enum([
   'estimate',
   'purchase_order',
   'bank_transaction',
+  'transfer',
 ]);
 export type ObjectType = z.infer<typeof ObjectType>;
 

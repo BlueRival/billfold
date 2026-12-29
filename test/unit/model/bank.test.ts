@@ -3,6 +3,9 @@ import {
   BankTransaction,
   BankTransactionCreate,
   BankTransactionUpdate,
+  Transfer,
+  TransferCreate,
+  TransferUpdate,
 } from '../../../src/model/bank';
 
 const input = {
@@ -42,5 +45,33 @@ describe('bank transactions', () => {
     expect(BankTransactionUpdate.parse({ memo: 'x' })).toEqual({ memo: 'x' });
     const changes = { status: 'void' };
     expect(BankTransactionUpdate.safeParse(changes).success).toBe(false);
+  });
+});
+
+describe('transfers', () => {
+  const moved = {
+    fromAccountId: 'bank-1',
+    toAccountId: 'savings',
+    date: '2026-12-12',
+    currency: 'USD',
+    amount: 5000,
+  };
+
+  it('reads one within a currency and one into another', () => {
+    const one = { ...moved, id: 'tr-1', status: 'posted' };
+    const abroad = { ...one, received: { amount: 4300, currency: 'EUR' } };
+    expect(Transfer.parse(one)).toEqual(one);
+    expect(Transfer.parse(abroad)).toEqual(abroad);
+  });
+
+  it('creates one only with both accounts', () => {
+    expect(TransferCreate.parse(moved)).toEqual(moved);
+    const { toAccountId: _to, ...nowhere } = moved;
+    expect(TransferCreate.safeParse(nowhere).success).toBe(false);
+  });
+
+  it('updates any part of one, but not its status', () => {
+    expect(TransferUpdate.parse({ amount: 1 })).toEqual({ amount: 1 });
+    expect(TransferUpdate.safeParse({ status: 'void' }).success).toBe(false);
   });
 });

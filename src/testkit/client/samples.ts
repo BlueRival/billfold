@@ -434,6 +434,8 @@ const documents = (type: DocumentType): readonly Make[] => [
   makeDocument(type, false),
 ];
 
+const isBank = (one: Fields): boolean => one['type'] === 'bank';
+
 const makeBanked =
   (deal: Deal, mode?: string): Make =>
   kit => {
@@ -443,7 +445,7 @@ const makeBanked =
     return {
       direction: deal === 'sales' ? 'received' : 'spent',
       number: label,
-      accountId: kit.find('account', one => one['type'] === 'bank')?.['id'],
+      accountId: kit.find('account', isBank)?.['id'],
       contactId: contactFor(kit, deal),
       date: dayOf(JANUARY, label),
       currency: kit.home,
@@ -454,6 +456,24 @@ const makeBanked =
       lines: linesOf({ kit, label, type, deal }, taxMode),
     };
   };
+
+const transfers: readonly Make[] = [
+  kit => {
+    const label = kit.label();
+    const fromAccountId = kit.find('account', isBank)?.['id'];
+    const isOther = (one: Fields) => isBank(one) && one['id'] !== fromAccountId;
+    return {
+      fromAccountId,
+      toAccountId: kit.find('account', isOther)?.['id'],
+      date: dayOf(JANUARY, label),
+      amount: amountOf(kit, 12 + (countOf(label) % 2)),
+      currency: kit.home,
+      exchangeRate: '1',
+      reference: `Ref ${label}`,
+      memo: `Memo ${label}`,
+    };
+  },
+];
 
 const payments = (type: keyof typeof PAYMENTS): readonly Make[] => [
   kit => {
@@ -466,7 +486,7 @@ const payments = (type: keyof typeof PAYMENTS): readonly Make[] => [
       currency: kit.home,
       exchangeRate: '1',
       amount: 1,
-      accountId: kit.find('account', one => one['type'] === 'bank')?.['id'],
+      accountId: kit.find('account', isBank)?.['id'],
       reference: label,
       memo: `Memo ${label}`,
       allocations: [
@@ -545,4 +565,5 @@ export const SAMPLES: Readonly<Record<RecordType, readonly Make[]>> = {
     ...TaxMode.options.map(mode => makeBanked('purchases', mode)),
     makeBanked('sales'),
   ],
+  transfer: transfers,
 };
