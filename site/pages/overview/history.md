@@ -1,3 +1,8 @@
+## 0.1.7 - 2027-01-01
+
+- SECURITY.md says that version 0 is strictly for non-production use, and that all our software is used at your own risk and has no warranty.
+- SECURITY.md no longer promises a time for an answer or a fix for version 0.
+
 ## 0.1.6 - 2026-12-29
 
 - The README shows which connectors have estimates, purchase orders, bank transactions, transfers and files.
